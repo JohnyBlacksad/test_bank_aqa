@@ -3,6 +3,7 @@ name = "test-bank-aqa"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
+    "allure-pytest>=2.16.2",
     "httpx>=0.28.1",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
