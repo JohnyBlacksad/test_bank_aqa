@@ -13,20 +13,24 @@ class DomainEntity(BaseModel):
 
 
 class User(DomainEntity):
+    '''Модель данных пользователя'''
     id: int
     username: str
     role: UserRole
 
 class AuthToken(DomainEntity):
+    '''Модель данных аутентификации'''
     token: str
     user: User
 
 class Account(DomainEntity):
+    '''Модель данных аккаунта'''
     id: int
     number: str
     balance: float
 
 class Transaction(DomainEntity):
+    '''Модель данных транзакции'''
     id: int
     type: str
     amount: float
@@ -35,6 +39,7 @@ class Transaction(DomainEntity):
     created_at: datetime
 
 class Credit(DomainEntity):
+    '''Модель данных кредита'''
     id: int
     account_id: int
     amount: float
