@@ -26,6 +26,7 @@ from api_layer.domain.registries import (
 from api_layer.domain.results import ActionResult
 from api_layer.infrastructure.http.session import HttpSession, TransportError
 
+# TODO вынести утилиты в отдельную директорию
 
 def _build_path(service: Services, endpoint: str) -> str:
     '''Утилита сборки урла'''
@@ -55,6 +56,9 @@ def _parse_list[T: BaseModel](
         data=items,
     )
 
+#TODO Разнести объекты на разные файлы.
+#TODO сделать базовый класс с инициализацией конструктора
+
 
 class HttpAuthAdapter:
     '''Адаптер для ендпойнта аутентификации'''
@@ -66,7 +70,7 @@ class HttpAuthAdapter:
         '''Метод аутентификации'''
         path = _build_path(Services.AUTH, AuthEndpoint.LOGIN)
         return self._session.request(
-            method='POST', 
+            method='POST',                      # TODO убрать хардкод в реестр
             path=path,
             json_body=cmd,
             response_model=AuthToken,
@@ -83,7 +87,7 @@ class HttpAdminAdapter:
         '''Метод создания пользователя'''
         path = _build_path(Services.ADMIN, AdminEndpoint.CREATE)
         return self._session.request(
-            method='POST',
+            method='POST',                      # TODO убрать хардкод в реестр
             path=path,
             json_body=cmd,
             response_model=User,
@@ -94,7 +98,7 @@ class HttpAdminAdapter:
         '''Метод для получения списка пользователей'''
         path = _build_path(Services.ADMIN, AdminEndpoint.USERS)
         raw = self._session.request(
-            method='GET',
+            method='GET',                       # TODO убрать хардкод в реестр
             path=path,
         )
         return _parse_list(raw, User)
@@ -105,7 +109,7 @@ class HttpAdminAdapter:
         endpoint = AdminEndpoint.USER_BY_ID.format(id=user_id)
         path = _build_path(Services.ADMIN, endpoint)
         return self._session.request(
-            method='DELETE',
+            method='DELETE',                    # TODO убрать хардкод в реестр
             path=path,
         )
 
@@ -113,7 +117,7 @@ class HttpAdminAdapter:
         '''Метод для удаления всех пользователей'''
         path = _build_path(Services.ADMIN, AdminEndpoint.USERS)
         return self._session.request(
-            method='DELETE',
+            method='DELETE',                    # TODO убрать хардкод в реестр
             path=path
         )
 
@@ -128,7 +132,7 @@ class HttpAccountAdapter:
         '''Метод создания аккаунта'''
         path = _build_path(Services.ACCOUNTS, AccountEndpoint.CREATE)
         return self._session.request(
-            method='POST',
+            method='POST',                      # TODO убрать хардкод в реестр
             path=path,
             response_model=Account,
         )
@@ -138,7 +142,7 @@ class HttpAccountAdapter:
         '''Метод пополнения баланса'''
         path = _build_path(Services.ACCOUNTS, AccountEndpoint.DEPOSIT)
         return self._session.request(
-            method='POST',
+            method='POST',                      # TODO убрать хардкод в реестр
             path=path,
             json_body=cmd,
             response_model=Account,
@@ -149,7 +153,7 @@ class HttpAccountAdapter:
         '''Метод для перевода денег со своего счета'''
         path = _build_path(Services.ACCOUNTS, AccountEndpoint.TRANSFER)
         return self._session.request(
-            method='POST',
+            method='POST',                      # TODO убрать хардкод в реестр
             path=path,
             json_body=cmd,
         )
@@ -159,7 +163,7 @@ class HttpAccountAdapter:
         endpoint = AccountEndpoint.TRANSACTIONS_BY_ID.format(id=account_id)
         path = _build_path(Services.ACCOUNTS, endpoint)
         raw = self._session.request(
-            method='GET',
+            method='GET',                       # TODO убрать хардкод в реестр
             path=path,
         )
         return _parse_list(raw, Transaction)
@@ -175,7 +179,7 @@ class HttpCreditAdapter:
         '''Метод для запроса кредита'''
         path = _build_path(Services.CREDIT, CreditEndpoint.REQUEST)
         return self._session.request(
-            method='POST',
+            method='POST',                      # TODO убрать хардкод в реестр
             path=path,
             json_body=cmd,
             response_model=Credit,
@@ -186,7 +190,7 @@ class HttpCreditAdapter:
         '''Метод для оплаты по кредиту'''
         path = _build_path(Services.CREDIT, CreditEndpoint.REPAY)
         return self._session.request(
-            method='POST',
+            method='POST',                      # TODO убрать хардкод в реестр
             path=path,
             json_body=cmd,
             response_model=Credit
@@ -197,7 +201,7 @@ class HttpCreditAdapter:
         '''Метод для получения списка операций по кредиту'''
         path = _build_path(Services.CREDIT, CreditEndpoint.HISTORY)
         raw = self._session.request(
-            method='GET',
+            method='GET',                       # TODO убрать хардкод в реестр
             path=path
         )
         return _parse_list(raw, Credit)
