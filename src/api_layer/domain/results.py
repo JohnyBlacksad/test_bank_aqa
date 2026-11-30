@@ -12,7 +12,7 @@ class ActionResult[T](BaseModel):
     model_config = ConfigDict(frozen=True)
 
     code: int
-    headers: Mapping[str, str] = Field(default_factory=dict)
+    metadata: Mapping[str, str] = Field(default_factory=dict)
     raw_payload: str = ''
     data: T | None = None
 
