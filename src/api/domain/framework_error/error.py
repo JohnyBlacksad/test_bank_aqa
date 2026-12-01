@@ -1,4 +1,3 @@
-from typing import Any
 from base_error import FrameworkError
 
 class DomainError(FrameworkError):
@@ -8,13 +7,15 @@ class DomainError(FrameworkError):
             message: str, 
             *,
             operation: str | None = None, 
-            details: dict[str, Any] | None = None,
+            details: dict[str, object] | None = None,
+            stack_depth: int = 1
         ) -> None:
         super().__init__(
             message, 
             layer="DOMAIN", 
             operation=operation, 
             details=details,
+            stack_depth=stack_depth + 1
         )
 
 
