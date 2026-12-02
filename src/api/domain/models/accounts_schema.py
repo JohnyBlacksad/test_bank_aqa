@@ -23,6 +23,12 @@ class AccountDepositResponseSchema(BaseSchema):
 class AccountTransferRequestSchema(BaseSchema):
     from_account_id: int
     to_account_id: int
+    amount: Decimal
+
+
+class AccountTransferResponseSchema(BaseSchema):
+    from_account_id: int
+    to_account_id: int
     from_account_id_balance: Decimal
 
 
