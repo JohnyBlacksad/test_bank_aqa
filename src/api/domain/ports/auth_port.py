@@ -5,5 +5,5 @@ from api.domain.models.response_wrapper import ResponseWrapper
 class AuthPort(Protocol):
     async def authorization(
         self, 
-        request: AuthUserRequestSchema
+        request: AuthUserRequestSchema,
     ) -> ResponseWrapper[AuthUserResponseSchema]: ...

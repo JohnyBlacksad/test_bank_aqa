@@ -16,15 +16,15 @@ class AccountsPort(Protocol):
 
     async def account_deposit(
             self, 
-            request: AccountDepositRequestSchema
+            request: AccountDepositRequestSchema,
         ) -> ResponseWrapper[AccountDepositResponseSchema]: ...
 
     async def account_transfer(
             self, 
-            request: AccountTransferRequestSchema
+            request: AccountTransferRequestSchema,
         ) -> ResponseWrapper[AccountTransferResponseSchema]: ...
 
     async def get_transactions_account(
             self, 
-            account_id: int
+            account_id: int,
         ) -> ResponseWrapper[AccountGetTransactionsResponseSchema]: ...
