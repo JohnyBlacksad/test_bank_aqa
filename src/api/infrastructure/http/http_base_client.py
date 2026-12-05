@@ -97,24 +97,44 @@ class HttpBaseClient(BaseTransport[httpx.Response]):
             raw_response: httpx.Response,
             adapter: TypeAdapter[T],
         ) -> ResponseWrapper[T]:
+
         elapsed_ms = raw_response.elapsed.total_seconds() * 1000
-        raw_json = self._extract_raw_body(raw_response.text)
+        
         meta: dict[str, JsonValue] = {
             "status_code": raw_response.status_code,
             "headers": dict(raw_response.headers),
         }
 
-        if not raw_response.is_success:
+        if not raw_response.text.strip():
             return ResponseWrapper(
                 data=None,
-                is_success=False,
-                raw_response=raw_json,
-                error_message=raw_response.text or f"HTTP {raw_response.status_code}",
+                is_success=raw_response.is_success,
+                raw_response=None,
+                error_message=None if raw_response.is_success else f"HTTP {raw_response.status_code}",
                 metadata=meta,
                 elapsed_ms=elapsed_ms,
             )
 
-        data = await self._validate_payload(raw_response.text, adapter)
+        raw_json = self._extract_raw_body(raw_response.text)
+
+        if not raw_response.is_success:
+            err_msg = (
+                next((v for k in ("message", "error", "detail") 
+                            if isinstance(raw_json, dict) and 
+                            isinstance(v := raw_json.get(k), str)),
+                            None,) or raw_response.text[:500]
+                )
+            
+            return ResponseWrapper(
+                data=None,
+                is_success=False,
+                raw_response=raw_json,
+                error_message=err_msg,
+                metadata=meta,
+                elapsed_ms=elapsed_ms,
+            )
+
+        data = await self._validate_payload(raw_json, adapter)
 
         return ResponseWrapper(
             data=data,
