@@ -38,6 +38,6 @@ class CreditSchema(BaseSchema):
     created_at: datetime
 
 
-class CreditHistorySchema(BaseSchema):
+class CreditHistoryResponseSchema(BaseSchema):
     user_id: int
     credits: list[CreditSchema]

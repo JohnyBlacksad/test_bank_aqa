@@ -8,14 +8,14 @@ class AuthEndpoints(StrEnum):
 class AdminEndpoints(StrEnum):
     CREATE_USER = "admin/create"
     USERS = "admin/users"
-    DELETE_USER = "admin/users/{id}"
+    DELETE_USER = "admin/users/{user_id}"
 
 
 class AccountEndpoints(StrEnum):
     CREATE_ACCOUNT = "account/create"
     DEPOSIT = "account/deposit"
     TRANSFER = "account/transfer"
-    TRANSACTIONS = "account/transactions/{id}"
+    TRANSACTIONS = "account/transactions/{account_id}"
 
 
 class CreditEndpoints(StrEnum):
