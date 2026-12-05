@@ -12,7 +12,7 @@ from api.domain.models.response_wrapper import ResponseWrapper
 
 class AdminPort(Protocol):
     async def create_user(
-            self, 
+            self,
             request: CreateUserRequestSchema,
         ) -> ResponseWrapper[CreateUserResponseSchema]: ...
 

@@ -1,5 +1,5 @@
-from base_schema import BaseSchema
-from enums.user_role import UserRole
+from api.domain.enums.user_role import UserRole
+from api.domain.models.base_schema import BaseSchema
 
 
 class CreateUserRequestSchema(BaseSchema):

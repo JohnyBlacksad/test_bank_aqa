@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from base_schema import BaseSchema
+from api.domain.models.base_schema import BaseSchema
 
 
 class CreateCreditRequestSchema(BaseSchema):

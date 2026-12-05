@@ -6,4 +6,4 @@ class ApiSettings(BaseModel):
     timeout: float = 10.0
     transport: str = "http"
     backend_admin_username: str
-    backebd_admin_password: SecretStr
+    backend_admin_password: SecretStr

@@ -1,19 +1,20 @@
-from base_error import FrameworkError
+from api.domain.framework_error.base_error import FrameworkError
+
 
 class DomainError(FrameworkError):
 
     def __init__(
-            self, 
-            message: str, 
+            self,
+            message: str,
             *,
-            operation: str | None = None, 
+            operation: str | None = None,
             details: dict[str, object] | None = None,
             stack_depth: int = 1
         ) -> None:
         super().__init__(
-            message, 
-            layer="DOMAIN", 
-            operation=operation, 
+            message,
+            layer="DOMAIN",
+            operation=operation,
             details=details,
             stack_depth=stack_depth + 1
         )

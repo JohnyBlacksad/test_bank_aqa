@@ -3,16 +3,16 @@ from typing import Protocol
 from api.domain.models.credit_models import (
     CreateCreditRequestSchema,
     CreateCreditResponseSchema,
+    CreditHistorySchema,
     RepayCreditRequestSchema,
     RepayCreditResponseSchema,
-    CreditHistorySchema,
 )
 from api.domain.models.response_wrapper import ResponseWrapper
 
 
 class CreditPort(Protocol):
     async def create_credit(
-            self, 
+            self,
             request: CreateCreditRequestSchema,
         ) -> ResponseWrapper[CreateCreditResponseSchema]: ...
 

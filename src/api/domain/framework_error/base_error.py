@@ -4,7 +4,7 @@ import sys
 
 class FrameworkError(Exception):
     def __init__(
-            self, 
+            self,
             message: str,
             *,
             layer: str,
@@ -17,7 +17,7 @@ class FrameworkError(Exception):
         self.operation = operation
         self.details = details or {}
         self.stack_depth = stack_depth
-        
+
         frame = sys._getframe(self.stack_depth)
         module = frame.f_globals.get("__name__", "unknown")
         func = frame.f_code.co_name
@@ -47,8 +47,8 @@ class FrameworkError(Exception):
 
     def to_json(self) -> str:
         return json.dumps(
-            self.to_dict(), 
+            self.to_dict(),
             ensure_ascii=False,
-            indent=2, 
+            indent=2,
             default=str,
         )
