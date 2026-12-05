@@ -99,7 +99,7 @@ class HttpBaseClient(BaseTransport[httpx.Response]):
         ) -> ResponseWrapper[T]:
 
         elapsed_ms = raw_response.elapsed.total_seconds() * 1000
-        
+
         meta: dict[str, JsonValue] = {
             "status_code": raw_response.status_code,
             "headers": dict(raw_response.headers),
@@ -119,12 +119,12 @@ class HttpBaseClient(BaseTransport[httpx.Response]):
 
         if not raw_response.is_success:
             err_msg = (
-                next((v for k in ("message", "error", "detail") 
-                            if isinstance(raw_json, dict) and 
+                next((v for k in ("message", "error", "detail")
+                            if isinstance(raw_json, dict) and
                             isinstance(v := raw_json.get(k), str)),
                             None,) or raw_response.text[:500]
                 )
-            
+
             return ResponseWrapper(
                 data=None,
                 is_success=False,

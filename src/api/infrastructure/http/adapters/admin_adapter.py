@@ -8,7 +8,6 @@ from api.domain.models.admin_schema import (
     DeleteAllUserResponseSchema,
     DeleteUserByIdResponseSchema,
 )
-
 from api.domain.models.auth_schema import UserSchema
 from api.domain.models.response_wrapper import ResponseWrapper
 from api.infrastructure.http.base_client.http_base_client import HttpBaseClient
@@ -17,7 +16,7 @@ from api.infrastructure.http.enums.api_endpoints import AdminEndpoints
 
 class HttpAdminAdapter:
     _CREATE_USER: ClassVar[TypeAdapter[CreateUserResponseSchema]] = TypeAdapter(CreateUserResponseSchema)
-    _USER_LIST: ClassVar[TypeAdapter[list[UserSchema]]] = TypeAdapter(UserSchema)
+    _USER_LIST: ClassVar[TypeAdapter[list[UserSchema]]] = TypeAdapter(list[UserSchema])
     _DELETE_ALL_USER: ClassVar[TypeAdapter[DeleteAllUserResponseSchema]] = TypeAdapter(DeleteAllUserResponseSchema)
     _DELETE_USER_BY_ID: ClassVar[TypeAdapter[DeleteUserByIdResponseSchema]] = TypeAdapter(DeleteUserByIdResponseSchema)
 
@@ -47,10 +46,10 @@ class HttpAdminAdapter:
         )
 
     async def delete_user_by_id(
-            self, 
+            self,
             user_id: int
         ) -> ResponseWrapper[DeleteUserByIdResponseSchema]:
-        return await self._http(
+        return await self._http.delete(
             AdminEndpoints.DELETE_USER.format(user_id=user_id),
             self._DELETE_USER_BY_ID,
         )

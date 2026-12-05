@@ -3,23 +3,27 @@ from typing import ClassVar
 from pydantic import TypeAdapter
 
 from api.domain.models.accounts_schema import (
-    CreateAccountResponseSchema,
     AccountDepositRequestSchema,
     AccountDepositResponseSchema,
     AccountGetTransactionsResponseSchema,
     AccountTransferRequestSchema,
     AccountTransferResponseSchema,
+    CreateAccountResponseSchema,
 )
 from api.domain.models.response_wrapper import ResponseWrapper
-from api.infrastructure.http.enums.api_endpoints import AccountEndpoints
 from api.infrastructure.http.base_client.http_base_client import HttpBaseClient
+from api.infrastructure.http.enums.api_endpoints import AccountEndpoints
 
 
 class HttpAccountsAdapter:
-    _CREATE_ACCOUNT: ClassVar[TypeAdapter[CreateAccountResponseSchema]] = TypeAdapter(CreateAccountResponseSchema)
-    _DEPOSIT: ClassVar[TypeAdapter[AccountDepositResponseSchema]] = TypeAdapter(AccountDepositResponseSchema)
-    _TRANSACTIONS: ClassVar[TypeAdapter[AccountGetTransactionsResponseSchema]] = TypeAdapter(AccountGetTransactionsResponseSchema)
-    _TRANSFER: ClassVar[TypeAdapter[AccountTransferResponseSchema]] = TypeAdapter(AccountTransferResponseSchema)
+    _CREATE_ACCOUNT: ClassVar[TypeAdapter[CreateAccountResponseSchema]] = \
+        TypeAdapter(CreateAccountResponseSchema)
+    _DEPOSIT: ClassVar[TypeAdapter[AccountDepositResponseSchema]] = \
+        TypeAdapter(AccountDepositResponseSchema)
+    _TRANSACTIONS: ClassVar[TypeAdapter[AccountGetTransactionsResponseSchema]] = \
+        TypeAdapter(AccountGetTransactionsResponseSchema)
+    _TRANSFER: ClassVar[TypeAdapter[AccountTransferResponseSchema]] = \
+        TypeAdapter(AccountTransferResponseSchema)
 
     def __init__(self, http: HttpBaseClient) -> None:
         self._http = http
@@ -31,7 +35,7 @@ class HttpAccountsAdapter:
         )
 
     async def account_deposit(
-            self, 
+            self,
             request: AccountDepositRequestSchema,
     ) -> ResponseWrapper[AccountDepositResponseSchema]:
         return await self._http.post(
@@ -41,7 +45,7 @@ class HttpAccountsAdapter:
         )
 
     async def account_transfer(
-            self, 
+            self,
             request: AccountTransferRequestSchema
         ) -> ResponseWrapper[AccountTransferResponseSchema]:
         return await self._http.post(
@@ -51,7 +55,7 @@ class HttpAccountsAdapter:
         )
 
     async def get_transactions_account(
-            self, 
+            self,
             account_id: int
         ) -> ResponseWrapper[AccountGetTransactionsResponseSchema]:
 

@@ -44,7 +44,7 @@ class HttpCreditAdapter:
         )
 
     async def get_credit_history(self) -> ResponseWrapper[CreditHistoryResponseSchema]:
-        return self._http.get(
+        return await self._http.get(
             CreditEndpoints.CREDIT_HISTORY,
             self._HISTORY,
         )
