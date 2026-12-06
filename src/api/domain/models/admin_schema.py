@@ -1,4 +1,5 @@
 from api.domain.enums.user_role import UserRole
+from api.domain.models.auth_schema import UserBaseSchema
 from api.domain.models.base_schema import BaseSchema
 
 
@@ -8,11 +9,13 @@ class CreateUserRequestSchema(BaseSchema):
     role: UserRole
 
 
-class CreateUserResponseSchema(BaseSchema):
+class CreateUserResponseSchema(UserBaseSchema):
     id: int
-    username: str
     password: str
-    role: UserRole
+
+
+class GetUsersResponseSchema(UserBaseSchema):
+    id: int
 
 
 class DeleteAllUserResponseSchema(BaseSchema):

@@ -7,8 +7,8 @@ from api.domain.models.admin_schema import (
     CreateUserResponseSchema,
     DeleteAllUserResponseSchema,
     DeleteUserByIdResponseSchema,
+    GetUsersResponseSchema,
 )
-from api.domain.models.auth_schema import UserSchema
 from api.domain.models.response_wrapper import ResponseWrapper
 from api.infrastructure.http.base_client.http_base_client import HttpBaseClient
 from api.infrastructure.http.enums.api_endpoints import AdminEndpoints
@@ -16,7 +16,7 @@ from api.infrastructure.http.enums.api_endpoints import AdminEndpoints
 
 class HttpAdminAdapter:
     _CREATE_USER: ClassVar[TypeAdapter[CreateUserResponseSchema]] = TypeAdapter(CreateUserResponseSchema)
-    _USER_LIST: ClassVar[TypeAdapter[list[UserSchema]]] = TypeAdapter(list[UserSchema])
+    _USER_LIST: ClassVar[TypeAdapter[list[GetUsersResponseSchema]]] = TypeAdapter(list[GetUsersResponseSchema])
     _DELETE_ALL_USER: ClassVar[TypeAdapter[DeleteAllUserResponseSchema]] = TypeAdapter(DeleteAllUserResponseSchema)
     _DELETE_USER_BY_ID: ClassVar[TypeAdapter[DeleteUserByIdResponseSchema]] = TypeAdapter(DeleteUserByIdResponseSchema)
 
@@ -33,7 +33,7 @@ class HttpAdminAdapter:
             payload=request,
         )
 
-    async def get_users(self) -> ResponseWrapper[list[UserSchema]]:
+    async def get_users(self) -> ResponseWrapper[list[GetUsersResponseSchema]]:
         return await self._http.get(
             AdminEndpoints.USERS,
             self._USER_LIST,

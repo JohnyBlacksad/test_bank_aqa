@@ -5,8 +5,8 @@ from api.domain.models.admin_schema import (
     CreateUserResponseSchema,
     DeleteAllUserResponseSchema,
     DeleteUserByIdResponseSchema,
+    GetUsersResponseSchema,
 )
-from api.domain.models.auth_schema import UserSchema
 from api.domain.models.response_wrapper import ResponseWrapper
 
 
@@ -16,7 +16,7 @@ class AdminPort(Protocol):
             request: CreateUserRequestSchema,
         ) -> ResponseWrapper[CreateUserResponseSchema]: ...
 
-    async def get_users(self) -> ResponseWrapper[list[UserSchema]]: ...
+    async def get_users(self) -> ResponseWrapper[list[GetUsersResponseSchema]]: ...
 
     async def delete_all_users(self) -> ResponseWrapper[DeleteAllUserResponseSchema]: ...
 

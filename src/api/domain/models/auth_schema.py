@@ -2,9 +2,8 @@ from api.domain.enums.user_role import UserRole
 from api.domain.models.base_schema import BaseSchema
 
 
-class UserSchema(BaseSchema):
+class UserBaseSchema(BaseSchema):
     username: str
-    password: str
     role: UserRole
 
 
@@ -15,4 +14,4 @@ class AuthUserRequestSchema(BaseSchema):
 
 class AuthUserResponseSchema(BaseSchema):
     token: str
-    user: UserSchema
+    user: UserBaseSchema
