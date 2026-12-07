@@ -1,17 +1,18 @@
-import allure
 from typing import Literal, overload
 
-from api.domain.models.auth_schema import (
-    AuthUserRequestSchema,
-    AuthUserResponseSchema,
-)
+import allure
+
 from api.domain.models.accounts_schema import (
-    CreateAccountResponseSchema,
     AccountDepositRequestSchema,
     AccountDepositResponseSchema,
     AccountGetTransactionsResponseSchema,
     AccountTransferRequestSchema,
     AccountTransferResponseSchema,
+    CreateAccountResponseSchema,
+)
+from api.domain.models.auth_schema import (
+    AuthUserRequestSchema,
+    AuthUserResponseSchema,
 )
 from api.domain.models.credit_models import (
     CreateCreditRequestSchema,
@@ -21,8 +22,8 @@ from api.domain.models.credit_models import (
     RepayCreditResponseSchema,
 )
 from api.domain.models.response_wrapper import ResponseWrapper
-from api.domain.ports.auth_port import AuthPort
 from api.domain.ports.accounts_port import AccountsPort
+from api.domain.ports.auth_port import AuthPort
 from api.domain.ports.credit_port import CreditPort
 
 
@@ -214,8 +215,8 @@ class UserFacade:
 
         with allure.step(
             "Запрос на кредит на аккаунт "
-            f"ID={request.account_id} на сумму {request.amount}"    
-        ): 
+            f"ID={request.account_id} на сумму {request.amount}"
+        ):
             response = await self._credit_port.create_credit(request)
             return response.unwrap() if strict else response
 

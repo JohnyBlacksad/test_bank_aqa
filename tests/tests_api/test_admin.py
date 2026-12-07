@@ -1,7 +1,7 @@
 import pytest
 
+from api.application.admin_facade import AdminFacade
 from api.domain.models.admin_schema import CreateUserRequestSchema, CreateUserResponseSchema
-from api.domain.ports.admin_port import AdminPort
 
 
 class TestAdmin:
@@ -10,13 +10,13 @@ class TestAdmin:
     async def test_create_user_successful(
         self,
         subtests: pytest.Subtests,
-        admin_port: AdminPort,
+        admin_facade: AdminFacade,
         user_payload: CreateUserRequestSchema,
         cleanup_users: list[int],
     ) -> None:
         payload = user_payload
 
-        raw_response = await admin_port.create_user(request=payload)
+        raw_response = await admin_facade.create_user(request=payload, strict=False)
 
         assert raw_response.is_success, f"Ожидался успешный ответ, получено: {raw_response}"
 
@@ -39,14 +39,14 @@ class TestAdmin:
     @pytest.mark.asyncio
     async def test_get_user_list_succesfull(
         self,
-        admin_port: AdminPort,
+        admin_facade: AdminFacade,
         subtests: pytest.Subtests,
         create_user_with_list: list[CreateUserResponseSchema],
         ) -> None:
 
         created_user = create_user_with_list
 
-        raw_response = await admin_port.get_users()
+        raw_response = await admin_facade.get_users(strict=False)
 
         assert raw_response.is_success
 

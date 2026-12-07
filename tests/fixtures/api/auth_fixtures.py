@@ -4,7 +4,6 @@ from dishka import AsyncContainer
 from api.application.user_facade import UserFacade
 from api.domain.models.admin_schema import CreateUserResponseSchema
 from api.domain.models.auth_schema import AuthUserRequestSchema
-from api.domain.ports.auth_port import AuthPort
 from api.platform.config import ApiSettings
 
 

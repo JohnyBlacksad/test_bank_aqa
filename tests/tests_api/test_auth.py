@@ -1,8 +1,8 @@
 import pytest
 
+from api.application.user_facade import UserFacade
 from api.domain.enums.user_role import UserRole
 from api.domain.models.auth_schema import AuthUserRequestSchema
-from api.domain.ports.auth_port import AuthPort
 from api.platform.config import ApiSettings
 
 
@@ -12,7 +12,7 @@ class TestAuthorizate:
     async def test_admin_authorization_successful(
         self,
         subtests: pytest.Subtests,
-        auth_port: AuthPort,
+        user_facade: UserFacade,
         api_settings: ApiSettings,
     ) -> None:
         payload = AuthUserRequestSchema(
@@ -20,7 +20,7 @@ class TestAuthorizate:
             password=api_settings.backend_admin_password.get_secret_value(),
         )
 
-        response = await auth_port.authorization(payload)
+        response = await user_facade.authorization(payload, strict=False)
 
         assert response.is_success, f"Ожидался успешный ответ, получено: {response}"
 

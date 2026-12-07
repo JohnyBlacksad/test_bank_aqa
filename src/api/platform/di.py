@@ -4,21 +4,20 @@ from typing import Annotated
 import httpx
 from dishka import Provider, Scope, provide
 
+from api.application.admin_facade import AdminFacade
+from api.application.user_facade import UserFacade
 from api.domain.ports.accounts_port import AccountsPort
 from api.domain.ports.admin_port import AdminPort
-from api.domain.ports.auth_port import AuthPort
+from api.domain.ports.auth_port import AdminAuth, AuthPort
 from api.domain.ports.credit_port import CreditPort
 from api.infrastructure.http.adapters.accounts_adapter import HttpAccountsAdapter
 from api.infrastructure.http.adapters.admin_adapter import HttpAdminAdapter
 from api.infrastructure.http.adapters.auth_adapter import HttpAuthAdapter
 from api.infrastructure.http.adapters.credit_adapter import HttpCreditAdapter
 from api.infrastructure.http.base_client.http_base_client import HttpBaseClient
-from api.application.admin_facade import AdminFacade
-from api.application.user_facade import UserFacade
 from api.platform.config import ApiSettings
 
 AdminClient = Annotated[HttpBaseClient, "admin"]
-AdminAuth = Annotated[AuthPort, "admin"]
 
 
 class ApiProvider(Provider):

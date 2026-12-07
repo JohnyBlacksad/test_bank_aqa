@@ -1,5 +1,6 @@
-import allure
 from typing import Literal, overload
+
+import allure
 
 from api.domain.models.admin_schema import (
     CreateUserRequestSchema,
@@ -14,8 +15,8 @@ from api.domain.models.auth_schema import (
 )
 from api.domain.models.response_wrapper import ResponseWrapper
 from api.domain.ports.admin_port import AdminPort
+from api.domain.ports.auth_port import AdminAuth
 from api.platform.config import ApiSettings
-from api.platform.di import AdminAuth
 
 
 class AdminFacade:
@@ -67,8 +68,8 @@ class AdminFacade:
 
     @overload
     async def get_users(
-        self, 
-        *, 
+        self,
+        *,
         strict: Literal[True] = True
         ) -> list[GetUsersResponseSchema]:...
 
@@ -80,10 +81,10 @@ class AdminFacade:
         ) -> ResponseWrapper[list[GetUsersResponseSchema]]: ...
 
     async def get_users(
-            self, 
-            *, 
+            self,
+            *,
             strict: bool = True
-        ) -> list[GetUsersResponseSchema] | ResponseWrapper[list[GetUsersResponseSchema]]: 
+        ) -> list[GetUsersResponseSchema] | ResponseWrapper[list[GetUsersResponseSchema]]:
         with allure.step("Получить список всех пользователей"):
             response = await self._admin.get_users()
             return response.unwrap() if strict else response
@@ -97,7 +98,7 @@ class AdminFacade:
 
     @overload
     async def delete_all_users(
-        self, 
+        self,
         *,
         strict: Literal[False],
     ) -> ResponseWrapper[DeleteAllUserResponseSchema]: ...
