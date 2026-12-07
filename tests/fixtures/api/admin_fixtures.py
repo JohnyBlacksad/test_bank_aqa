@@ -5,37 +5,28 @@ import pytest
 import pytest_asyncio
 from dishka import AsyncContainer
 
+from api.application.admin_facade import AdminFacade
 from api.domain.models.admin_schema import CreateUserRequestSchema, CreateUserResponseSchema
-from api.domain.models.auth_schema import AuthUserRequestSchema
-from api.domain.ports.admin_port import AdminPort
-from api.platform.config import ApiSettings
-from api.platform.di import AdminAuth
 from tests.utils.generators.user_generator import UserGenerator
 
 
 @pytest_asyncio.fixture
-async def admin_port(
-        dishka_request: AsyncContainer,
-        api_settings: ApiSettings
-    ) -> AdminPort:
-    admin_auth: AdminAuth = await dishka_request.get(AdminAuth)
-    (await admin_auth.authorization(
-        AuthUserRequestSchema(
-            username=api_settings.backend_admin_username,
-            password=api_settings.backend_admin_password.get_secret_value(),
-        )
-    )).unwrap()
-    port: AdminPort = await dishka_request.get(AdminPort)
-    return port
+async def admin_facade(
+    dishka_request: AsyncContainer
+    ) -> AdminFacade:
+    facade: AdminFacade = await dishka_request.get(AdminFacade)
+    await facade.authorize_admin()
+    return facade
 
-@pytest_asyncio.fixture
-async def user_payload() -> CreateUserRequestSchema:
+
+@pytest.fixture
+def user_payload() -> CreateUserRequestSchema:
     return UserGenerator.generate_valid_user()
 
 
 @pytest_asyncio.fixture
 async def cleanup_users(
-    admin_port: AdminPort,
+    admin_facade: AdminFacade,
     ) -> AsyncIterable[list[int]]:
     user_ids: list[int] = []
 
@@ -43,18 +34,18 @@ async def cleanup_users(
         yield user_ids
     finally:
         for uid in reversed(user_ids):
-            await admin_port.delete_user_by_id(user_id=uid)
+            await admin_facade.delete_user_by_id(user_id=uid)
 
 @pytest_asyncio.fixture
 async def created_user_with_cleanup(
-    admin_port: AdminPort,
+    admin_facade: AdminFacade,
 ) -> AsyncIterable[CreateUserResponseSchema]:
     payload = UserGenerator.generate_valid_user()
-    user = (await admin_port.create_user(payload)).unwrap()
+    user = await admin_facade.create_user(payload)
     try:
         yield user
     finally:
-        await admin_port.delete_user_by_id(user_id=user.id)
+        await admin_facade.delete_user_by_id(user_id=user.id)
 
 
 @pytest.fixture
@@ -65,11 +56,11 @@ def payload_user_list(request: pytest.FixtureRequest) -> list[CreateUserRequestS
 
 @pytest_asyncio.fixture
 async def create_user_with_list(
-    admin_port: AdminPort,
+    admin_facade: AdminFacade,
     payload_user_list: list[CreateUserRequestSchema],
     cleanup_users: list[int],
 ) -> list[CreateUserResponseSchema]:
-    responses = await asyncio.gather(*(admin_port.create_user(payload) for payload in payload_user_list))
-    users = [res.unwrap() for res in responses]
+    responses = await asyncio.gather(*(admin_facade.create_user(payload) for payload in payload_user_list))
+    users = list(responses)
     cleanup_users.extend(user.id for user in users)
     return users
