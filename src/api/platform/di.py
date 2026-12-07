@@ -13,6 +13,8 @@ from api.infrastructure.http.adapters.admin_adapter import HttpAdminAdapter
 from api.infrastructure.http.adapters.auth_adapter import HttpAuthAdapter
 from api.infrastructure.http.adapters.credit_adapter import HttpCreditAdapter
 from api.infrastructure.http.base_client.http_base_client import HttpBaseClient
+from api.application.admin_facade import AdminFacade
+from api.application.user_facade import UserFacade
 from api.platform.config import ApiSettings
 
 AdminClient = Annotated[HttpBaseClient, "admin"]
@@ -33,6 +35,8 @@ class ApiProvider(Provider):
     admin_port = provide(HttpAdminAdapter, scope=Scope.REQUEST, provides=AdminPort)
     accounts_port = provide(HttpAccountsAdapter, scope=Scope.REQUEST, provides=AccountsPort)
     credit_port = provide(HttpCreditAdapter, scope=Scope.REQUEST, provides=CreditPort)
+    admin_facade = provide(AdminFacade, scope=Scope.REQUEST)
+    user_facade = provide(UserFacade, scope=Scope.REQUEST)
 
     @provide(scope=Scope.REQUEST)
     def get_admin_client(self, client: httpx.AsyncClient) -> AdminClient:
