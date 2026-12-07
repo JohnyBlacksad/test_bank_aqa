@@ -20,18 +20,14 @@ class TestAuthorizate:
             password=api_settings.backend_admin_password.get_secret_value(),
         )
 
-        response = await user_facade.authorization(payload, strict=False)
-
-        assert response.is_success, f"Ожидался успешный ответ, получено: {response}"
-
-        auth_data = response.unwrap()
+        response = await user_facade.authorization(payload)
 
         with subtests.test(msg="Проверка наличия токена"):
-            assert auth_data.token
+            assert response.token
 
         with subtests.test(msg="Проверка соответствия username"):
-            assert auth_data.user.username == payload.username
+            assert response.user.username == payload.username
 
         with subtests.test(msg="Проверка соответствия role"):
-            assert auth_data.user.role == UserRole.ADMIN
+            assert response.user.role == UserRole.ADMIN
 
