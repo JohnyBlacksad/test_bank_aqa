@@ -2,8 +2,8 @@ from typing import ClassVar
 
 from faker import Faker
 
-from api.registries.user_role_dto import UserRole
 from api.domain.models.admin_schema import CreateUserRequestSchema
+from api.registries.user_role_dto import UserRole
 
 
 class UserGenerator:

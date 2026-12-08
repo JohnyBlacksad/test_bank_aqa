@@ -1,8 +1,8 @@
-from pydantic import BaseModel, Field, SecretStr
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-class ApiSettings(BaseModel):
+class ApiSettings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

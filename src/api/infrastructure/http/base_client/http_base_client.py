@@ -2,16 +2,16 @@ import json
 
 import httpx
 from pydantic import (
-    JsonValue, 
+    JsonValue,
     TypeAdapter,
 )
 
 from api.domain.models.base_schema import BaseSchema
+from api.domain.models.response_wrapper import ResponseWrapper
 from api.domain.models.transport_meta import (
-    HeadersBag, 
+    HeadersBag,
     HttpMetadata,
 )
-from api.domain.models.response_wrapper import ResponseWrapper
 from api.infrastructure.infrastructure_error.infra_error import InfrastructureError
 from api.infrastructure.transport_core.base_transport import BaseTransport
 

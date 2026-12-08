@@ -11,10 +11,10 @@ class PrimitiveAssertions:
             if actual != expected:
                 self._runner.fail(PrimitiveFailureTemplate.NOT_EQUAL.format(
                     msg=msg,
-                    expected=expected, 
+                    expected=expected,
                     actual=actual
                 ))
-    
+
     def gt(self, msg: str, actual: int | float, min_value: int | float) -> None:
         with self._runner.step(msg):
             if not (actual > min_value):
@@ -23,22 +23,22 @@ class PrimitiveAssertions:
                     min_value=min_value,
                     actual=actual,
                 ))
-    
+
     def is_true(self, msg: str, condition: bool) -> None:
         with self._runner.step(msg):
             if not condition:
                 self._runner.fail(msg)
-    
+
     def is_false(self, msg: str, conditions: bool) -> None:
         with self._runner.step(msg):
             if conditions:
                 self._runner.fail(msg)
-    
+
     def is_not_none(self, msg: str, actual: object) -> None:
         with self._runner.step(msg):
             if actual is None:
                 self._runner.fail(PrimitiveFailureTemplate.EXPECTED_VALUE_GOT_NONE.format(msg=msg))
-    
+
     def is_none(self, msg: str, actual: object) -> None:
         with self._runner.step(msg):
             if actual is not None:
@@ -46,7 +46,7 @@ class PrimitiveAssertions:
                     msg=msg,
                     actual=actual,
                 ))
-    
+
     def contains_text(self, msg: str, actual: str, expected_substring: str) -> None:
         with self._runner.step(msg):
             if expected_substring not in actual:
@@ -55,7 +55,7 @@ class PrimitiveAssertions:
                     substring=expected_substring,
                     actual=actual,
                 ))
-    
+
     def is_instance(self, msg: str, actual: object, expected_type: type[object]) -> None:
         with self._runner.step(msg):
             if not isinstance(actual, expected_type):

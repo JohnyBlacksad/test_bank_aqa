@@ -2,16 +2,17 @@ from functools import cached_property
 
 import pytest
 
-from tests.config import VerificationSettings
-from tests.assertions.core.runner import StepRunner
 from tests.assertions.core.collections import CollectionAssertions
 from tests.assertions.core.models import ModelAssertions
 from tests.assertions.core.polling import PollingAssertions
 from tests.assertions.core.primitives import PrimitiveAssertions
+from tests.assertions.core.runner import StepRunner
+from tests.config import VerificationSettings
+
 
 class BaseAssertions:
     def __init__(
-            self, 
+            self,
             subtests: pytest.Subtests,
             settings: VerificationSettings,
         ) -> None:

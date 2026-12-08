@@ -4,6 +4,7 @@ from pydantic_settings import (
     SettingsConfigDict,
 )
 
+
 class VerificationSettings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env",

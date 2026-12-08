@@ -13,23 +13,23 @@ class CollectionAssertions:
         self._runner = runner
 
     def subset[ElementT](
-            self, 
-            msg: str, 
-            actual: Iterable[ElementT], 
+            self,
+            msg: str,
+            actual: Iterable[ElementT],
             expected: Iterable[ElementT]
         ) -> None:
 
         with self._runner.step(msg):
             diff = set(expected) - set(actual)
-            if diff: 
+            if diff:
                 self._runner.fail(CollectionFailureTemplate.SUBSET_MISSING.format(
                     msg=msg,
                     diff=diff,
                 ))
 
     def has_length(
-            self, 
-            msg: str, 
+            self,
+            msg: str,
             items: Sequence[object],
             expected_len: int
         ) -> None:

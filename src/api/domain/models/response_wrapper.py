@@ -20,7 +20,7 @@ class ResponseWrapper[PayloadT](BaseSchema):
                 "Cannot unwrap failed or empty response",
                 operation="ResponseWrapper.unwrap",
                 details={
-                    "raw_response": self.raw_response, 
+                    "raw_response": self.raw_response,
                     "metadata": self.metadata.model_dump(mode='json')
                 },
             )

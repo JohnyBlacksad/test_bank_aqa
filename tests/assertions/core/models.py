@@ -88,4 +88,3 @@ class ModelAssertions:
             name=AllureAttachmentName.DIFF_JSON,
             attachment_type=allure.attachment_type.JSON,
         )
-        
