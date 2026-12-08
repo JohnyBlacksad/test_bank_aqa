@@ -2,7 +2,7 @@ from typing import ClassVar
 
 from faker import Faker
 
-from api.domain.enums.user_role import UserRole
+from api.registries.user_role_dto import UserRole
 from api.domain.models.admin_schema import CreateUserRequestSchema
 
 

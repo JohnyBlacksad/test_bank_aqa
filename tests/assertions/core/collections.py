@@ -5,7 +5,7 @@ from collections.abc import (
 )
 
 from tests.assertions.core.runner import StepRunner
-from tests.enums.assertion_template import CollectionFailureTemplate
+from tests.registries.assertion_template import CollectionFailureTemplate
 
 
 class CollectionAssertions:

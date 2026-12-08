@@ -8,7 +8,7 @@ from pydantic import (
 )
 
 from tests.assertions.core.runner import StepRunner
-from tests.enums.assertion_template import (
+from tests.registries.assertion_template import (
     AllureAttachmentName,
     DiffMarker,
     ModelFailureTemplate,

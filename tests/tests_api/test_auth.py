@@ -1,7 +1,7 @@
 import pytest
 
 from api.application.user_facade import UserFacade
-from api.domain.enums.user_role import UserRole
+from api.registries.user_role_dto import UserRole
 from api.domain.models.auth_schema import AuthUserRequestSchema
 from api.platform.config import ApiSettings
 

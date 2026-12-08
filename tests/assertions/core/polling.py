@@ -7,7 +7,7 @@ from collections.abc import (
 
 from tests.config import VerificationSettings
 from tests.assertions.core.runner import StepRunner
-from tests.enums.assertion_template import PollingFailureTemplate
+from tests.registries.assertion_template import PollingFailureTemplate
 
 
 class PollingAssertions:

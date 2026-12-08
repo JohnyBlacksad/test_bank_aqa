@@ -4,7 +4,6 @@ from typing import (
 )
 
 from pydantic import (
-    BaseModel,
     Field,
     model_validator,
 )

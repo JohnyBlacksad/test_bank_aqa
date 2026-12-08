@@ -11,7 +11,7 @@ from api.domain.models.admin_schema import (
 )
 from api.domain.models.response_wrapper import ResponseWrapper
 from api.infrastructure.http.base_client.http_base_client import HttpBaseClient
-from api.infrastructure.http.enums.api_endpoints import AdminEndpoints
+from api.registries.http_api_endpoints import AdminEndpoints
 
 
 class HttpAdminAdapter:
