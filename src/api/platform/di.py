@@ -31,7 +31,6 @@ class ApiProvider(Provider):
 
     base_client = provide(HttpBaseClient, scope=Scope.REQUEST)
     auth_port = provide(HttpAuthAdapter, scope=Scope.REQUEST, provides=AuthPort)
-    admin_port = provide(HttpAdminAdapter, scope=Scope.REQUEST, provides=AdminPort)
     accounts_port = provide(HttpAccountsAdapter, scope=Scope.REQUEST, provides=AccountsPort)
     credit_port = provide(HttpCreditAdapter, scope=Scope.REQUEST, provides=CreditPort)
     admin_facade = provide(AdminFacade, scope=Scope.REQUEST)

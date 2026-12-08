@@ -14,27 +14,25 @@ class TestAdmin:
         user_payload: CreateUserRequestSchema,
         cleanup_users: list[int],
     ) -> None:
+
         payload = user_payload
 
-        raw_response = await admin_facade.create_user(request=payload, strict=False)
+        response = await admin_facade.create_user(request=payload)
 
-        assert raw_response.is_success, f"Ожидался успешный ответ, получено: {raw_response}"
-
-        response_data = raw_response.unwrap()
-        cleanup_users.append(response_data.id)
+        cleanup_users.append(response.id)
 
         with subtests.test(msg="Проверка корректности ID"):
-            assert isinstance(response_data.id, int)
-            assert response_data.id > 0
+            assert isinstance(response.id, int)
+            assert response.id > 0
 
         with subtests.test(msg="Проверка соответствия username"):
-            assert response_data.username == payload.username
+            assert response.username == payload.username
 
         with subtests.test(msg="Проверка соответствия role"):
-            assert response_data.role == payload.role
+            assert response.role == payload.role
 
         with subtests.test(msg="Проверка наличия password"):
-            assert response_data.password is not None
+            assert response.password is not None
 
     @pytest.mark.asyncio
     async def test_get_user_list_succesfull(
