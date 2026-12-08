@@ -35,6 +35,6 @@ class AllureAttachmentName(StrEnum):
     ACTUAL_JSON = "Actual JSON"
     DIFF_JSON = "Diff (expected vs actual)"
 
-class HeaderFailuerTemplate(StrEnum):
+class HeaderFailureTemplate(StrEnum):
     KEY_MISSING = "{msg}\nHeader {key!r} not found. Available headers:\n{available_keys}"
     KEY_PRESENT = "{msg}\nHeader {key!r} should not be present, got:\n{actual!r}"
