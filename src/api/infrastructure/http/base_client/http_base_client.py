@@ -1,9 +1,16 @@
 import json
 
 import httpx
-from pydantic import JsonValue, TypeAdapter
+from pydantic import (
+    JsonValue, 
+    TypeAdapter,
+)
 
 from api.domain.models.base_schema import BaseSchema
+from api.domain.models.transport_meta import (
+    HeadersBag, 
+    HttpMetadata,
+)
 from api.domain.models.response_wrapper import ResponseWrapper
 from api.infrastructure.infrastructure_error.infra_error import InfrastructureError
 from api.infrastructure.transport_core.base_transport import BaseTransport
@@ -32,15 +39,15 @@ class HttpBaseClient(BaseTransport[httpx.Response]):
         except json.JSONDecodeError:
             return text
 
-    async def _send[T](
+    async def _send[PayloadT](
             self,
             method: str,
             url: str,
-            adapter: TypeAdapter[T],
+            adapter: TypeAdapter[PayloadT],
             *,
             payload: BaseSchema | None = None,
             params: QueryParams | None = None,
-    ) -> ResponseWrapper[T]:
+    ) -> ResponseWrapper[PayloadT]:
         headers: dict[str, str] = {}
         if self._token:
             headers["Authorization"] = f"Bearer {self._token}"
@@ -64,46 +71,46 @@ class HttpBaseClient(BaseTransport[httpx.Response]):
 
         return await self._wrap_response(response, adapter)
 
-    async def get[T](
+    async def get[PayloadT](
             self,
             url: str,
-            adapter: TypeAdapter[T],
+            adapter: TypeAdapter[PayloadT],
             *,
             params: QueryParams | None = None
-        ) -> ResponseWrapper[T]:
+        ) -> ResponseWrapper[PayloadT]:
         return await self._send("GET", url, adapter, params=params)
 
-    async def post[T](
+    async def post[PayloadT](
             self,
             url: str,
-            adapter: TypeAdapter[T],
+            adapter: TypeAdapter[PayloadT],
             *,
             payload: BaseSchema | None = None,
             params: QueryParams | None = None,
-        ) -> ResponseWrapper[T]:
+        ) -> ResponseWrapper[PayloadT]:
         return await self._send("POST", url, adapter, payload=payload, params=params)
 
-    async def delete[T](
+    async def delete[PayloadT](
             self,
             url: str,
-            adapter: TypeAdapter[T],
+            adapter: TypeAdapter[PayloadT],
             *,
             params: QueryParams | None = None,
-        ) -> ResponseWrapper[T]:
+        ) -> ResponseWrapper[PayloadT]:
         return await self._send("DELETE", url, adapter, params=params)
 
-    async def _wrap_response[T](
+    async def _wrap_response[PayloadT](
             self,
             raw_response: httpx.Response,
-            adapter: TypeAdapter[T],
-        ) -> ResponseWrapper[T]:
+            adapter: TypeAdapter[PayloadT],
+        ) -> ResponseWrapper[PayloadT]:
 
         elapsed_ms = raw_response.elapsed.total_seconds() * 1000
 
-        meta: dict[str, JsonValue] = {
-            "status_code": raw_response.status_code,
-            "headers": dict(raw_response.headers),
-        }
+        meta: HttpMetadata = HttpMetadata(
+            status_code=raw_response.status_code,
+            headers=HeadersBag.model_validate(dict(raw_response.headers))
+        )
 
         if not raw_response.text.strip():
             return ResponseWrapper(
