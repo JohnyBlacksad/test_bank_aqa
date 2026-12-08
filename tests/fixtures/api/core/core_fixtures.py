@@ -4,12 +4,12 @@ import pytest
 import pytest_asyncio
 from dishka import AsyncContainer
 
-from di_container.container import build_container
+from tests.di_container.container import build_test_container
 
 
 @pytest_asyncio.fixture(scope="session")
 async def dishka() -> AsyncIterable[AsyncContainer]:
-    container = build_container()
+    container = build_test_container()
     try:
         yield container
     finally:
