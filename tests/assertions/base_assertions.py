@@ -2,7 +2,7 @@ from functools import cached_property
 
 import pytest
 
-from api.platform.config import VerificationSettings
+from tests.config import VerificationSettings
 from tests.assertions.core.runner import StepRunner
 from tests.assertions.core.collections import CollectionAssertions
 from tests.assertions.core.models import ModelAssertions

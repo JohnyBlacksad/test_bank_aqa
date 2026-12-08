@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterable
 
+import pytest
 import pytest_asyncio
 from dishka import AsyncContainer
 
@@ -15,6 +16,9 @@ async def dishka() -> AsyncIterable[AsyncContainer]:
         await container.close()
 
 @pytest_asyncio.fixture(scope="function")
-async def dishka_request(dishka: AsyncContainer) -> AsyncIterable[AsyncContainer]:
-    async with dishka() as request_container:
+async def dishka_request(
+        dishka: AsyncContainer,
+        subtests: pytest.Subtests
+    ) -> AsyncIterable[AsyncContainer]:
+    async with dishka(context={pytest.Subtests: subtests}) as request_container:
         yield request_container

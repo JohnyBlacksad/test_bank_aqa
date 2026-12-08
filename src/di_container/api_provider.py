@@ -21,6 +21,10 @@ AdminClient = Annotated[HttpBaseClient, "admin"]
 
 
 class ApiProvider(Provider):
+    @provide(scope=Scope.APP)
+    def get_api_settings(self) -> ApiSettings:
+        return ApiSettings()
+
     @provide(scope=Scope.REQUEST)
     async def get_http_client(self, settings: ApiSettings) -> AsyncIterable[httpx.AsyncClient]:
         async with httpx.AsyncClient(
@@ -28,13 +32,6 @@ class ApiProvider(Provider):
             timeout=settings.timeout,
         ) as client:
             yield client
-
-    base_client = provide(HttpBaseClient, scope=Scope.REQUEST)
-    auth_port = provide(HttpAuthAdapter, scope=Scope.REQUEST, provides=AuthPort)
-    accounts_port = provide(HttpAccountsAdapter, scope=Scope.REQUEST, provides=AccountsPort)
-    credit_port = provide(HttpCreditAdapter, scope=Scope.REQUEST, provides=CreditPort)
-    admin_facade = provide(AdminFacade, scope=Scope.REQUEST)
-    user_facade = provide(UserFacade, scope=Scope.REQUEST)
 
     @provide(scope=Scope.REQUEST)
     def get_admin_client(self, client: httpx.AsyncClient) -> AdminClient:
@@ -47,3 +44,11 @@ class ApiProvider(Provider):
     @provide(scope=Scope.REQUEST)
     def get_admin_port(self, admin_client: AdminClient) -> AdminPort:
         return HttpAdminAdapter(admin_client)
+
+    base_client = provide(HttpBaseClient, scope=Scope.REQUEST)
+    auth_port = provide(HttpAuthAdapter, scope=Scope.REQUEST, provides=AuthPort)
+    accounts_port = provide(HttpAccountsAdapter, scope=Scope.REQUEST, provides=AccountsPort)
+    credit_port = provide(HttpCreditAdapter, scope=Scope.REQUEST, provides=CreditPort)
+    admin_facade = provide(AdminFacade, scope=Scope.REQUEST)
+    user_facade = provide(UserFacade, scope=Scope.REQUEST)
+
