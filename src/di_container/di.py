@@ -12,11 +12,10 @@ class RootProvider(Provider):
     def get_settings(self) -> Settings:
         return Settings()
 
-
     @provide(scope=Scope.APP)
     def get_api_settings(self, settings: Settings) -> ApiSettings:
         return settings.api
 
-    @provide
+    @provide(scope=Scope.APP)
     def get_verification_settings(self, settings: Settings) -> VerificationSettings:
         return settings.verification
