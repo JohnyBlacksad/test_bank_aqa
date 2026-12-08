@@ -35,7 +35,7 @@ class TestAdmin:
             assert response.password is not None
 
     @pytest.mark.asyncio
-    async def test_get_user_list_succesfull(
+    async def test_get_user_list_successful(
         self,
         admin_facade: AdminFacade,
         subtests: pytest.Subtests,

@@ -6,7 +6,7 @@ from api.domain.models.auth_schema import AuthUserRequestSchema
 from api.platform.config import ApiSettings
 
 
-class TestAuthorizate:
+class TestAuthenticate:
 
     @pytest.mark.asyncio
     async def test_admin_authorization_successful(

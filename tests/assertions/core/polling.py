@@ -7,7 +7,7 @@ from collections.abc import (
 
 from api.platform.config import VerificationSettings
 from tests.assertions.core.runner import StepRunner
-from tests.enums.assertion_template import PollingFailureTempalte
+from tests.enums.assertion_template import PollingFailureTemplate
 
 
 class PollingAssertions:
@@ -47,13 +47,13 @@ class PollingAssertions:
                 await asyncio.sleep(effective_interval)
 
             details = (
-                PollingFailureTempalte.LAST_RESULT_DETAIL.format(result=last_result) 
+                PollingFailureTemplate.LAST_RESULT_DETAIL.format(result=last_result) 
                 if last_result else 
-                PollingFailureTempalte.LAST_EXCEPTION_DETAIL.format(exc=last_exc)
+                PollingFailureTemplate.LAST_EXCEPTION_DETAIL.format(exc=last_exc)
             )
 
             self._runner.fail(
-                PollingFailureTempalte.TIMEOUT_EXCEEDED.format(
+                PollingFailureTemplate.TIMEOUT_EXCEEDED.format(
                     msg=msg,
                     timeout=effective_timeout,
                     details=details,

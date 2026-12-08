@@ -47,12 +47,12 @@ class PrimitiveAssertions:
                     actual=actual,
                 ))
     
-    def contains_text(self, msg: str, actual: str, expected_supstring: str) -> None:
+    def contains_text(self, msg: str, actual: str, expected_substring: str) -> None:
         with self._runner.step(msg):
-            if expected_supstring not in actual:
+            if expected_substring not in actual:
                 self._runner.fail(PrimitiveFailureTemplate.SUBSTRING_NOT_FOUND.format(
                     msg=msg,
-                    substring=expected_supstring,
+                    substring=expected_substring,
                     actual=actual,
                 ))
     

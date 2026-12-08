@@ -27,7 +27,7 @@ class CollectionAssertions:
                     diff=diff,
                 ))
 
-    def has_lenght(
+    def has_length(
             self, 
             msg: str, 
             items: Sequence[object],

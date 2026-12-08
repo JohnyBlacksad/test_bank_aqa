@@ -20,7 +20,7 @@ class ModelFailureTemplate(StrEnum):
     FIELDS_MISMATCH = "{msg}\nFields error: {fields}"
 
 
-class PollingFailureTempalte(StrEnum):
+class PollingFailureTemplate(StrEnum):
     TIMEOUT_EXCEEDED = "{msg}: not completed within {timeout}s.\n{details}"
     LAST_RESULT_DETAIL = "Last result: {result!r}"
     LAST_EXCEPTION_DETAIL = "Last exception: {exc!r}"
@@ -30,7 +30,7 @@ class DiffMarker(StrEnum):
     MISSING_FIELD = "[MISSING]"
 
 
-class AllureAttacmentName(StrEnum):
+class AllureAttachmentName(StrEnum):
     EXPECTED_JSON = "Expected JSON"
     ACTUAL_JSON = "Actual JSON"
     DIFF_JSON = "Diff (expected vs actual)"

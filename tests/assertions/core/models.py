@@ -9,7 +9,7 @@ from pydantic import (
 
 from tests.assertions.core.runner import StepRunner
 from tests.enums.assertion_template import (
-    AllureAttacmentName,
+    AllureAttachmentName,
     DiffMarker,
     ModelFailureTemplate,
 )
@@ -60,7 +60,7 @@ class ModelAssertions:
 
         for key in sorted(all_keys):
             act_val = actual_dict.get(key, DiffMarker.MISSING_FIELD)
-            exp_val = actual_dict.get(key, DiffMarker.MISSING_FIELD)
+            exp_val = expected_dict.get(key, DiffMarker.MISSING_FIELD)
 
             if act_val != exp_val:
                 diff[key] = FieldDiff(expected=exp_val, actual=act_val)
@@ -75,17 +75,17 @@ class ModelAssertions:
     ) -> None:
         allure.attach(
             json.dumps(actual_dict, indent=2, ensure_ascii=False),
-            name=AllureAttacmentName.ACTUAL_JSON,
+            name=AllureAttachmentName.ACTUAL_JSON,
             attachment_type=allure.attachment_type.JSON,
         )
         allure.attach(
             json.dumps(expected_dict, indent=2, ensure_ascii=False),
-            name=AllureAttacmentName.EXPECTED_JSON,
+            name=AllureAttachmentName.EXPECTED_JSON,
             attachment_type=allure.attachment_type.JSON,
         )
         allure.attach(
             json.dumps(diff, indent=2, ensure_ascii=False),
-            name=AllureAttacmentName.DIFF_JSON,
+            name=AllureAttachmentName.DIFF_JSON,
             attachment_type=allure.attachment_type.JSON,
         )
         
