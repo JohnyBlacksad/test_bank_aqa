@@ -5,6 +5,7 @@ import pytest_asyncio
 from dishka import AsyncContainer
 
 from tests.di_container.container import build_test_container
+from tests.assertions.manager import AssertManager
 
 
 @pytest_asyncio.fixture(scope="session")
@@ -22,3 +23,7 @@ async def dishka_request(
     ) -> AsyncIterable[AsyncContainer]:
     async with dishka(context={pytest.Subtests: subtests}) as request_container:
         yield request_container
+
+@pytest_asyncio.fixture(scope="function")
+async def assertions(dishka_request: AsyncContainer) -> AssertManager:
+    return await dishka_request.get(AssertManager)
