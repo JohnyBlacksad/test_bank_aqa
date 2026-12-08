@@ -1,6 +1,6 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from api.platform.config import ApiSettings
+from api.platform.config import ApiSettings, VerificationSettings
 
 
 class Settings(BaseSettings):
@@ -12,3 +12,4 @@ class Settings(BaseSettings):
     )
 
     api: ApiSettings
+    verification: VerificationSettings
