@@ -69,6 +69,7 @@ format-check = "ruff format --check ."
 typecheck = "mypy ."
 check = ["lint", "format-check", "typecheck"]
 ruff_fix = "ruff check . --fix"
+tests-collection = "pytest --collect-only -q"
 
 test = "pytest --alluredir=allure-results"
 test-smoke = "pytest -m smoke --alluredir=allure-results"
