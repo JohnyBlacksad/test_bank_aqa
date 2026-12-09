@@ -11,4 +11,4 @@ class AuthPort(Protocol):
     ) -> ResponseWrapper[AuthUserResponseSchema]: ...
 
 
-AdminAuth = Annotated[AuthPort, 'admin']
+AdminAuth = Annotated[AuthPort, "admin"]

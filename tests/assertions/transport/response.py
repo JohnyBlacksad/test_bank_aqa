@@ -11,10 +11,10 @@ from tests.config import VerificationSettings
 
 class ResponseAssertions[PayloadT](BaseAssertions):
     def __init__(
-            self,
-            subtests: pytest.Subtests,
-            settings: VerificationSettings,
-            wrapper: ResponseWrapper[PayloadT],
+        self,
+        subtests: pytest.Subtests,
+        settings: VerificationSettings,
+        wrapper: ResponseWrapper[PayloadT],
     ) -> None:
         super().__init__(subtests, settings)
         self._subtests = subtests
@@ -25,10 +25,7 @@ class ResponseAssertions[PayloadT](BaseAssertions):
             msg="Response is_success == True",
             condition=self._wrapper.is_success,
         )
-        self.primitives.is_not_none(
-            msg="Response data is present",
-            actual=self._wrapper.data
-        )
+        self.primitives.is_not_none(msg="Response data is present", actual=self._wrapper.data)
 
         return self
 
@@ -64,9 +61,7 @@ class ResponseAssertions[PayloadT](BaseAssertions):
             expected_type=HttpMetadata,
         )
         if not isinstance(self._wrapper.metadata, HttpMetadata):
-            self.runner.fail(
-                f"Expected HttpMetadata, got {type(self._wrapper.metadata).__name__}"
-            )
+            self.runner.fail(f"Expected HttpMetadata, got {type(self._wrapper.metadata).__name__}")
 
         return HttpMetadataAssertions(
             subtests=self._subtests,

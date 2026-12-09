@@ -12,10 +12,10 @@ from tests.config import VerificationSettings
 
 class HttpMetadataAssertions(BaseAssertions):
     def __init__(
-            self,
-            subtests: pytest.Subtests,
-            settings: VerificationSettings,
-            meta: HttpMetadata,
+        self,
+        subtests: pytest.Subtests,
+        settings: VerificationSettings,
+        meta: HttpMetadata,
     ) -> None:
         super().__init__(subtests, settings)
         self._subtests = subtests

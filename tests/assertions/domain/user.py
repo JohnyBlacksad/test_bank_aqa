@@ -7,7 +7,7 @@ from api.domain.models.admin_schema import (
     CreateUserRequestSchema,
     CreateUserResponseSchema,
     GetUsersResponseSchema,
-    )
+)
 from api.domain.models.auth_schema import AuthUserResponseSchema
 from api.registries.user_role_dto import UserRole
 from tests.assertions.base_assertions import BaseAssertions
@@ -73,7 +73,7 @@ class UserListAssertions(BaseAssertions):
 
     def contains_users(self, expected_users: Sequence[CreateUserResponseSchema]) -> Self:
         actual_user_by_id = {user.id: user for user in self._users}
-        expected_user_ids = {user.id: user  for user in expected_users}
+        expected_user_ids = {user.id: user for user in expected_users}
 
         self.collections.subset(
             msg="All created user IDs are present in user list",
@@ -88,7 +88,7 @@ class UserListAssertions(BaseAssertions):
                     msg=f"User data matches for id={expected.id}",
                     actual=actual,
                     expected=expected,
-                    exclude={"password"}
+                    exclude={"password"},
                 )
 
         return self
@@ -96,19 +96,16 @@ class UserListAssertions(BaseAssertions):
 
 class AuthAssertions(BaseAssertions):
     def __init__(
-            self,
-            subtests: pytest.Subtests,
-            settings: VerificationSettings,
-            auth_response: AuthUserResponseSchema,
+        self,
+        subtests: pytest.Subtests,
+        settings: VerificationSettings,
+        auth_response: AuthUserResponseSchema,
     ) -> None:
         super().__init__(subtests, settings)
         self._auth = auth_response
 
     def has_valid_token(self) -> Self:
-        self.primitives.is_not_none(
-            msg="Auth token is present",
-            actual=self._auth.token
-        )
+        self.primitives.is_not_none(msg="Auth token is present", actual=self._auth.token)
         self.primitives.gt(
             msg="Auth token is not empty",
             actual=len(self._auth.token),
@@ -118,9 +115,9 @@ class AuthAssertions(BaseAssertions):
         return self
 
     def has_user_identify(
-            self,
-            expected_username: str,
-            expected_role: UserRole,
+        self,
+        expected_username: str,
+        expected_role: UserRole,
     ) -> Self:
         self.primitives.equals(
             msg=f"Authenticated username == {expected_username!r}",

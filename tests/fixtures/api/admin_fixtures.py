@@ -11,9 +11,7 @@ from tests.utils.generators.user_generator import UserGenerator
 
 
 @pytest_asyncio.fixture
-async def admin_facade(
-    dishka_request: AsyncContainer
-    ) -> AdminFacade:
+async def admin_facade(dishka_request: AsyncContainer) -> AdminFacade:
     facade: AdminFacade = await dishka_request.get(AdminFacade)
     await facade.authorize_admin()
     return facade
@@ -27,7 +25,7 @@ def user_payload() -> CreateUserRequestSchema:
 @pytest_asyncio.fixture
 async def cleanup_users(
     admin_facade: AdminFacade,
-    ) -> AsyncIterable[list[int]]:
+) -> AsyncIterable[list[int]]:
     user_ids: list[int] = []
 
     try:
@@ -35,6 +33,7 @@ async def cleanup_users(
     finally:
         for uid in reversed(user_ids):
             await admin_facade.delete_user_by_id(user_id=uid, strict=False)
+
 
 @pytest_asyncio.fixture
 async def created_user_with_cleanup(

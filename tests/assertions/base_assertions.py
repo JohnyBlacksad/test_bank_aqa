@@ -12,10 +12,10 @@ from tests.config import VerificationSettings
 
 class BaseAssertions:
     def __init__(
-            self,
-            subtests: pytest.Subtests,
-            settings: VerificationSettings,
-        ) -> None:
+        self,
+        subtests: pytest.Subtests,
+        settings: VerificationSettings,
+    ) -> None:
         self._runner = StepRunner(subtests)
         self._settings = settings
 

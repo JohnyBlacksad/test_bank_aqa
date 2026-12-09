@@ -4,14 +4,14 @@ import sys
 
 class FrameworkError(Exception):
     def __init__(
-            self,
-            message: str,
-            *,
-            layer: str,
-            operation: str | None = None,
-            details: dict[str, object] | None = None,
-            stack_depth: int = 1
-        )-> None:
+        self,
+        message: str,
+        *,
+        layer: str,
+        operation: str | None = None,
+        details: dict[str, object] | None = None,
+        stack_depth: int = 1,
+    ) -> None:
         self.message = message
         self.layer = layer
         self.operation = operation

@@ -12,13 +12,13 @@ from api.domain.models.response_wrapper import ResponseWrapper
 
 class CreditPort(Protocol):
     async def create_credit(
-            self,
-            request: CreateCreditRequestSchema,
-        ) -> ResponseWrapper[CreateCreditResponseSchema]: ...
+        self,
+        request: CreateCreditRequestSchema,
+    ) -> ResponseWrapper[CreateCreditResponseSchema]: ...
 
     async def repay_credit(
-            self,
-            request: RepayCreditRequestSchema,
-        ) -> ResponseWrapper[RepayCreditResponseSchema]: ...
+        self,
+        request: RepayCreditRequestSchema,
+    ) -> ResponseWrapper[RepayCreditResponseSchema]: ...
 
     async def get_credit_history(self) -> ResponseWrapper[CreditHistoryResponseSchema]: ...

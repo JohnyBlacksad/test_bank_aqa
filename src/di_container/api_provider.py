@@ -51,4 +51,3 @@ class ApiProvider(Provider):
     credit_port = provide(HttpCreditAdapter, scope=Scope.REQUEST, provides=CreditPort)
     admin_facade = provide(AdminFacade, scope=Scope.REQUEST)
     user_facade = provide(UserFacade, scope=Scope.REQUEST)
-

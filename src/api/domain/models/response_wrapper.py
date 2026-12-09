@@ -13,15 +13,11 @@ class ResponseWrapper[PayloadT](BaseSchema):
     metadata: TransportMetadata
     elapsed_ms: float | None = None
 
-
     def unwrap(self) -> PayloadT:
         if not self.is_success or self.data is None:
             raise DomainError(
                 "Cannot unwrap failed or empty response",
                 operation="ResponseWrapper.unwrap",
-                details={
-                    "raw_response": self.raw_response,
-                    "metadata": self.metadata.model_dump(mode='json')
-                },
+                details={"raw_response": self.raw_response, "metadata": self.metadata.model_dump(mode="json")},
             )
         return self.data

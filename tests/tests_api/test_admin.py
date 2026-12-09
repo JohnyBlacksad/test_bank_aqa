@@ -9,7 +9,6 @@ from tests.assertions.manager import AssertManager
 
 
 class TestAdmin:
-
     @pytest.mark.asyncio
     async def test_create_user_successful(
         self,
@@ -35,7 +34,7 @@ class TestAdmin:
         admin_facade: AdminFacade,
         create_user_with_list: list[CreateUserResponseSchema],
         assertions: AssertManager,
-        ) -> None:
+    ) -> None:
 
         raw_response = await admin_facade.get_users(strict=False)
 

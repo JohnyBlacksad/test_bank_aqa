@@ -7,11 +7,10 @@ from api.infrastructure.infrastructure_error.infra_error import InfrastructureEr
 
 
 class BaseTransport[RawResponseT](ABC):
-
     async def _validate_payload[T](
-          self,
-          raw_payload: str | bytes | object,
-          adapter: TypeAdapter[T],
+        self,
+        raw_payload: str | bytes | object,
+        adapter: TypeAdapter[T],
     ) -> T:
         try:
             if isinstance(raw_payload, str | bytes):
@@ -19,9 +18,9 @@ class BaseTransport[RawResponseT](ABC):
             return adapter.validate_python(raw_payload)
         except ValidationError as exc:
             raise InfrastructureError(
-                message='Response payload validation failed',
+                message="Response payload validation failed",
                 operation="response validate payload",
-                details={"errors": exc.errors(), 'raw_payload': str(raw_payload)[:1000]},
+                details={"errors": exc.errors(), "raw_payload": str(raw_payload)[:1000]},
             ) from exc
 
     @abstractmethod
@@ -29,8 +28,5 @@ class BaseTransport[RawResponseT](ABC):
         self,
         raw_response: RawResponseT,
         adapter: TypeAdapter[T],
-
-        ) -> ResponseWrapper[T]:
-
-        '''Конвертирует сырой ответ любого транспорта в единый ResponseWrapper'''
-
+    ) -> ResponseWrapper[T]:
+        """Конвертирует сырой ответ любого транспорта в единый ResponseWrapper"""

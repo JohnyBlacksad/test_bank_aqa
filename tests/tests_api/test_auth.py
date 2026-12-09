@@ -8,7 +8,6 @@ from tests.assertions.manager import AssertManager
 
 
 class TestAuthenticate:
-
     @pytest.mark.asyncio
     async def test_admin_authorization_successful(
         self,
@@ -32,6 +31,3 @@ class TestAuthenticate:
                 expected_role=UserRole.ADMIN,
             )
         )
-
-
-

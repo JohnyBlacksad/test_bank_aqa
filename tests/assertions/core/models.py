@@ -32,23 +32,25 @@ class ModelAssertions:
         *,
         exclude: set[str] | None = None,
         only_common_fields: bool = True,
-        ) -> None:
+    ) -> None:
 
         with self._runner.step(msg):
             exclude = exclude or set()
-            actual_dict: dict[str, JsonValue] = actual.model_dump(mode='json', exclude=exclude)
-            expected_dict: dict[str, JsonValue] = expected.model_dump(mode='json', exclude=exclude)
+            actual_dict: dict[str, JsonValue] = actual.model_dump(mode="json", exclude=exclude)
+            expected_dict: dict[str, JsonValue] = expected.model_dump(mode="json", exclude=exclude)
 
             if only_common_fields:
-                actual_dict = {k: v for k,v in actual_dict.items() if k in expected_dict}
+                actual_dict = {k: v for k, v in actual_dict.items() if k in expected_dict}
 
             if actual_dict != expected_dict:
                 diff = self._build_dict_diff(actual_dict, expected_dict)
                 self._attach_diff(actual_dict, expected_dict, diff)
-                self._runner.fail(ModelFailureTemplate.FIELDS_MISMATCH.format(
-                    msg=msg,
-                    fields=list(diff.keys()),
-                ))
+                self._runner.fail(
+                    ModelFailureTemplate.FIELDS_MISMATCH.format(
+                        msg=msg,
+                        fields=list(diff.keys()),
+                    )
+                )
 
     @staticmethod
     def _build_dict_diff(

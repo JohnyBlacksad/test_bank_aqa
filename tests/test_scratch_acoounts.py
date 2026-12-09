@@ -30,16 +30,16 @@ class TestAccountsStratch:
         response_auth_user = httpx.post(
             url="http://localhost:4111/api/auth/token/login",
             json={
-                "username": payload_user.get('username'),
-                "password": payload_user.get('password'),
-            }
+                "username": payload_user.get("username"),
+                "password": payload_user.get("password"),
+            },
         )
 
-        user_token = response_auth_user.json().get('token')
+        user_token = response_auth_user.json().get("token")
 
         response_create_account = httpx.post(
             url="http://localhost:4111/api/account/create",
-            headers={'Authorization': f"Bearer {user_token}"},
+            headers={"Authorization": f"Bearer {user_token}"},
         )
 
         print(response_create_account.json())
@@ -78,29 +78,29 @@ class TestAccountsStratch:
         response_auth_user = httpx.post(
             url="http://localhost:4111/api/auth/token/login",
             json={
-                "username": payload_user.get('username'),
-                "password": payload_user.get('password'),
-            }
+                "username": payload_user.get("username"),
+                "password": payload_user.get("password"),
+            },
         )
 
-        user_token = response_auth_user.json().get('token')
+        user_token = response_auth_user.json().get("token")
 
         response_create_account = httpx.post(
             url="http://localhost:4111/api/account/create",
-            headers={'Authorization': f"Bearer {user_token}"},
+            headers={"Authorization": f"Bearer {user_token}"},
         )
 
-        account_id = response_create_account.json().get('id')
+        account_id = response_create_account.json().get("id")
 
         payload_deposit_account = {
-            'accountId': account_id,
-            'amount': 8999.2,
+            "accountId": account_id,
+            "amount": 8999.2,
         }
 
         response_deposit_account = httpx.post(
             url="http://localhost:4111/api/account/deposit",
-            headers={'Authorization': f"Bearer {user_token}"},
-            json=payload_deposit_account
+            headers={"Authorization": f"Bearer {user_token}"},
+            json=payload_deposit_account,
         )
 
         print(response_deposit_account.json())

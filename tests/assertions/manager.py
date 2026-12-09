@@ -12,16 +12,16 @@ from tests.config import VerificationSettings
 
 class AssertManager:
     def __init__(
-            self,
-            subtests: pytest.Subtests,
-            settings: VerificationSettings,
+        self,
+        subtests: pytest.Subtests,
+        settings: VerificationSettings,
     ) -> None:
         self._subtests = subtests
         self._settings = settings
 
     def response[PayloadT](
-            self,
-            wrapper: ResponseWrapper[PayloadT],
+        self,
+        wrapper: ResponseWrapper[PayloadT],
     ) -> ResponseAssertions[PayloadT]:
         return ResponseAssertions(
             subtests=self._subtests,
@@ -39,22 +39,12 @@ class AssertManager:
             auth_response=auth_response,
         )
 
-    def user(
-        self,
-        user: CreateUserResponseSchema
-    ) -> UserAssertions:
+    def user(self, user: CreateUserResponseSchema) -> UserAssertions:
         return UserAssertions(
             subtests=self._subtests,
             settings=self._settings,
             user=user,
         )
 
-    def user_list(
-            self,
-            users: Sequence[GetUsersResponseSchema]
-    ) -> UserListAssertions:
-        return UserListAssertions(
-            subtests=self._subtests,
-            settings=self._settings,
-            users=users
-        )
+    def user_list(self, users: Sequence[GetUsersResponseSchema]) -> UserListAssertions:
+        return UserListAssertions(subtests=self._subtests, settings=self._settings, users=users)

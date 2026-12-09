@@ -24,9 +24,9 @@ class HttpAdminAdapter:
         self._http = http
 
     async def create_user(
-            self,
-            request: CreateUserRequestSchema,
-        ) -> ResponseWrapper[CreateUserResponseSchema]:
+        self,
+        request: CreateUserRequestSchema,
+    ) -> ResponseWrapper[CreateUserResponseSchema]:
         return await self._http.post(
             AdminEndpoints.CREATE_USER,
             self._CREATE_USER,
@@ -45,10 +45,7 @@ class HttpAdminAdapter:
             self._DELETE_ALL_USER,
         )
 
-    async def delete_user_by_id(
-            self,
-            user_id: int
-        ) -> ResponseWrapper[DeleteUserByIdResponseSchema]:
+    async def delete_user_by_id(self, user_id: int) -> ResponseWrapper[DeleteUserByIdResponseSchema]:
         return await self._http.delete(
             AdminEndpoints.DELETE_USER.format(user_id=user_id),
             self._DELETE_USER_BY_ID,

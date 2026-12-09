@@ -18,9 +18,9 @@ class HttpAuthAdapter:
         self._http = http
 
     async def authorization(
-            self,
-            request: AuthUserRequestSchema,
-        ) -> ResponseWrapper[AuthUserResponseSchema]:
+        self,
+        request: AuthUserRequestSchema,
+    ) -> ResponseWrapper[AuthUserResponseSchema]:
 
         response = await self._http.post(
             AuthEndpoints.AUTH,

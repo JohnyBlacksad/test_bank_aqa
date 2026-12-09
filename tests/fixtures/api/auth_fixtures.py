@@ -11,15 +11,17 @@ from api.platform.config import ApiSettings
 async def api_settings(dishka_request: AsyncContainer) -> ApiSettings:
     return await dishka_request.get(ApiSettings)
 
+
 @pytest_asyncio.fixture
 async def user_facade(dishka_request: AsyncContainer) -> UserFacade:
     return await dishka_request.get(UserFacade)
+
 
 @pytest_asyncio.fixture
 async def authorized_user(
     user_facade: UserFacade,
     created_user_with_cleanup: CreateUserResponseSchema,
-    ) -> tuple[UserFacade, CreateUserResponseSchema]:
+) -> tuple[UserFacade, CreateUserResponseSchema]:
 
     await user_facade.authorization(
         AuthUserRequestSchema(

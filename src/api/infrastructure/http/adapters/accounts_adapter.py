@@ -16,14 +16,12 @@ from api.registries.http_api_endpoints import AccountEndpoints
 
 
 class HttpAccountsAdapter:
-    _CREATE_ACCOUNT: ClassVar[TypeAdapter[CreateAccountResponseSchema]] = \
-        TypeAdapter(CreateAccountResponseSchema)
-    _DEPOSIT: ClassVar[TypeAdapter[AccountDepositResponseSchema]] = \
-        TypeAdapter(AccountDepositResponseSchema)
-    _TRANSACTIONS: ClassVar[TypeAdapter[AccountGetTransactionsResponseSchema]] = \
-        TypeAdapter(AccountGetTransactionsResponseSchema)
-    _TRANSFER: ClassVar[TypeAdapter[AccountTransferResponseSchema]] = \
-        TypeAdapter(AccountTransferResponseSchema)
+    _CREATE_ACCOUNT: ClassVar[TypeAdapter[CreateAccountResponseSchema]] = TypeAdapter(CreateAccountResponseSchema)
+    _DEPOSIT: ClassVar[TypeAdapter[AccountDepositResponseSchema]] = TypeAdapter(AccountDepositResponseSchema)
+    _TRANSACTIONS: ClassVar[TypeAdapter[AccountGetTransactionsResponseSchema]] = TypeAdapter(
+        AccountGetTransactionsResponseSchema
+    )
+    _TRANSFER: ClassVar[TypeAdapter[AccountTransferResponseSchema]] = TypeAdapter(AccountTransferResponseSchema)
 
     def __init__(self, http: HttpBaseClient) -> None:
         self._http = http
@@ -35,31 +33,20 @@ class HttpAccountsAdapter:
         )
 
     async def account_deposit(
-            self,
-            request: AccountDepositRequestSchema,
+        self,
+        request: AccountDepositRequestSchema,
     ) -> ResponseWrapper[AccountDepositResponseSchema]:
-        return await self._http.post(
-            AccountEndpoints.DEPOSIT,
-            self._DEPOSIT,
-            payload=request
-        )
+        return await self._http.post(AccountEndpoints.DEPOSIT, self._DEPOSIT, payload=request)
 
     async def account_transfer(
-            self,
-            request: AccountTransferRequestSchema
-        ) -> ResponseWrapper[AccountTransferResponseSchema]:
+        self, request: AccountTransferRequestSchema
+    ) -> ResponseWrapper[AccountTransferResponseSchema]:
         return await self._http.post(
             AccountEndpoints.TRANSFER,
             self._TRANSFER,
             payload=request,
         )
 
-    async def get_transactions_account(
-            self,
-            account_id: int
-        ) -> ResponseWrapper[AccountGetTransactionsResponseSchema]:
+    async def get_transactions_account(self, account_id: int) -> ResponseWrapper[AccountGetTransactionsResponseSchema]:
 
-        return await self._http.get(
-            AccountEndpoints.TRANSACTIONS.format(account_id=account_id),
-            self._TRANSACTIONS
-        )
+        return await self._http.get(AccountEndpoints.TRANSACTIONS.format(account_id=account_id), self._TRANSACTIONS)

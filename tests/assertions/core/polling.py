@@ -7,22 +7,18 @@ from tests.registries.assertion_template import PollingFailureTemplate
 
 
 class PollingAssertions:
-    def __init__(
-            self,
-            runner: StepRunner,
-            settings: VerificationSettings
-        ) -> None:
+    def __init__(self, runner: StepRunner, settings: VerificationSettings) -> None:
         self._runner = runner
         self._settings = settings
 
     async def eventually[PolledT](
-            self,
-            msg: str,
-            fetcher: Callable[[], Awaitable[PolledT]],
-            predicate: Callable[[PolledT], bool],
-            *,
-            timeout_override: float | None = None,
-            interval: float | None = None,
+        self,
+        msg: str,
+        fetcher: Callable[[], Awaitable[PolledT]],
+        predicate: Callable[[PolledT], bool],
+        *,
+        timeout_override: float | None = None,
+        interval: float | None = None,
     ) -> PolledT:
         effective_timeout = timeout_override if timeout_override else self._settings.poll_timeout_sec
         effective_interval = interval if interval else self._settings.poll_interval_sec
@@ -45,8 +41,8 @@ class PollingAssertions:
             except TimeoutError:
                 details = (
                     PollingFailureTemplate.LAST_RESULT_DETAIL.format(result=last_result)
-                    if last_result else
-                    PollingFailureTemplate.LAST_EXCEPTION_DETAIL.format(exc=last_exc)
+                    if last_result
+                    else PollingFailureTemplate.LAST_EXCEPTION_DETAIL.format(exc=last_exc)
                 )
 
                 self._runner.fail(

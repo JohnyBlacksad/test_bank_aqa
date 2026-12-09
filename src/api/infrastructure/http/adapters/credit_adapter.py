@@ -19,14 +19,13 @@ class HttpCreditAdapter:
     _HISTORY: ClassVar[TypeAdapter[CreditHistoryResponseSchema]] = TypeAdapter(CreditHistoryResponseSchema)
     _REPAY: ClassVar[TypeAdapter[RepayCreditResponseSchema]] = TypeAdapter(RepayCreditResponseSchema)
 
-
     def __init__(self, http: HttpBaseClient) -> None:
         self._http = http
 
     async def create_credit(
-            self,
-            request: CreateCreditRequestSchema,
-        ) -> ResponseWrapper[CreateCreditResponseSchema]:
+        self,
+        request: CreateCreditRequestSchema,
+    ) -> ResponseWrapper[CreateCreditResponseSchema]:
         return await self._http.post(
             CreditEndpoints.CREATE_CREDIT,
             self._CREATE_CREDIT,
@@ -34,8 +33,8 @@ class HttpCreditAdapter:
         )
 
     async def repay_credit(
-            self,
-            request: RepayCreditRequestSchema,
+        self,
+        request: RepayCreditRequestSchema,
     ) -> ResponseWrapper[RepayCreditResponseSchema]:
         return await self._http.post(
             CreditEndpoints.PAY_CREDIT,

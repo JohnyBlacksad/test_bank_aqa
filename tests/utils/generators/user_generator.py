@@ -15,11 +15,10 @@ class UserGenerator:
         username: str | None = None,
         password: str | None = None,
         user_role: UserRole = UserRole.USER,
-        ) -> CreateUserRequestSchema:
+    ) -> CreateUserRequestSchema:
 
         return CreateUserRequestSchema(
-            username=username or \
-                f"{UserGenerator._faker.user_name()}{UserGenerator._faker.random_int(10, 9999)}"[:15],
+            username=username or f"{UserGenerator._faker.user_name()}{UserGenerator._faker.random_int(10, 9999)}"[:15],
             password=password or UserGenerator._faker.password(length=12),
             role=user_role,
         )

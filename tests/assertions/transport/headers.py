@@ -11,10 +11,10 @@ from tests.registries.assertion_template import HeaderFailureTemplate
 
 class HeadersAssertions(BaseAssertions):
     def __init__(
-            self,
-            subtests: pytest.Subtests,
-            settings: VerificationSettings,
-            headers: HeadersBag,
+        self,
+        subtests: pytest.Subtests,
+        settings: VerificationSettings,
+        headers: HeadersBag,
     ) -> None:
         super().__init__(subtests, settings)
         self._headers = headers
@@ -27,10 +27,9 @@ class HeadersAssertions(BaseAssertions):
             if normalized_key not in self._headers.items:
                 self.runner.fail(
                     HeaderFailureTemplate.KEY_MISSING.format(
-                        msg=msg,
-                        key=key,
-                        available_keys=sorted(self._headers.items.keys())
-                    ))
+                        msg=msg, key=key, available_keys=sorted(self._headers.items.keys())
+                    )
+                )
 
         return self
 
@@ -40,19 +39,15 @@ class HeadersAssertions(BaseAssertions):
 
         with self.runner.step(msg):
             if normalized_key in self._headers.items:
-                self.runner.fail(HeaderFailureTemplate.KEY_PRESENT.format(
-                    msg=msg,
-                    key=key,
-                    actual=self._headers.items[normalized_key]
-                ))
+                self.runner.fail(
+                    HeaderFailureTemplate.KEY_PRESENT.format(
+                        msg=msg, key=key, actual=self._headers.items[normalized_key]
+                    )
+                )
 
         return self
 
-    def has_value(
-            self,
-            key: str,
-            expected_value: str
-    ) -> Self:
+    def has_value(self, key: str, expected_value: str) -> Self:
         normalized_key = key.lower()
         actual_value = self._headers.items.get(normalized_key)
         self.primitives.equals(
@@ -64,9 +59,9 @@ class HeadersAssertions(BaseAssertions):
         return self
 
     def contains_value(
-            self,
-            key: str,
-            expected_substring: str,
+        self,
+        key: str,
+        expected_substring: str,
     ) -> Self:
         normalized_key = key.lower()
         actual_value = self._headers.items.get(normalized_key)
@@ -85,10 +80,10 @@ class HeadersAssertions(BaseAssertions):
         return self
 
     def match_schema(
-            self,
-            expected: BaseModel,
-            *,
-            exclude: set[str] | None = None,
+        self,
+        expected: BaseModel,
+        *,
+        exclude: set[str] | None = None,
     ) -> Self:
         actual_model = type(expected).model_validate(self._headers.items)
         self.models.match(

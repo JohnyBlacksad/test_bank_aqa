@@ -16,13 +16,12 @@ async def dishka() -> AsyncIterable[AsyncContainer]:
     finally:
         await container.close()
 
+
 @pytest_asyncio.fixture(scope="function")
-async def dishka_request(
-        dishka: AsyncContainer,
-        subtests: pytest.Subtests
-    ) -> AsyncIterable[AsyncContainer]:
+async def dishka_request(dishka: AsyncContainer, subtests: pytest.Subtests) -> AsyncIterable[AsyncContainer]:
     async with dishka(context={pytest.Subtests: subtests}) as request_container:
         yield request_container
+
 
 @pytest_asyncio.fixture(scope="function")
 async def assertions(dishka_request: AsyncContainer) -> AssertManager:

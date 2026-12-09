@@ -21,11 +21,11 @@ from api.platform.config import ApiSettings
 
 class AdminFacade:
     def __init__(
-            self,
-            admin_port: AdminPort,
-            admin_auth: AdminAuth,
-            settings: ApiSettings,
-        ) -> None:
+        self,
+        admin_port: AdminPort,
+        admin_auth: AdminAuth,
+        settings: ApiSettings,
+    ) -> None:
 
         self._admin = admin_port
         self._auth = admin_auth
@@ -56,35 +56,26 @@ class AdminFacade:
     ) -> ResponseWrapper[CreateUserResponseSchema]: ...
 
     async def create_user(
-            self,
-            request: CreateUserRequestSchema,
-            *,
-            strict: bool = True
-        ) -> CreateUserResponseSchema |  ResponseWrapper[CreateUserResponseSchema]:
+        self, request: CreateUserRequestSchema, *, strict: bool = True
+    ) -> CreateUserResponseSchema | ResponseWrapper[CreateUserResponseSchema]:
 
         with allure.step(f"Создать пользователя '{request.username}':'{request.role}'"):
             response = await self._admin.create_user(request)
             return response.unwrap() if strict else response
 
     @overload
-    async def get_users(
-        self,
-        *,
-        strict: Literal[True] = True
-        ) -> list[GetUsersResponseSchema]:...
+    async def get_users(self, *, strict: Literal[True] = True) -> list[GetUsersResponseSchema]: ...
 
     @overload
     async def get_users(
-            self,
-            *,
-            strict: Literal[False],
-        ) -> ResponseWrapper[list[GetUsersResponseSchema]]: ...
+        self,
+        *,
+        strict: Literal[False],
+    ) -> ResponseWrapper[list[GetUsersResponseSchema]]: ...
 
     async def get_users(
-            self,
-            *,
-            strict: bool = True
-        ) -> list[GetUsersResponseSchema] | ResponseWrapper[list[GetUsersResponseSchema]]:
+        self, *, strict: bool = True
+    ) -> list[GetUsersResponseSchema] | ResponseWrapper[list[GetUsersResponseSchema]]:
         with allure.step("Получить список всех пользователей"):
             response = await self._admin.get_users()
             return response.unwrap() if strict else response
@@ -104,9 +95,9 @@ class AdminFacade:
     ) -> ResponseWrapper[DeleteAllUserResponseSchema]: ...
 
     async def delete_all_users(
-            self,
-            *,
-            strict: bool = True,
+        self,
+        *,
+        strict: bool = True,
     ) -> DeleteAllUserResponseSchema | ResponseWrapper[DeleteAllUserResponseSchema]:
         with allure.step("Запрос на удаление всех пользователей"):
             response = await self._admin.delete_all_users()
@@ -118,7 +109,7 @@ class AdminFacade:
         user_id: int,
         *,
         strict: Literal[True] = True,
-    ) -> DeleteUserByIdResponseSchema:...
+    ) -> DeleteUserByIdResponseSchema: ...
 
     @overload
     async def delete_user_by_id(
@@ -129,10 +120,10 @@ class AdminFacade:
     ) -> ResponseWrapper[DeleteUserByIdResponseSchema]: ...
 
     async def delete_user_by_id(
-            self,
-            user_id: int,
-            *,
-            strict: bool = True,
+        self,
+        user_id: int,
+        *,
+        strict: bool = True,
     ) -> DeleteUserByIdResponseSchema | ResponseWrapper[DeleteUserByIdResponseSchema]:
         with allure.step(f"Запрос на удаление пользователя с ID = {user_id}"):
             response = await self._admin.delete_user_by_id(user_id)
