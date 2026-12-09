@@ -1,7 +1,11 @@
 import pytest
 
 from api.application.admin_facade import AdminFacade
-from api.domain.models.admin_schema import CreateUserRequestSchema, CreateUserResponseSchema
+from api.domain.models.admin_schema import (
+    CreateUserRequestSchema,
+    CreateUserResponseSchema,
+)
+from tests.assertions.manager import AssertManager
 
 
 class TestAdmin:
@@ -9,55 +13,31 @@ class TestAdmin:
     @pytest.mark.asyncio
     async def test_create_user_successful(
         self,
-        subtests: pytest.Subtests,
         admin_facade: AdminFacade,
         user_payload: CreateUserRequestSchema,
         cleanup_users: list[int],
+        assertions: AssertManager,
     ) -> None:
 
-        payload = user_payload
-
-        response = await admin_facade.create_user(request=payload)
-
+        response = await admin_facade.create_user(request=user_payload)
         cleanup_users.append(response.id)
 
-        with subtests.test(msg="Проверка корректности ID"):
-            assert isinstance(response.id, int)
-            assert response.id > 0
-
-        with subtests.test(msg="Проверка соответствия username"):
-            assert response.username == payload.username
-
-        with subtests.test(msg="Проверка соответствия role"):
-            assert response.role == payload.role
-
-        with subtests.test(msg="Проверка наличия password"):
-            assert response.password is not None
+        (
+            assertions.user(response)
+            .has_valid_id()
+            .matches_payload(user_payload)
+            .has_hashed_password(user_payload.password)
+        )
 
     @pytest.mark.asyncio
     async def test_get_user_list_successful(
         self,
         admin_facade: AdminFacade,
-        subtests: pytest.Subtests,
         create_user_with_list: list[CreateUserResponseSchema],
+        assertions: AssertManager,
         ) -> None:
-
-        created_user = create_user_with_list
 
         raw_response = await admin_facade.get_users(strict=False)
 
-        assert raw_response.is_success
-
-        response_data = raw_response.unwrap()
-        actual_by_id = {user.id: user for user in response_data}
-
-        with subtests.test(msg="1. Проверка что все созданные ID присуствуют в списке"):
-            assert {u.id for u in created_user}.issubset(actual_by_id.keys())
-
-        for expected in created_user:
-            actual = actual_by_id[expected.id]
-            with subtests.test(msg=f"Проверка поля 'username' id={expected.id}: {expected.username}"):
-                assert actual.username == expected.username
-
-            with subtests.test(msg=f"Проверка поля 'role' id={expected.id}: {expected.role}"):
-                assert actual.role == expected.role
+        assertions.response(raw_response).is_succeeded()
+        assertions.user_list(raw_response.unwrap()).contains_users(create_user_with_list)

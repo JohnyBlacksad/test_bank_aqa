@@ -11,8 +11,8 @@ from tests.config import VerificationSettings
 
 class ResponseAssertions[PayloadT](BaseAssertions):
     def __init__(
-            self, 
-            subtests: pytest.Subtests, 
+            self,
+            subtests: pytest.Subtests,
             settings: VerificationSettings,
             wrapper: ResponseWrapper[PayloadT],
     ) -> None:

@@ -34,7 +34,7 @@ async def cleanup_users(
         yield user_ids
     finally:
         for uid in reversed(user_ids):
-            await admin_facade.delete_user_by_id(user_id=uid)
+            await admin_facade.delete_user_by_id(user_id=uid, strict=False)
 
 @pytest_asyncio.fixture
 async def created_user_with_cleanup(
@@ -45,7 +45,7 @@ async def created_user_with_cleanup(
     try:
         yield user
     finally:
-        await admin_facade.delete_user_by_id(user_id=user.id)
+        await admin_facade.delete_user_by_id(user_id=user.id, strict=False)
 
 
 @pytest.fixture

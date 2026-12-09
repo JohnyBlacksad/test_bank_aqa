@@ -4,8 +4,8 @@ import pytest
 import pytest_asyncio
 from dishka import AsyncContainer
 
-from tests.di_container.container import build_test_container
 from tests.assertions.manager import AssertManager
+from tests.di_container.container import build_test_container
 
 
 @pytest_asyncio.fixture(scope="session")

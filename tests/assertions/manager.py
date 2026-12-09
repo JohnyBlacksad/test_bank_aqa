@@ -1,6 +1,11 @@
+from collections.abc import Sequence
+
 import pytest
 
+from api.domain.models.admin_schema import CreateUserResponseSchema, GetUsersResponseSchema
+from api.domain.models.auth_schema import AuthUserResponseSchema
 from api.domain.models.response_wrapper import ResponseWrapper
+from tests.assertions.domain.user import AuthAssertions, UserAssertions, UserListAssertions
 from tests.assertions.transport.response import ResponseAssertions
 from tests.config import VerificationSettings
 
@@ -22,4 +27,34 @@ class AssertManager:
             subtests=self._subtests,
             settings=self._settings,
             wrapper=wrapper,
+        )
+
+    def auth(
+        self,
+        auth_response: AuthUserResponseSchema,
+    ) -> AuthAssertions:
+        return AuthAssertions(
+            subtests=self._subtests,
+            settings=self._settings,
+            auth_response=auth_response,
+        )
+
+    def user(
+        self,
+        user: CreateUserResponseSchema
+    ) -> UserAssertions:
+        return UserAssertions(
+            subtests=self._subtests,
+            settings=self._settings,
+            user=user,
+        )
+
+    def user_list(
+            self,
+            users: Sequence[GetUsersResponseSchema]
+    ) -> UserListAssertions:
+        return UserListAssertions(
+            subtests=self._subtests,
+            settings=self._settings,
+            users=users
         )

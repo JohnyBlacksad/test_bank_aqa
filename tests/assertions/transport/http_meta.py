@@ -1,6 +1,6 @@
 from functools import cached_property
-from typing import Self
 from http import HTTPStatus
+from typing import Self
 
 import pytest
 
@@ -12,8 +12,8 @@ from tests.config import VerificationSettings
 
 class HttpMetadataAssertions(BaseAssertions):
     def __init__(
-            self, 
-            subtests: pytest.Subtests, 
+            self,
+            subtests: pytest.Subtests,
             settings: VerificationSettings,
             meta: HttpMetadata,
     ) -> None:

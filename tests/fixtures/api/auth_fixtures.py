@@ -9,13 +9,11 @@ from api.platform.config import ApiSettings
 
 @pytest_asyncio.fixture
 async def api_settings(dishka_request: AsyncContainer) -> ApiSettings:
-    settings: ApiSettings = await dishka_request.get(ApiSettings)
-    return settings
+    return await dishka_request.get(ApiSettings)
 
 @pytest_asyncio.fixture
 async def user_facade(dishka_request: AsyncContainer) -> UserFacade:
-    facade: UserFacade = await dishka_request.get(UserFacade)
-    return facade
+    return await dishka_request.get(UserFacade)
 
 @pytest_asyncio.fixture
 async def authorized_user(
