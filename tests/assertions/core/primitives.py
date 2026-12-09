@@ -22,14 +22,48 @@ class PrimitiveAssertions:
                     )
                 )
 
+    def ge(self, msg: str, actual: int | float, min_value: int | float) -> None:
+        with self._runner.step(msg):
+            if not (actual >= min_value):
+                self._runner.fail(
+                    PrimitiveFailureTemplate.NOT_GREATER_OR_EQUAL.format(
+                        msg=msg,
+                        min_value=min_value,
+                        actual=actual,
+                    )
+                )
+
+    def le(self, msg: str, actual: int | float, max_value: int | float) -> None:
+        with self._runner.step(msg):
+            if not (actual <= max_value):
+                self._runner.fail(
+                    PrimitiveFailureTemplate.NOT_LESS_OR_EQUAL.format(
+                        msg=msg,
+                        max_value=max_value,
+                        actual=actual,
+                    )
+                )
+
+    def between(self, msg: str, actual: int | float, min_value: int | float, max_value: int | float) -> None:
+        with self._runner.step(msg):
+            if not (min_value <= actual <= max_value):
+                self._runner.fail(
+                    PrimitiveFailureTemplate.NOT_IN_RANGE.format(
+                        msg=msg,
+                        min_value=min_value,
+                        max_value=max_value,
+                        actual=actual,
+                    )
+                )
+
     def is_true(self, msg: str, condition: bool) -> None:
         with self._runner.step(msg):
             if not condition:
                 self._runner.fail(msg)
 
-    def is_false(self, msg: str, conditions: bool) -> None:
+    def is_false(self, msg: str, condition: bool) -> None:
         with self._runner.step(msg):
-            if conditions:
+            if condition:
                 self._runner.fail(msg)
 
     def is_not_none(self, msg: str, actual: object) -> None:

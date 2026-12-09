@@ -32,7 +32,7 @@ class ResponseAssertions[PayloadT](BaseAssertions):
     def is_failed(self) -> Self:
         self.primitives.is_false(
             msg="Reponse is_success == False",
-            conditions=self._wrapper.is_success,
+            condition=self._wrapper.is_success,
         )
         self.primitives.is_none(
             msg="Response data is None",

@@ -4,6 +4,9 @@ from enum import StrEnum
 class PrimitiveFailureTemplate(StrEnum):
     NOT_EQUAL = "{msg}\nExpected: {expected!r}\nActual: {actual!r}"
     NOT_GREATER_THAN = "{msg}\nExpected > {min_value!r}, actual: {actual!r}"
+    NOT_GREATER_OR_EQUAL = "{msg}\nExpected >= {min_value!r}, actual: {actual!r}"
+    NOT_LESS_OR_EQUAL = "{msg}\nExpected <= {max_value!r}, actual: {actual!r}"
+    NOT_IN_RANGE = "{msg}\nExpected value in [{min_value!r}, {max_value!r}], actual: {actual!r}"
     EXPECTED_VALUE_GOT_NONE = "{msg}\nExpected value, got None"
     EXPECTED_NONE_GOT_VALUE = "{msg}\nExpected None, got {actual!r}"
     WRONG_TYPE = "{msg}\nExpected type {expected_type}, got {actual_type}"

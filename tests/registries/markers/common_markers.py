@@ -7,7 +7,7 @@ from tests.registries.markers.base import BaseMarkerEnum
 class TestMarker(BaseMarkerEnum):
     BUSINESS = ("business", "Сквозные бизнес-сценарии (strict=True)")
     CONTRACT = ("contract", "Контрактные проверки протокола транспорта")
-    SMKOE = ("smoke", "Критически важный функционал")
+    SMOKE = ("smoke", "Критически важный функционал")
     REGRESS = ("regress", "Полный регрессионный набор (позитив / негатив сценарии)")
     FAST = ("fast", "Быстрые тесты без поллинга и массовой генерации")
     SLOW = ("slow", "Медленные тесты (поллинг, массовые операции)")
