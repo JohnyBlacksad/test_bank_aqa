@@ -19,8 +19,8 @@ class CreditAssertions(BaseAssertions):
         self.primitives.equals(msg="Account id echoed", actual=actual.account_id, expected=expected_request.account_id)
         self.primitives.equals(msg="Amount echoed", actual=actual.amount, expected=expected_request.amount)
         self.primitives.equals(
-            msg="Term echoed", 
-            actual=actual.term_months, 
+            msg="Term echoed",
+            actual=actual.term_months,
             expected=expected_request.term_months,
         )
 

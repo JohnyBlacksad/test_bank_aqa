@@ -1,11 +1,9 @@
 from functools import cached_property
 
-import pytest
-
 from api.domain.models.auth_schema import AuthUserResponseSchema
 from api.registries.user_role_dto import UserRole
 from tests.assertions.base_assertions import BaseAssertions
-from tests.config import VerificationSettings
+
 
 class _UserAuthAssertions(BaseAssertions):
     def authenticated(

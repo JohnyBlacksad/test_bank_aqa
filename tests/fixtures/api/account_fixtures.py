@@ -23,7 +23,7 @@ async def credit_user(
     payload = UserGenerator.generate_valid_user(user_role=UserRole.CREDIT_USER)
     user = await admin_facade.create_user(payload)
 
-    try: 
+    try:
         await user_facade.authorization(
             AuthUserRequestSchema(
                 username=user.username,

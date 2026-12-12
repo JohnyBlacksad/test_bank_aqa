@@ -22,7 +22,7 @@ class TestAdmin:
         cleanup_users: list[int],
         admin_assertions: AdminAssertions,
     ) -> None:
-        
+
         response = await admin_facade.create_user(request=user_payload)
         cleanup_users.append(response.id)
 

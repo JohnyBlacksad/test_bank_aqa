@@ -19,14 +19,14 @@ class AccountAssertions(BaseAssertions):
         self.primitives.is_true(msg="New account balance is non-negative", condition=actual.balance >= Decimal(0))
 
     def deposit_applied(
-        self, 
-        actual: AccountDepositResponseSchema, 
-        deposited_amount: Decimal, 
+        self,
+        actual: AccountDepositResponseSchema,
+        deposited_amount: Decimal,
         previos_balance: Decimal,
     ) -> None:
         self.primitives.equals(
-            msg=f"Balance increased by deposit {deposited_amount}", 
-            actual=actual.balance, 
+            msg=f"Balance increased by deposit {deposited_amount}",
+            actual=actual.balance,
             expected=previos_balance + deposited_amount,
         )
 

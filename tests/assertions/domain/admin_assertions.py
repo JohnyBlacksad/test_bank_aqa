@@ -1,7 +1,5 @@
 from collections.abc import Sequence
 
-import pytest
-
 from api.domain.models.admin_schema import (
     CreateUserRequestSchema,
     CreateUserResponseSchema,
@@ -10,7 +8,7 @@ from api.domain.models.admin_schema import (
     GetUsersResponseSchema,
 )
 from tests.assertions.base_assertions import BaseAssertions
-from tests.config import VerificationSettings
+
 
 class AdminAssertions(BaseAssertions):
     def user_created(
