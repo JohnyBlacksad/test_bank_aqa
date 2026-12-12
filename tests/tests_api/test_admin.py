@@ -10,7 +10,6 @@ from api.domain.models.admin_schema import (
 from api.domain.models.response_wrapper import ResponseWrapper
 from tests.assertions.domain.admin_assertions import AdminAssertions
 from tests.assertions.transport.response import ResponseAssertions
-from tests.registries.markers.common_markers import TestMarker
 
 
 @pytest.mark.admin
@@ -47,21 +46,21 @@ class TestAdmin:
         admin_facade: AdminFacade,
         user_payload: CreateUserRequestSchema,
         cleanup_users: list[int],
-        response_assertions: Callable[[ResponseWrapper[object]], ResponseAssertions[object]]
+        admin_assertions: AdminAssertions,
     ) -> None:
         response = await admin_facade.create_user(request=user_payload)
         cleanup_users.append(response.id)
 
-        wrapper = await admin_facade.delete_user_by_id(user_id=response.id, strict=False)
-        response_assertions(wrapper).is_succeeded()
+        deleted = await admin_facade.delete_user_by_id(user_id=response.id)
+        admin_assertions.user_deleted(response=deleted)
 
     @pytest.mark.asyncio
     async def test_delete_all_users(
         self,
         admin_facade: AdminFacade,
         create_user_with_list: list[CreateUserResponseSchema],
-        response_assertions: Callable[[ResponseWrapper[object]], ResponseAssertions[object]],
+        admin_assertions: AdminAssertions,
     ) -> None:
 
-        response = await admin_facade.delete_all_users(strict=False)
-        response_assertions(response).is_succeeded()
+        deleted_all = await admin_facade.delete_all_users()
+        admin_assertions.users_all_deleted(actual=deleted_all)

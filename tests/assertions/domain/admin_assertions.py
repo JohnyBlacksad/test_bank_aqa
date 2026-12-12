@@ -5,6 +5,7 @@ import pytest
 from api.domain.models.admin_schema import (
     CreateUserRequestSchema,
     CreateUserResponseSchema,
+    DeleteAllUserResponseSchema,
     DeleteUserByIdResponseSchema,
     GetUsersResponseSchema,
 )
@@ -71,3 +72,7 @@ class AdminAssertions(BaseAssertions):
     def user_deleted(self, response: DeleteUserByIdResponseSchema) -> None:
         self.primitives.is_not_none(msg="Delete message is present", actual=response.message)
         self.primitives.gt(msg="Delete message is not empty", actual=len(response.message), min_value=0)
+
+    def users_all_deleted(self, actual: DeleteAllUserResponseSchema) -> None:
+        self.primitives.is_not_none(msg="Delete message is present", actual=actual.message)
+        self.primitives.gt(msg="Deleted count > 0", actual=actual.deleted_count, min_value=0)
