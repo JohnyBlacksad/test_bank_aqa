@@ -5,4 +5,5 @@ pytest_plugins = [
     "tests.fixtures.api.admin_fixtures",
     "tests.fixtures.api.account_fixtures",
     "tests.fixtures.api.generated_data_fixtures",
+    "tests.fixtures.api.business_fixtures",
 ]
