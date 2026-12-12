@@ -1,14 +1,23 @@
 import pytest
+import allure
 
 from api.application.user_facade import UserFacade
 from api.domain.models.auth_schema import AuthUserRequestSchema
 from api.platform.config import ApiSettings
 from api.registries.user_role_dto import UserRole
 from tests.assertions.domain.user_assertions import UserAssertions
+from tests.registries.allure_registries.allure_feature_labels import AllureFeature
+from tests.registries.allure_registries.allure_story_labels import AllureStory
+from tests.registries.allure_registries.allure_suite_labels import AllureSuite
 
 
+@allure.suite(AllureSuite.API)
+@allure.feature(AllureFeature.AUTH)
+@pytest.mark.regress
+@pytest.mark.fast
 @pytest.mark.auth
 class TestAuthenticate:
+    @allure.story(AllureStory.LOGIN)
     @pytest.mark.asyncio
     async def test_admin_authorization_successful(
         self,
