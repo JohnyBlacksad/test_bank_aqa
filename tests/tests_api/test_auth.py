@@ -4,16 +4,17 @@ from api.application.user_facade import UserFacade
 from api.domain.models.auth_schema import AuthUserRequestSchema
 from api.platform.config import ApiSettings
 from api.registries.user_role_dto import UserRole
-from tests.assertions.manager import AssertManager
+from tests.assertions.domain.user_assertions import UserAssertions
 
 
+@pytest.mark.auth
 class TestAuthenticate:
     @pytest.mark.asyncio
     async def test_admin_authorization_successful(
         self,
         user_facade: UserFacade,
         api_settings: ApiSettings,
-        assertions: AssertManager,
+        user_assertions: UserAssertions,
     ) -> None:
 
         payload = AuthUserRequestSchema(
@@ -23,11 +24,8 @@ class TestAuthenticate:
 
         response = await user_facade.authorization(payload)
 
-        (
-            assertions.auth(response)
-            .has_valid_token()
-            .has_user_identify(
-                expected_username=payload.username,
-                expected_role=UserRole.ADMIN,
-            )
+        user_assertions.auth.authenticated(
+            actual=response,
+            expected_username=payload.username,
+            expected_role=UserRole.ADMIN,
         )

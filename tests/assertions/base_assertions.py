@@ -16,8 +16,17 @@ class BaseAssertions:
         subtests: pytest.Subtests,
         settings: VerificationSettings,
     ) -> None:
+        self._subtests = subtests
         self._runner = StepRunner(subtests)
         self._settings = settings
+
+    @property
+    def subtests(self) -> pytest.Subtests:
+        return self._subtests
+
+    @property
+    def settings(self) -> VerificationSettings:
+        return self._settings
 
     @property
     def runner(self) -> StepRunner:

@@ -1,11 +1,19 @@
-from collections.abc import AsyncIterable
+from collections.abc import (
+    AsyncIterable,
+    Callable,
+)
 
 import pytest
 import pytest_asyncio
 from dishka import AsyncContainer
 
-from tests.assertions.manager import AssertManager
+from api.domain.models.response_wrapper import ResponseWrapper
+from tests.assertions.base_assertions import BaseAssertions
+from tests.assertions.transport.response import ResponseAssertions
+from tests.assertions.domain.admin_assertions import AdminAssertions
+from tests.assertions.domain.user_assertions import UserAssertions
 from tests.di_container.container import build_test_container
+from tests.config import VerificationSettings
 
 
 @pytest_asyncio.fixture(scope="session")
@@ -24,5 +32,24 @@ async def dishka_request(dishka: AsyncContainer, subtests: pytest.Subtests) -> A
 
 
 @pytest_asyncio.fixture(scope="function")
-async def assertions(dishka_request: AsyncContainer) -> AssertManager:
-    return await dishka_request.get(AssertManager)
+async def base_assertions(dishka_request: AsyncContainer) -> BaseAssertions:
+    return await dishka_request.get(BaseAssertions)
+
+
+@pytest_asyncio.fixture(scope="function")
+async def response_assertions(
+    dishka_request: AsyncContainer,
+    subtests: pytest.Subtests,
+) -> Callable[[ResponseWrapper[object]], ResponseAssertions[object]]:
+    settings = await dishka_request.get(VerificationSettings)
+    return lambda wrapper: ResponseAssertions(subtests, settings, wrapper)
+
+
+@pytest_asyncio.fixture(scope='function')
+async def admin_assertions(dishka_request: AsyncContainer) -> AdminAssertions:
+    return await dishka_request.get(AdminAssertions)
+
+
+@pytest_asyncio.fixture(scope='function')
+async def user_assertions(dishka_request: AsyncContainer) -> UserAssertions:
+    return await dishka_request.get(UserAssertions)

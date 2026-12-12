@@ -17,6 +17,7 @@ class CollectionFailureTemplate(StrEnum):
     SUBSET_MISSING = "{msg}\nElements not found: {diff!r}"
     WRONG_LENGTH = "{msg}\nExpected length: {expected_len}, actual: {actual_len}"
     PREDICATE_FAILED = "{msg}\nFailed for {failed_count} of {total_count} elements: {failed!r}"
+    NOT_CONTAINS_ITEM = "{msg}\nЭлемент {item!r} присутствует в коллекции"
 
 
 class ModelFailureTemplate(StrEnum):
