@@ -1,14 +1,9 @@
 from collections.abc import AsyncIterable
-from decimal import Decimal
 
 import pytest_asyncio
 
 from api.application.admin_facade import AdminFacade
 from api.application.user_facade import UserFacade
-from api.domain.models.accounts_schema import (
-    AccountDepositRequestSchema,
-    CreateAccountResponseSchema,
-)
 from api.domain.models.admin_schema import CreateUserResponseSchema
 from api.domain.models.auth_schema import AuthUserRequestSchema
 from api.registries.user_role_dto import UserRole
