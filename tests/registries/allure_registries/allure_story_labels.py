@@ -11,6 +11,6 @@ class AllureStory(StrEnum):
     ACCOUNT_DEPOSIT = "Account Deposit & Boundaries"
     ACCOUNT_TRANSFER = "Internal & External Transfers"
     TRANSACTION_HISTORY = "Transaction History Verification"
-    CREdIT_REQUEST = "Credit Request & Eligibility"
+    CREDIT_REQUEST = "Credit Request & Eligibility"
     CREDIT_REPAYMENT = "Full Credit Repayment"
     CREDIT_HISTORY = "Credit History Verification"
