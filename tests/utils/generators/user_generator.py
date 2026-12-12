@@ -37,8 +37,8 @@ class UserGenerator:
     def generate_invalid_user(
         cls,
         *,
-        username: str = "",
-        password: str = "123",
+        username: str | None = None,
+        password: str | None = None,
         user_role: UserRole = UserRole.USER,
     ) -> CreateUserRequestSchema:
         return CreateUserRequestSchema.model_construct(

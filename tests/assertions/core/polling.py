@@ -41,7 +41,7 @@ class PollingAssertions:
             except TimeoutError:
                 details = (
                     PollingFailureTemplate.LAST_RESULT_DETAIL.format(result=last_result)
-                    if last_result
+                    if last_result is not None
                     else PollingFailureTemplate.LAST_EXCEPTION_DETAIL.format(exc=last_exc)
                 )
 

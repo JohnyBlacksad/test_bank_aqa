@@ -26,8 +26,8 @@ async def credit_user(
     try:
         await user_facade.authorization(
             AuthUserRequestSchema(
-                username=user.username,
-                password=user.password,
+                username=payload.username,
+                password=payload.password,
             )
         )
         yield (user_facade, user)

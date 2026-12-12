@@ -52,7 +52,7 @@ class TestAdmin:
         response_assertions(raw_response).is_succeeded()
         admin_assertions.users_list_contains(raw_response.unwrap(), create_user_with_list)
 
-    @allure.suite(AllureStory.USER_DELETION)
+    @allure.story(AllureStory.USER_DELETION)
     @pytest.mark.asyncio
     async def test_delete_user_by_id(
         self,
