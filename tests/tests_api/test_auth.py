@@ -1,5 +1,5 @@
-import pytest
 import allure
+import pytest
 
 from api.application.user_facade import UserFacade
 from api.domain.models.auth_schema import AuthUserRequestSchema

@@ -1,7 +1,7 @@
 from collections.abc import Callable
 
-import pytest
 import allure
+import pytest
 
 from api.application.admin_facade import AdminFacade
 from api.domain.models.admin_schema import (
@@ -15,6 +15,7 @@ from tests.assertions.transport.response import ResponseAssertions
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
+
 
 @allure.suite(AllureSuite.API)
 @allure.feature(AllureFeature.ADMIN)
