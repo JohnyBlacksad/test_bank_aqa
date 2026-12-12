@@ -2,6 +2,7 @@ from collections.abc import (
     AsyncIterable,
     Callable,
 )
+from typing import TypeVar
 
 import pytest
 import pytest_asyncio
@@ -16,6 +17,8 @@ from tests.assertions.domain.user_assertions import UserAssertions
 from tests.assertions.transport.response import ResponseAssertions
 from tests.config import VerificationSettings
 from tests.di_container.container import build_test_container
+
+PayloadT = TypeVar("PayloadT")
 
 
 @pytest_asyncio.fixture(scope="session")
@@ -42,7 +45,7 @@ async def base_assertions(dishka_request: AsyncContainer) -> BaseAssertions:
 async def response_assertions(
     dishka_request: AsyncContainer,
     subtests: pytest.Subtests,
-) -> Callable[[ResponseWrapper[object]], ResponseAssertions[object]]:
+) -> Callable[[ResponseWrapper[PayloadT]], ResponseAssertions[PayloadT]]:
     settings = await dishka_request.get(VerificationSettings)
     return lambda wrapper: ResponseAssertions(subtests, settings, wrapper)
 

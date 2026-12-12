@@ -6,6 +6,7 @@ from api.application.admin_facade import AdminFacade
 from api.domain.models.admin_schema import (
     CreateUserRequestSchema,
     CreateUserResponseSchema,
+    GetUsersResponseSchema,
 )
 from api.domain.models.response_wrapper import ResponseWrapper
 from tests.assertions.domain.admin_assertions import AdminAssertions
@@ -34,7 +35,9 @@ class TestAdmin:
         admin_facade: AdminFacade,
         create_user_with_list: list[CreateUserResponseSchema],
         admin_assertions: AdminAssertions,
-        response_assertions: Callable[[ResponseWrapper[object]], ResponseAssertions[object]],
+        response_assertions: Callable[
+            [ResponseWrapper[list[GetUsersResponseSchema]]], ResponseAssertions[list[GetUsersResponseSchema]]
+        ],
     ) -> None:
         raw_response = await admin_facade.get_users(strict=False)
         response_assertions(raw_response).is_succeeded()
