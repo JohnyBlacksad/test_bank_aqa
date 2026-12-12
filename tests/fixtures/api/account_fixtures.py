@@ -33,26 +33,3 @@ async def credit_user(
         yield (user_facade, user)
     finally:
         await admin_facade.delete_user_by_id(user_id=user.id, strict=False)
-
-
-@pytest_asyncio.fixture
-async def account(user_facade: UserFacade) -> CreateAccountResponseSchema:
-    return await user_facade.account_create()
-
-
-@pytest_asyncio.fixture
-async def two_accounts(
-    user_facade: UserFacade,
-) -> tuple[CreateAccountResponseSchema, CreateAccountResponseSchema]:
-    first = await user_facade.account_create()
-    second = await user_facade.account_create()
-    return (first, second)
-
-
-@pytest_asyncio.fixture
-async def funded_account(
-    user_facade: UserFacade,
-    account: CreateAccountResponseSchema,
-) -> CreateAccountResponseSchema:
-    await user_facade.account_deposit(AccountDepositRequestSchema(account_id=account.id, amount=Decimal("5000")))
-    return account
