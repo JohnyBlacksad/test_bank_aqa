@@ -11,9 +11,9 @@ from tests.assertions.base_assertions import BaseAssertions
 
 class CreditAssertions(BaseAssertions):
     def credit_created(
-            self,
-            actual: CreateCreditResponseSchema,
-            expected_request: CreateCreditRequestSchema,
+        self,
+        actual: CreateCreditResponseSchema,
+        expected_request: CreateCreditRequestSchema,
     ) -> None:
         self.primitives.gt(msg="Credit ID > 0", actual=actual.credit_id, min_value=0)
         self.primitives.equals(msg="Account id echoed", actual=actual.account_id, expected=expected_request.account_id)
@@ -25,17 +25,17 @@ class CreditAssertions(BaseAssertions):
         )
 
     def credit_repaid(
-            self,
-            actual: RepayCreditResponseSchema,
-            expected_credit_id: int,
-            expected_amount: Decimal,
+        self,
+        actual: RepayCreditResponseSchema,
+        expected_credit_id: int,
+        expected_amount: Decimal,
     ) -> None:
-            self.primitives.equals(msg="Credit id echoed", actual=actual.credit_id, expected=expected_credit_id)
-            self.primitives.equals(
-                msg=f"Deposited amount == {expected_amount}",
-                actual=actual.amount_deposited,
-                expected=expected_amount,
-            )
+        self.primitives.equals(msg="Credit id echoed", actual=actual.credit_id, expected=expected_credit_id)
+        self.primitives.equals(
+            msg=f"Deposited amount == {expected_amount}",
+            actual=actual.amount_deposited,
+            expected=expected_amount,
+        )
 
     def history_contains_credit_id(
         self,

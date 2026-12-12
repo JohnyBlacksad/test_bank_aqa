@@ -51,7 +51,6 @@ class CollectionAssertions:
                     )
                 )
 
-
     def not_contains_item(self, msg: str, collection: Iterable[object], item: object) -> None:
         with self._runner.step(msg):
             if item in collection:
@@ -61,4 +60,3 @@ class CollectionAssertions:
                         item=item,
                     )
                 )
-

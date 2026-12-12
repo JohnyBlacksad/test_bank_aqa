@@ -39,4 +39,3 @@ async def authorized_user(
         yield (user_facade, user)
     finally:
         await admin_facade.delete_user_by_id(user_id=user.id, strict=False)
-

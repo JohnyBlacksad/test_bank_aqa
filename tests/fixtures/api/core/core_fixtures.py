@@ -47,19 +47,21 @@ async def response_assertions(
     return lambda wrapper: ResponseAssertions(subtests, settings, wrapper)
 
 
-@pytest_asyncio.fixture(scope='function')
+@pytest_asyncio.fixture(scope="function")
 async def admin_assertions(dishka_request: AsyncContainer) -> AdminAssertions:
     return await dishka_request.get(AdminAssertions)
 
 
-@pytest_asyncio.fixture(scope='function')
+@pytest_asyncio.fixture(scope="function")
 async def user_assertions(dishka_request: AsyncContainer) -> UserAssertions:
     return await dishka_request.get(UserAssertions)
 
-@pytest_asyncio.fixture(scope='function')
+
+@pytest_asyncio.fixture(scope="function")
 async def account_assertions(dishka_request: AsyncContainer) -> AccountAssertions:
     return await dishka_request.get(AccountAssertions)
 
-@pytest_asyncio.fixture(scope='function')
+
+@pytest_asyncio.fixture(scope="function")
 async def credit_assertions(dishka_request: AsyncContainer) -> CreditAssertions:
     return await dishka_request.get(CreditAssertions)

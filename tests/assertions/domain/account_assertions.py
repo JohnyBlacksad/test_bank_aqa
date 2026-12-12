@@ -13,7 +13,7 @@ from tests.assertions.base_assertions import BaseAssertions
 class AccountAssertions(BaseAssertions):
     def account_created(self, actual: CreateAccountResponseSchema) -> None:
         self.primitives.is_instance(msg="Account ID is int", actual=actual.id, expected_type=int)
-        self.primitives.gt( msg="Account ID > 0", actual=actual.id, min_value=0)
+        self.primitives.gt(msg="Account ID > 0", actual=actual.id, min_value=0)
         self.primitives.is_not_none(msg="Account number is present", actual=actual.number)
         self.primitives.gt(msg="Account number is not empty", actual=len(actual.number), min_value=0)
         self.primitives.is_true(msg="New account balance is non-negative", condition=actual.balance >= Decimal(0))
@@ -31,12 +31,12 @@ class AccountAssertions(BaseAssertions):
         )
 
     def transfer_applied(
-            self,
-            actual: AccountTransferResponseSchema,
-            expected_from_id: int,
-            expected_to_id: int,
-            amount: Decimal,
-            previous_from_balace: Decimal,
+        self,
+        actual: AccountTransferResponseSchema,
+        expected_from_id: int,
+        expected_to_id: int,
+        amount: Decimal,
+        previous_from_balace: Decimal,
     ) -> None:
         self.primitives.equals(
             msg="From account ID echoed",
@@ -55,9 +55,9 @@ class AccountAssertions(BaseAssertions):
         )
 
     def transactions_contain_types(
-            self,
-            actual: AccountGetTransactionsResponseSchema,
-            expected_types: set[str],
+        self,
+        actual: AccountGetTransactionsResponseSchema,
+        expected_types: set[str],
     ) -> None:
         actual_types = {tx.type for tx in actual.transactions}
         self.collections.subset(

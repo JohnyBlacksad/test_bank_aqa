@@ -54,10 +54,5 @@ async def funded_account(
     user_facade: UserFacade,
     account: CreateAccountResponseSchema,
 ) -> CreateAccountResponseSchema:
-    await user_facade.account_deposit(
-        AccountDepositRequestSchema(
-            account_id=account.id,
-            amount=Decimal("5000")
-        )
-    )
+    await user_facade.account_deposit(AccountDepositRequestSchema(account_id=account.id, amount=Decimal("5000")))
     return account

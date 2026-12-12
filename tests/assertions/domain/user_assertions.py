@@ -25,6 +25,7 @@ class _UserAuthAssertions(BaseAssertions):
             expected=expected_role,
         )
 
+
 class UserAssertions(BaseAssertions):
     @cached_property
     def auth(self) -> _UserAuthAssertions:
