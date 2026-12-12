@@ -9,6 +9,8 @@ from dishka import AsyncContainer
 
 from api.domain.models.response_wrapper import ResponseWrapper
 from tests.assertions.base_assertions import BaseAssertions
+from tests.assertions.domain.account_assertions import AccountAssertions
+from tests.assertions.domain.credit_assertions import CreditAssertions
 from tests.assertions.transport.response import ResponseAssertions
 from tests.assertions.domain.admin_assertions import AdminAssertions
 from tests.assertions.domain.user_assertions import UserAssertions
@@ -53,3 +55,11 @@ async def admin_assertions(dishka_request: AsyncContainer) -> AdminAssertions:
 @pytest_asyncio.fixture(scope='function')
 async def user_assertions(dishka_request: AsyncContainer) -> UserAssertions:
     return await dishka_request.get(UserAssertions)
+
+@pytest_asyncio.fixture(scope='function')
+async def account_assertions(dishka_request: AsyncContainer) -> AccountAssertions:
+    return await dishka_request.get(AccountAssertions)
+
+@pytest_asyncio.fixture(scope='function')
+async def credit_assertions(dishka_request: AsyncContainer) -> CreditAssertions:
+    return await dishka_request.get(CreditAssertions)

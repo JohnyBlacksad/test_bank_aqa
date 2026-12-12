@@ -1,0 +1,50 @@
+from decimal import Decimal
+
+from api.domain.models.credit_models import (
+    CreateCreditRequestSchema,
+    CreateCreditResponseSchema,
+    CreditHistoryResponseSchema,
+    RepayCreditResponseSchema,
+)
+from tests.assertions.base_assertions import BaseAssertions
+
+
+class CreditAssertions(BaseAssertions):
+    def credit_created(
+            self,
+            actual: CreateCreditResponseSchema,
+            expected_request: CreateCreditRequestSchema,
+    ) -> None:
+        self.primitives.gt(msg="Credit ID > 0", actual=actual.credit_id, min_value=0)
+        self.primitives.equals(msg="Account id echoed", actual=actual.account_id, expected=expected_request.account_id)
+        self.primitives.equals(msg="Amount echoed", actual=actual.amount, expected=expected_request.amount)
+        self.primitives.equals(
+            msg="Term echoed", 
+            actual=actual.term_months, 
+            expected=expected_request.term_months,
+        )
+
+    def credit_repaid(
+            self,
+            actual: RepayCreditResponseSchema,
+            expected_credit_id: int,
+            expected_amount: Decimal,
+    ) -> None:
+            self.primitives.equals(msg="Credit id echoed", actual=actual.credit_id, expected=expected_credit_id)
+            self.primitives.equals(
+                msg=f"Deposited amount == {expected_amount}",
+                actual=actual.amount_deposited,
+                expected=expected_amount,
+            )
+
+    def history_contains_credit_id(
+        self,
+        actual: CreditHistoryResponseSchema,
+        expected_credit_id: int,
+    ) -> None:
+        credit_ids = {credit.credit_id for credit in actual.credits}
+        self.collections.subset(
+            msg=f"Credit history contains credit id={expected_credit_id}",
+            actual=credit_ids,
+            expected={expected_credit_id},
+        )
