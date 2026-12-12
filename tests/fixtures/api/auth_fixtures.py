@@ -39,3 +39,16 @@ async def authorized_user(
         yield (user_facade, user)
     finally:
         await admin_facade.delete_user_by_id(user_id=user.id, strict=False)
+
+
+@pytest_asyncio.fixture
+async def registered_user(
+    user_payload: CreateUserRequestSchema,
+    admin_facade: AdminFacade,
+) -> AsyncIterable[CreateUserResponseSchema]:
+    user = await admin_facade.create_user(request=user_payload)
+
+    try:
+        yield user
+    finally:
+        await admin_facade.delete_user_by_id(user_id=user.id, strict=False)

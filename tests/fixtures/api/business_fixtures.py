@@ -123,10 +123,9 @@ async def funded_accounts(
 
 @pytest_asyncio.fixture
 async def exceeding_transfer_amount(
-    funded_accounts: tuple[UserFacade, CreateAccountResponseSchema, CreateAccountResponseSchema],
+    deposit_amount: Decimal,
 ) -> Decimal:
-    _, source, _ = funded_accounts
-    return AmountGenerator.transfer_amount_exceeding(available=source.balance)
+    return AmountGenerator.transfer_amount_exceeding(available=deposit_amount)
 
 
 @pytest_asyncio.fixture
@@ -139,7 +138,7 @@ async def credit_account(
 
 
 @pytest_asyncio.fixture
-async def acive_credit(
+async def active_credit(
     credit_account: tuple[UserFacade, CreateAccountResponseSchema],
     credit_amount: Decimal,
     credit_term_months: int,

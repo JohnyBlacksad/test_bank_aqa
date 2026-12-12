@@ -1,40 +1,39 @@
 from datetime import datetime
-from decimal import Decimal
 
-from api.domain.models.base_schema import BaseSchema
+from api.domain.models.base_schema import BaseSchema, JsonDecmal
 
 
 class CreateCreditRequestSchema(BaseSchema):
     account_id: int
-    amount: Decimal
+    amount: JsonDecmal
     term_months: int
 
 
 class CreateCreditResponseSchema(BaseSchema):
-    account_id: int
-    amount: Decimal
+    id: int  # Расхождение с контрактом Swagger. API отдает "id"
+    amount: JsonDecmal
     term_months: int
-    balance: Decimal
+    balance: JsonDecmal
     credit_id: int
 
 
 class RepayCreditRequestSchema(BaseSchema):
     credit_id: int
     account_id: int
-    amount: Decimal
+    amount: JsonDecmal
 
 
 class RepayCreditResponseSchema(BaseSchema):
     credit_id: int
-    amount_deposited: Decimal
+    amount_deposited: JsonDecmal
 
 
 class CreditSchema(BaseSchema):
     credit_id: int
     account_id: int
-    amount: Decimal
+    amount: JsonDecmal
     term_months: int
-    balance: Decimal
+    balance: JsonDecmal
     created_at: datetime
 
 
