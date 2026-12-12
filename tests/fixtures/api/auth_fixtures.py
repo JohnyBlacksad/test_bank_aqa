@@ -1,8 +1,11 @@
+from collections.abc import AsyncIterable
+
 import pytest_asyncio
 from dishka import AsyncContainer
 
+from api.application.admin_facade import AdminFacade
 from api.application.user_facade import UserFacade
-from api.domain.models.admin_schema import CreateUserResponseSchema
+from api.domain.models.admin_schema import CreateUserRequestSchema, CreateUserResponseSchema
 from api.domain.models.auth_schema import AuthUserRequestSchema
 from api.platform.config import ApiSettings
 
@@ -20,14 +23,20 @@ async def user_facade(dishka_request: AsyncContainer) -> UserFacade:
 @pytest_asyncio.fixture
 async def authorized_user(
     user_facade: UserFacade,
-    created_user_with_cleanup: CreateUserResponseSchema,
-) -> tuple[UserFacade, CreateUserResponseSchema]:
+    user_payload: CreateUserRequestSchema,
+    admin_facade: AdminFacade,
+) -> AsyncIterable[tuple[UserFacade, CreateUserResponseSchema]]:
+    user = await admin_facade.create_user(request=user_payload)
 
-    await user_facade.authorization(
-        AuthUserRequestSchema(
-            username=created_user_with_cleanup.username,
-            password=created_user_with_cleanup.password,
+    try:
+        await user_facade.authorization(
+            AuthUserRequestSchema(
+                username=user_payload.username,
+                password=user_payload.password,
+            )
         )
-    )
+        
+        yield (user_facade, user)
+    finally:
+        await admin_facade.delete_user_by_id(user_id=user.id, strict=False)
 
-    return (user_facade, created_user_with_cleanup)

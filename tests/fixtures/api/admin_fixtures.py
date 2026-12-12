@@ -17,11 +17,6 @@ async def admin_facade(dishka_request: AsyncContainer) -> AdminFacade:
     return facade
 
 
-@pytest.fixture
-def user_payload() -> CreateUserRequestSchema:
-    return UserGenerator.generate_valid_user()
-
-
 @pytest_asyncio.fixture
 async def cleanup_users(
     admin_facade: AdminFacade,
@@ -33,18 +28,6 @@ async def cleanup_users(
     finally:
         for uid in reversed(user_ids):
             await admin_facade.delete_user_by_id(user_id=uid, strict=False)
-
-
-@pytest_asyncio.fixture
-async def created_user_with_cleanup(
-    admin_facade: AdminFacade,
-) -> AsyncIterable[CreateUserResponseSchema]:
-    payload = UserGenerator.generate_valid_user()
-    user = await admin_facade.create_user(payload)
-    try:
-        yield user
-    finally:
-        await admin_facade.delete_user_by_id(user_id=user.id, strict=False)
 
 
 @pytest.fixture
