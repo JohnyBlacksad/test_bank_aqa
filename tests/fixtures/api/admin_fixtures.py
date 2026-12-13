@@ -7,6 +7,9 @@ from dishka import AsyncContainer
 
 from api.application.admin_facade import AdminFacade
 from api.domain.models.admin_schema import CreateUserRequestSchema, CreateUserResponseSchema
+from tests.registries.errors.admin import AdminErrors
+from tests.registries.limits import BankLimits
+from tests.types import Violation
 from tests.utils.generators.user_generator import UserGenerator
 
 
@@ -51,3 +54,27 @@ async def create_user_with_list(
     users = list(responses)
     cleanup_users.extend(user.id for user in users)
     return users
+
+
+@pytest.fixture
+def username_violations() -> list[Violation[str]]:
+    limits = BankLimits.USERNAME_LENGTH
+
+    return [
+        Violation(UserGenerator.generate_username_of_length(limits.min - 1), AdminErrors.USERNAME_MIN_LENGTH),
+        Violation(UserGenerator.generate_username_of_length(limits.max + 1), AdminErrors.USERNAME_MAX_LENGTH),
+        Violation(UserGenerator.generate_username_with_forbidden_char(), AdminErrors.USERNAME_INVALID_CHARS),
+    ]
+
+
+@pytest.fixture
+def password_violations() -> list[Violation[str]]:
+    min_length = BankLimits.PASSWORD_MIN_LENGTH
+
+    return [
+        Violation(UserGenerator.generate_password_of_length(min_length - 1), AdminErrors.PASSWORD_MIN_LENGTH),
+        Violation(UserGenerator.generate_password_without_uppercase(), AdminErrors.PASSWORD_UPPERCASE),
+        Violation(UserGenerator.generate_password_without_lowercase(), AdminErrors.PASSWORD_LOWERCASE),
+        Violation(UserGenerator.generate_password_without_digits(), AdminErrors.PASSWORD_DIGIT),
+        Violation(UserGenerator.generate_password_without_specials(), AdminErrors.PASSWORD_SPECIAL),
+    ]

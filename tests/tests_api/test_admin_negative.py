@@ -1,0 +1,52 @@
+import allure
+import pytest
+
+from api.application.admin_facade import AdminFacade
+from tests.decorators import marks
+from tests.registries.allure_registries.allure_feature_labels import AllureFeature
+from tests.registries.allure_registries.allure_story_labels import AllureStory
+from tests.registries.allure_registries.allure_suite_labels import AllureSuite
+from tests.registries.markers.common_markers import TestMarker
+from tests.types import CreateUserAssertions, Violation
+from tests.utils.generators.user_generator import UserGenerator
+
+
+@allure.suite(AllureSuite.API)
+@allure.feature(AllureFeature.ADMIN)
+@marks(TestMarker.ADMIN, TestMarker.REGRESS, TestMarker.FAST)
+class TestNegativeAdmin:
+    @allure.story(AllureStory.USER_CREATION)
+    @pytest.mark.asyncio
+    async def test_invalid_username_rejected(
+        self,
+        admin_facade: AdminFacade,
+        username_violations: list[Violation[str]],
+        response_assertions: CreateUserAssertions,
+        subtests: pytest.Subtests,
+    ) -> None:
+        for violation in username_violations:
+            with subtests.test(msg=f"username={violation.value}"):
+                wrapper = await admin_facade.create_user(
+                    UserGenerator.generate_invalid_user(username=violation.value),
+                    strict=False,
+                )
+
+                response_assertions(wrapper).has_error(violation.error, message=violation.message)
+
+    @allure.story(AllureStory.USER_CREATION)
+    @pytest.mark.asyncio
+    async def test_invalid_password_rejected(
+        self,
+        admin_facade: AdminFacade,
+        password_violations: list[Violation[str]],
+        response_assertions: CreateUserAssertions,
+        subtests: pytest.Subtests,
+    ) -> None:
+        for violation in password_violations:
+            with subtests.test(msg=f"password={violation.value}"):
+                wrapper = await admin_facade.create_user(
+                    UserGenerator.generate_invalid_user(password=violation.value),
+                    strict=False,
+                )
+
+                response_assertions(wrapper).has_error(violation.error, message=violation.message)
