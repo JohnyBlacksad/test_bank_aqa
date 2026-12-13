@@ -81,7 +81,7 @@ class TestNegativeAccounts:
         user_facade, account = authorized_account
 
         for amount, expected_error in deposit_violations:
-            with subtests.test(msg=f"deposit amount{amount}"):
+            with subtests.test(msg=f"deposit amount={amount}"):
                 wrapper = await user_facade.account_deposit(
                     AccountDepositRequestSchema(
                         account_id=account.id,

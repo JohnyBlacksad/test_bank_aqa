@@ -93,6 +93,11 @@ def credit_term_violation() -> tuple[int, str]:
     return (limits.max + 1, term_error)
 
 
+@pytest.fixture
+def repeat_repayment_amount(deposit_amount: Decimal) -> Decimal:
+    return AmountGenerator.repayment_amount_within(available=deposit_amount)
+
+
 @pytest_asyncio.fixture
 async def authorized_account(
     authorized_user: tuple[UserFacade, CreateUserResponseSchema],

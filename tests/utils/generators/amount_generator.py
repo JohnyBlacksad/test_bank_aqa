@@ -27,6 +27,12 @@ class AmountGenerator:
         return min(BankLimits.TRANSFER_AMOUNT.max, available + 1)
 
     @classmethod
+    def repayment_amount_within(cls, available: Decimal) -> Decimal:
+        if available <= 0:
+            raise ValueError("available balance must be positive")
+        return cls._random_in_range(LimitRange(min=Decimal(1), max=available))
+
+    @classmethod
     def credit_amount(cls) -> Decimal:
         return cls._random_in_range(BankLimits.CREDIT_AMOUNT)
 

@@ -21,7 +21,7 @@ from tests.assertions.transport.response import ResponseAssertions
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
-from tests.registries.business_rules import BackendErrorTemplate, BankLimits
+from tests.registries.business_rules import BackendErrorTemplate
 
 AuthorizedAccount = tuple[
     UserFacade,
@@ -167,6 +167,8 @@ class TestNegativeCredit:
     async def test_repayment_after_credit_closed_rejected(
         self,
         active_credit: ActiveCredit,
+        deposit_amount: Decimal,
+        repeat_repayment_amount: Decimal,
         response_assertions: RepayAssertions,
     ) -> None:
         user_facade, account, request, credit = active_credit
@@ -182,7 +184,7 @@ class TestNegativeCredit:
         await user_facade.account_deposit(
             AccountDepositRequestSchema(
                 account_id=account.id,
-                amount=BankLimits.DEPOSIT_AMOUNT.min,
+                amount=deposit_amount,
             )
         )
 
@@ -190,7 +192,7 @@ class TestNegativeCredit:
             RepayCreditRequestSchema(
                 credit_id=credit.credit_id,
                 account_id=account.id,
-                amount=BankLimits.TRANSFER_AMOUNT.min,
+                amount=repeat_repayment_amount,
             ),
             strict=False,
         )
