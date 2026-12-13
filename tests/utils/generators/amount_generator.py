@@ -1,7 +1,7 @@
 import random
 from decimal import Decimal
 
-from tests.registries.business_rules import (
+from tests.registries.limits import (
     BankLimits,
     LimitRange,
 )

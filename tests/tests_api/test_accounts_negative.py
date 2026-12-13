@@ -19,7 +19,7 @@ from tests.assertions.transport.response import ResponseAssertions
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
-from tests.registries.business_rules import BackendErrorTemplate
+from tests.registries.errors.accounts import AccountErrors
 
 AuthorizedAccount = tuple[
     UserFacade,
@@ -66,7 +66,7 @@ class TestNegativeAccounts:
 
         assertions = response_assertions(wrapper)
         assertions.is_failed()
-        assertions.has_error_message(BackendErrorTemplate.MAX_ACCOUNTS_REACHED)
+        assertions.has_error_message(AccountErrors.MAX_ACCOUNTS_REACHED)
         assertions.as_http().has_status_code(HTTPStatus.CONFLICT)
 
     @allure.story(AllureStory.ACCOUNT_DEPOSIT)
@@ -143,5 +143,5 @@ class TestNegativeAccounts:
 
         assertions = response_assertions(wrapper)
         assertions.is_failed()
-        assertions.has_error_message(BackendErrorTemplate.INSUFFICIENT_FUNDS)
+        assertions.has_error_message(AccountErrors.INSUFFICIENT_FUNDS)
         assertions.as_http().has_status_code(HTTPStatus.UNPROCESSABLE_ENTITY)

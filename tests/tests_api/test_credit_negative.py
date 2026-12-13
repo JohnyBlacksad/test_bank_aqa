@@ -21,7 +21,7 @@ from tests.assertions.transport.response import ResponseAssertions
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
-from tests.registries.business_rules import BackendErrorTemplate
+from tests.registries.errors.credit import CreditErrors
 
 AuthorizedAccount = tuple[
     UserFacade,
@@ -71,7 +71,7 @@ class TestNegativeCredit:
 
         assertions = response_assertions(wrapper)
         assertions.is_failed()
-        assertions.has_error_message(BackendErrorTemplate.CREDIT_ROLE_REQUIRED)
+        assertions.has_error_message(CreditErrors.ROLE_REQUIRED)
         assertions.as_http().has_status_code(HTTPStatus.FORBIDDEN)
 
     @allure.story(AllureStory.CREDIT_REQUEST)
@@ -141,7 +141,7 @@ class TestNegativeCredit:
         wrapper = await user_facade.create_credit(request, strict=False)
         assertions = response_assertions(wrapper)
         assertions.is_failed()
-        assertions.has_error_message(BackendErrorTemplate.ONE_ACTIVE_CREDIT)
+        assertions.has_error_message(CreditErrors.ONE_ACTIVE_CREDIT)
         assertions.as_http().has_status_code(HTTPStatus.NOT_FOUND)
 
     @allure.story(AllureStory.CREDIT_REPAYMENT)
@@ -163,7 +163,7 @@ class TestNegativeCredit:
         )
         assertions = response_assertions(wrapper)
         assertions.is_failed()
-        assertions.has_error_message(BackendErrorTemplate.REPAYMENT_NOT_ENOUGH)
+        assertions.has_error_message(CreditErrors.REPAYMENT_NOT_ENOUGH)
         assertions.as_http().has_status_code(HTTPStatus.UNPROCESSABLE_ENTITY)
 
     @allure.story(AllureStory.CREDIT_REPAYMENT)
@@ -202,5 +202,5 @@ class TestNegativeCredit:
         )
         assertions = response_assertions(wrapper)
         assertions.is_failed()
-        assertions.has_error_message(BackendErrorTemplate.CREDIT_ALREADY_REPAID)
+        assertions.has_error_message(CreditErrors.ALREADY_REPAID)
         assertions.as_http().has_status_code(HTTPStatus.CONFLICT)
