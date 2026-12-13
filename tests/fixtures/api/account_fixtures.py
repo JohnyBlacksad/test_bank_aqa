@@ -11,6 +11,7 @@ from api.domain.models.accounts_schema import (
 from api.domain.models.admin_schema import CreateUserResponseSchema
 from tests.registries.errors.accounts import AccountErrors
 from tests.registries.limits import BankLimits
+from tests.types import Violation
 from tests.utils.generators.amount_generator import AmountGenerator
 
 
@@ -30,7 +31,7 @@ def exceeding_transfer_amount(deposit_amount: Decimal) -> Decimal:
 
 
 @pytest.fixture
-def deposit_violations() -> list[tuple[Decimal, str]]:
+def deposit_violations() -> list[Violation]:
     limits = BankLimits.DEPOSIT_AMOUNT
     range_error = AccountErrors.DEPOSIT_AMOUNT_RANGE.format(
         min=limits.min,
@@ -38,14 +39,14 @@ def deposit_violations() -> list[tuple[Decimal, str]]:
     )
 
     return [
-        (limits.min - 1, range_error),
-        (limits.max + 1, range_error),
-        (Decimal("0"), AccountErrors.DEPOSIT_AMOUNT_POSITIVE),
+        Violation(limits.min - 1, AccountErrors.DEPOSIT_AMOUNT_RANGE, range_error),
+        Violation(limits.max + 1, AccountErrors.DEPOSIT_AMOUNT_RANGE, range_error),
+        Violation(Decimal("0"), AccountErrors.DEPOSIT_AMOUNT_POSITIVE),
     ]
 
 
 @pytest.fixture
-def transfer_violations() -> list[tuple[Decimal, str]]:
+def transfer_violations() -> list[Violation]:
     limits = BankLimits.TRANSFER_AMOUNT
     range_error = AccountErrors.TRANSFER_AMOUNT_RANGE.format(
         min=limits.min,
@@ -53,8 +54,8 @@ def transfer_violations() -> list[tuple[Decimal, str]]:
     )
 
     return [
-        (limits.min - 1, range_error),
-        (limits.max + 1, range_error),
+        Violation(limits.min - 1, AccountErrors.TRANSFER_AMOUNT_RANGE, range_error),
+        Violation(limits.max + 1, AccountErrors.TRANSFER_AMOUNT_RANGE, range_error),
     ]
 
 

@@ -1,53 +1,22 @@
-from collections.abc import Callable
 from decimal import Decimal
-from http import HTTPStatus
 
 import allure
 import pytest
 
-from api.application.user_facade import UserFacade
-from api.domain.models.accounts_schema import (
-    AccountDepositRequestSchema,
-    CreateAccountResponseSchema,
-)
-from api.domain.models.credit_models import (
-    CreateCreditRequestSchema,
-    CreateCreditResponseSchema,
-    RepayCreditRequestSchema,
-    RepayCreditResponseSchema,
-)
-from api.domain.models.response_wrapper import ResponseWrapper
-from tests.assertions.transport.response import ResponseAssertions
+from api.domain.models.accounts_schema import AccountDepositRequestSchema
+from api.domain.models.credit_models import CreateCreditRequestSchema, RepayCreditRequestSchema
+from tests.decorators import marks
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
 from tests.registries.errors.credit import CreditErrors
-
-AuthorizedAccount = tuple[
-    UserFacade,
-    CreateAccountResponseSchema,
-]
-ActiveCredit = tuple[
-    UserFacade,
-    CreateAccountResponseSchema,
-    CreateCreditRequestSchema,
-    CreateCreditResponseSchema,
-]
-CreditRequestAssertions = Callable[
-    [ResponseWrapper[CreateCreditResponseSchema]],
-    ResponseAssertions[CreateCreditResponseSchema],
-]
-RepayAssertions = Callable[
-    [ResponseWrapper[RepayCreditResponseSchema]],
-    ResponseAssertions[RepayCreditResponseSchema],
-]
+from tests.registries.markers.common_markers import TestMarker
+from tests.types import ActiveCredit, AuthorizedAccount, CreditRequestAssertions, RepayAssertions, Violation
 
 
 @allure.suite(AllureSuite.API)
 @allure.feature(AllureFeature.CREDIT)
-@pytest.mark.regress
-@pytest.mark.fast
-@pytest.mark.credit
+@marks(TestMarker.CREDIT, TestMarker.REGRESS, TestMarker.FAST)
 class TestNegativeCredit:
     @allure.story(AllureStory.CREDIT_REQUEST)
     @pytest.mark.asyncio
@@ -69,38 +38,32 @@ class TestNegativeCredit:
             strict=False,
         )
 
-        assertions = response_assertions(wrapper)
-        assertions.is_failed()
-        assertions.has_error_message(CreditErrors.ROLE_REQUIRED)
-        assertions.as_http().has_status_code(HTTPStatus.FORBIDDEN)
+        response_assertions(wrapper).has_error(CreditErrors.ROLE_REQUIRED)
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @pytest.mark.asyncio
     async def test_credit_amount_out_of_limits_rejected(
         self,
         credit_account: AuthorizedAccount,
-        credit_amount_violation: list[tuple[Decimal, str]],
+        credit_amount_violation: list[Violation],
         credit_term_months: int,
         response_assertions: CreditRequestAssertions,
         subtests: pytest.Subtests,
     ) -> None:
         user_facade, account = credit_account
 
-        for amount, expected_error in credit_amount_violation:
-            with subtests.test(msg=f"credit amount={amount}"):
+        for violation in credit_amount_violation:
+            with subtests.test(msg=f"credit amount={violation.value}"):
                 wrapper = await user_facade.create_credit(
                     CreateCreditRequestSchema(
                         account_id=account.id,
-                        amount=amount,
+                        amount=violation.value,
                         term_months=credit_term_months,
                     ),
                     strict=False,
                 )
 
-                assertions = response_assertions(wrapper)
-                assertions.is_failed()
-                assertions.has_error_message(expected_error)
-                assertions.as_http().has_status_code(HTTPStatus.BAD_REQUEST)
+                response_assertions(wrapper).has_error(violation.error, message=violation.message)
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @pytest.mark.asyncio
@@ -108,26 +71,24 @@ class TestNegativeCredit:
         self,
         credit_account: AuthorizedAccount,
         credit_amount: Decimal,
-        credit_term_violation: list[tuple[int, str]],
+        credit_term_violation: list[Violation],
         response_assertions: CreditRequestAssertions,
         subtests: pytest.Subtests,
     ) -> None:
         user_facade, account = credit_account
 
-        for term_months, expected_error in credit_term_violation:
-            with subtests.test(msg=f"credit term={term_months}"):
+        for violation in credit_term_violation:
+            with subtests.test(msg=f"credit term={violation.value}"):
                 wrapper = await user_facade.create_credit(
                     CreateCreditRequestSchema(
                         account_id=account.id,
                         amount=credit_amount,
-                        term_months=term_months,
+                        term_months=violation.value,
                     ),
                     strict=False,
                 )
-                assertions = response_assertions(wrapper)
-                assertions.is_failed()
-                assertions.has_error_message(expected_error)
-                assertions.as_http().has_status_code(HTTPStatus.BAD_REQUEST)
+
+                response_assertions(wrapper).has_error(violation.error, message=violation.message)
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @pytest.mark.asyncio
@@ -139,10 +100,7 @@ class TestNegativeCredit:
         user_facade, _, request, _ = active_credit
 
         wrapper = await user_facade.create_credit(request, strict=False)
-        assertions = response_assertions(wrapper)
-        assertions.is_failed()
-        assertions.has_error_message(CreditErrors.ONE_ACTIVE_CREDIT)
-        assertions.as_http().has_status_code(HTTPStatus.NOT_FOUND)
+        response_assertions(wrapper).has_error(CreditErrors.ONE_ACTIVE_CREDIT)
 
     @allure.story(AllureStory.CREDIT_REPAYMENT)
     @pytest.mark.asyncio
@@ -161,10 +119,7 @@ class TestNegativeCredit:
             ),
             strict=False,
         )
-        assertions = response_assertions(wrapper)
-        assertions.is_failed()
-        assertions.has_error_message(CreditErrors.REPAYMENT_NOT_ENOUGH)
-        assertions.as_http().has_status_code(HTTPStatus.UNPROCESSABLE_ENTITY)
+        response_assertions(wrapper).has_error(CreditErrors.REPAYMENT_NOT_ENOUGH)
 
     @allure.story(AllureStory.CREDIT_REPAYMENT)
     @pytest.mark.asyncio
@@ -200,7 +155,4 @@ class TestNegativeCredit:
             ),
             strict=False,
         )
-        assertions = response_assertions(wrapper)
-        assertions.is_failed()
-        assertions.has_error_message(CreditErrors.ALREADY_REPAID)
-        assertions.as_http().has_status_code(HTTPStatus.CONFLICT)
+        response_assertions(wrapper).has_error(CreditErrors.ALREADY_REPAID)

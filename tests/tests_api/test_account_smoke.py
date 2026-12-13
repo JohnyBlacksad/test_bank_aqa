@@ -3,28 +3,20 @@ from decimal import Decimal
 import allure
 import pytest
 
-from api.application.user_facade import UserFacade
-from api.domain.models.accounts_schema import (
-    AccountDepositRequestSchema,
-    AccountTransferRequestSchema,
-    CreateAccountResponseSchema,
-)
+from api.domain.models.accounts_schema import AccountDepositRequestSchema, AccountTransferRequestSchema
 from api.registries.transaction_types import TransactionType
 from tests.assertions.domain.account_assertions import AccountAssertions
+from tests.decorators import marks
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
-
-AuthorizedAccount = tuple[UserFacade, CreateAccountResponseSchema]
-FundedAccounts = tuple[UserFacade, CreateAccountResponseSchema, CreateAccountResponseSchema]
+from tests.registries.markers.common_markers import TestMarker
+from tests.types import AuthorizedAccount, FundedAccounts
 
 
 @allure.suite(AllureSuite.API)
 @allure.feature(AllureFeature.ACCOUNTS)
-@pytest.mark.smoke
-@pytest.mark.regress
-@pytest.mark.fast
-@pytest.mark.accounts
+@marks(TestMarker.ACCOUNTS, TestMarker.SMOKE, TestMarker.REGRESS, TestMarker.FAST)
 class TestAccountsSmoke:
     @allure.story(AllureStory.ACCOUNT_DEPOSIT)
     @pytest.mark.asyncio

@@ -3,26 +3,19 @@ from decimal import Decimal
 import allure
 import pytest
 
-from api.application.user_facade import UserFacade
-from api.domain.models.accounts_schema import CreateAccountResponseSchema
-from api.domain.models.credit_models import (
-    CreateCreditRequestSchema,
-    RepayCreditRequestSchema,
-)
+from api.domain.models.credit_models import CreateCreditRequestSchema, RepayCreditRequestSchema
 from tests.assertions.domain.credit_assertions import CreditAssertions
+from tests.decorators import marks
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
-
-AuthorizedAccount = tuple[UserFacade, CreateAccountResponseSchema]
+from tests.registries.markers.common_markers import TestMarker
+from tests.types import AuthorizedAccount
 
 
 @allure.suite(AllureSuite.API)
 @allure.feature(AllureFeature.CREDIT)
-@pytest.mark.smoke
-@pytest.mark.regress
-@pytest.mark.fast
-@pytest.mark.credit
+@marks(TestMarker.CREDIT, TestMarker.SMOKE, TestMarker.REGRESS, TestMarker.FAST)
 class TestCreditSmoke:
     @allure.story(AllureStory.CREDIT_REQUEST)
     @pytest.mark.asyncio

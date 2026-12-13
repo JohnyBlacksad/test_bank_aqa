@@ -1,27 +1,20 @@
-from collections.abc import Callable
-
 import allure
 import pytest
 
 from api.application.admin_facade import AdminFacade
-from api.domain.models.admin_schema import (
-    CreateUserRequestSchema,
-    CreateUserResponseSchema,
-    GetUsersResponseSchema,
-)
-from api.domain.models.response_wrapper import ResponseWrapper
+from api.domain.models.admin_schema import CreateUserRequestSchema, CreateUserResponseSchema
 from tests.assertions.domain.admin_assertions import AdminAssertions
-from tests.assertions.transport.response import ResponseAssertions
+from tests.decorators import marks
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
+from tests.registries.markers.common_markers import TestMarker
+from tests.types import UserListAssertions
 
 
 @allure.suite(AllureSuite.API)
 @allure.feature(AllureFeature.ADMIN)
-@pytest.mark.regress
-@pytest.mark.fast
-@pytest.mark.admin
+@marks(TestMarker.ADMIN, TestMarker.REGRESS, TestMarker.FAST)
 class TestAdmin:
     @allure.story(AllureStory.USER_CREATION)
     @pytest.mark.asyncio
@@ -45,9 +38,7 @@ class TestAdmin:
         admin_facade: AdminFacade,
         create_user_with_list: list[CreateUserResponseSchema],
         admin_assertions: AdminAssertions,
-        response_assertions: Callable[
-            [ResponseWrapper[list[GetUsersResponseSchema]]], ResponseAssertions[list[GetUsersResponseSchema]]
-        ],
+        response_assertions: UserListAssertions,
     ) -> None:
         raw_response = await admin_facade.get_users(strict=False)
         response_assertions(raw_response).is_succeeded()

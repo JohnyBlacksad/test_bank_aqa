@@ -6,16 +6,16 @@ from api.domain.models.auth_schema import AuthUserRequestSchema
 from api.platform.config import ApiSettings
 from api.registries.user_role_dto import UserRole
 from tests.assertions.domain.user_assertions import UserAssertions
+from tests.decorators import marks
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
+from tests.registries.markers.common_markers import TestMarker
 
 
 @allure.suite(AllureSuite.API)
 @allure.feature(AllureFeature.AUTH)
-@pytest.mark.regress
-@pytest.mark.fast
-@pytest.mark.auth
+@marks(TestMarker.AUTH, TestMarker.REGRESS, TestMarker.FAST)
 class TestAuthenticate:
     @allure.story(AllureStory.LOGIN)
     @pytest.mark.asyncio

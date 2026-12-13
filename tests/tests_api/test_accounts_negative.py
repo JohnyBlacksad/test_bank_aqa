@@ -1,60 +1,35 @@
-from collections.abc import Callable
 from decimal import Decimal
-from http import HTTPStatus
 
 import allure
 import pytest
 
-from api.application.user_facade import UserFacade
-from api.domain.models.accounts_schema import (
-    AccountDepositRequestSchema,
-    AccountDepositResponseSchema,
-    AccountTransferRequestSchema,
-    AccountTransferResponseSchema,
-    CreateAccountResponseSchema,
-)
-from api.domain.models.admin_schema import CreateUserResponseSchema
-from api.domain.models.response_wrapper import ResponseWrapper
-from tests.assertions.transport.response import ResponseAssertions
+from api.domain.models.accounts_schema import AccountDepositRequestSchema, AccountTransferRequestSchema
+from tests.decorators import marks
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
 from tests.registries.errors.accounts import AccountErrors
-
-AuthorizedAccount = tuple[
-    UserFacade,
-    CreateAccountResponseSchema,
-]
-FundedAccounts = tuple[
-    UserFacade,
-    CreateAccountResponseSchema,
-    CreateAccountResponseSchema,
-]
-DepositAssertions = Callable[
-    [ResponseWrapper[AccountDepositResponseSchema]],
-    ResponseAssertions[AccountDepositResponseSchema],
-]
-TransferAssertions = Callable[
-    [ResponseWrapper[AccountTransferResponseSchema]],
-    ResponseAssertions[AccountTransferResponseSchema],
-]
-CreateAccountAssertions = Callable[
-    [ResponseWrapper[CreateAccountResponseSchema]],
-    ResponseAssertions[CreateAccountResponseSchema],
-]
+from tests.registries.markers.common_markers import TestMarker
+from tests.types import (
+    AuthorizedAccount,
+    AuthorizedUser,
+    CreateAccountAssertions,
+    DepositAssertions,
+    FundedAccounts,
+    TransferAssertions,
+    Violation,
+)
 
 
 @allure.suite(AllureSuite.API)
 @allure.feature(AllureFeature.ACCOUNTS)
-@pytest.mark.regress
-@pytest.mark.fast
-@pytest.mark.accounts
+@marks(TestMarker.ACCOUNTS, TestMarker.REGRESS, TestMarker.FAST)
 class TestNegativeAccounts:
     @allure.story(AllureStory.ACCOUNT_CREATION)
     @pytest.mark.asyncio
     async def test_third_account_rejected(
         self,
-        authorized_user: tuple[UserFacade, CreateUserResponseSchema],
+        authorized_user: AuthorizedUser,
         response_assertions: CreateAccountAssertions,
     ) -> None:
         user_facade, _ = authorized_user
@@ -64,63 +39,54 @@ class TestNegativeAccounts:
 
         wrapper = await user_facade.account_create(strict=False)
 
-        assertions = response_assertions(wrapper)
-        assertions.is_failed()
-        assertions.has_error_message(AccountErrors.MAX_ACCOUNTS_REACHED)
-        assertions.as_http().has_status_code(HTTPStatus.CONFLICT)
+        response_assertions(wrapper).has_error(AccountErrors.MAX_ACCOUNTS_REACHED)
 
     @allure.story(AllureStory.ACCOUNT_DEPOSIT)
     @pytest.mark.asyncio
     async def test_deposit_out_of_limits_rejected(
         self,
         authorized_account: AuthorizedAccount,
-        deposit_violations: list[tuple[Decimal, str]],
+        deposit_violations: list[Violation],
         response_assertions: DepositAssertions,
         subtests: pytest.Subtests,
     ) -> None:
         user_facade, account = authorized_account
 
-        for amount, expected_error in deposit_violations:
-            with subtests.test(msg=f"deposit amount={amount}"):
+        for violation in deposit_violations:
+            with subtests.test(msg=f"deposit amount={violation.value}"):
                 wrapper = await user_facade.account_deposit(
                     AccountDepositRequestSchema(
                         account_id=account.id,
-                        amount=amount,
+                        amount=violation.value,
                     ),
                     strict=False,
                 )
 
-                assertions = response_assertions(wrapper)
-                assertions.is_failed()
-                assertions.has_error_message(expected_error)
-                assertions.as_http().has_status_code(HTTPStatus.BAD_REQUEST)
+                response_assertions(wrapper).has_error(violation.error, message=violation.message)
 
     @allure.story(AllureStory.ACCOUNT_TRANSFER)
     @pytest.mark.asyncio
     async def test_transfer_out_of_limits_rejected(
         self,
         funded_accounts: FundedAccounts,
-        transfer_violations: list[tuple[Decimal, str]],
+        transfer_violations: list[Violation],
         response_assertions: TransferAssertions,
         subtests: pytest.Subtests,
     ) -> None:
         user_facade, source, target = funded_accounts
 
-        for amount, expected_error in transfer_violations:
-            with subtests.test(msg=f"transfer amount={amount}"):
+        for violation in transfer_violations:
+            with subtests.test(msg=f"transfer amount={violation.value}"):
                 wrapper = await user_facade.account_transfer(
                     AccountTransferRequestSchema(
                         from_account_id=source.id,
                         to_account_id=target.id,
-                        amount=amount,
+                        amount=violation.value,
                     ),
                     strict=False,
                 )
 
-                assertions = response_assertions(wrapper)
-                assertions.is_failed()
-                assertions.has_error_message(expected_error)
-                assertions.as_http().has_status_code(HTTPStatus.BAD_REQUEST)
+                response_assertions(wrapper).has_error(violation.error, message=violation.message)
 
     @allure.story(AllureStory.ACCOUNT_TRANSFER)
     @pytest.mark.asyncio
@@ -141,7 +107,4 @@ class TestNegativeAccounts:
             strict=False,
         )
 
-        assertions = response_assertions(wrapper)
-        assertions.is_failed()
-        assertions.has_error_message(AccountErrors.INSUFFICIENT_FUNDS)
-        assertions.as_http().has_status_code(HTTPStatus.UNPROCESSABLE_ENTITY)
+        response_assertions(wrapper).has_error(AccountErrors.INSUFFICIENT_FUNDS)

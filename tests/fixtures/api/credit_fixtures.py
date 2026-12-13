@@ -16,6 +16,7 @@ from api.domain.models.credit_models import (
 from api.registries.user_role_dto import UserRole
 from tests.registries.errors.credit import CreditErrors
 from tests.registries.limits import BankLimits
+from tests.types import Violation
 from tests.utils.generators.amount_generator import AmountGenerator
 from tests.utils.generators.user_generator import UserGenerator
 
@@ -31,18 +32,18 @@ def credit_term_months() -> int:
 
 
 @pytest.fixture
-def credit_amount_violation() -> list[tuple[Decimal, str]]:
+def credit_amount_violation() -> list[Violation]:
     limits = BankLimits.CREDIT_AMOUNT
     amount_error = CreditErrors.AMOUNT_RANGE.format(min=limits.min, max=limits.max)
 
     return [
-        (limits.min - 1, amount_error),
-        (limits.max + 1, amount_error),
+        Violation(limits.min - 1, CreditErrors.AMOUNT_RANGE, amount_error),
+        Violation(limits.max + 1, CreditErrors.AMOUNT_RANGE, amount_error),
     ]
 
 
 @pytest.fixture
-def credit_term_violation() -> list[tuple[int, str]]:
+def credit_term_violation() -> list[Violation]:
     limits = BankLimits.CREDIT_TERM_MONTHS
     term_error = CreditErrors.TERM_RANGE.format(
         min=limits.min,
@@ -50,8 +51,8 @@ def credit_term_violation() -> list[tuple[int, str]]:
     )
 
     return [
-        (limits.min - 1, term_error),
-        (limits.max + 1, term_error),
+        Violation(limits.min - 1, CreditErrors.TERM_RANGE, term_error),
+        Violation(limits.max + 1, CreditErrors.TERM_RANGE, term_error),
     ]
 
 

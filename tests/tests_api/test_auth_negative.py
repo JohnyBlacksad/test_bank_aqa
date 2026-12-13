@@ -1,30 +1,21 @@
-from collections.abc import Callable
-from http import HTTPStatus
-
 import allure
 import pytest
 
 from api.application.user_facade import UserFacade
 from api.domain.models.admin_schema import CreateUserResponseSchema
-from api.domain.models.auth_schema import (
-    AuthUserRequestSchema,
-    AuthUserResponseSchema,
-)
-from api.domain.models.response_wrapper import ResponseWrapper
-from tests.assertions.transport.response import ResponseAssertions
+from api.domain.models.auth_schema import AuthUserRequestSchema
+from tests.decorators import marks
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
 from tests.registries.errors.auth import AuthErrors
-
-AuthAssertions = Callable[[ResponseWrapper[AuthUserResponseSchema]], ResponseAssertions[AuthUserResponseSchema]]
+from tests.registries.markers.common_markers import TestMarker
+from tests.types import AuthAssertions
 
 
 @allure.suite(AllureSuite.API)
 @allure.feature(AllureFeature.AUTH)
-@pytest.mark.regress
-@pytest.mark.fast
-@pytest.mark.auth
+@marks(TestMarker.AUTH, TestMarker.REGRESS, TestMarker.FAST)
 class TestNegativeAuth:
     @allure.story(AllureStory.LOGIN)
     @pytest.mark.asyncio
@@ -43,7 +34,4 @@ class TestNegativeAuth:
             strict=False,
         )
 
-        assertions = response_assertions(wrapper)
-        assertions.is_failed()
-        assertions.has_error_message(AuthErrors.INVALID_CREDENTIALS)
-        assertions.as_http().has_status_code(HTTPStatus.UNAUTHORIZED)
+        response_assertions(wrapper).has_error(AuthErrors.INVALID_CREDENTIALS)

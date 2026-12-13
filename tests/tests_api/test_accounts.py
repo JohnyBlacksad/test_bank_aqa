@@ -1,25 +1,24 @@
 import allure
 import pytest
 
-from api.application.user_facade import UserFacade
-from api.domain.models.admin_schema import CreateUserResponseSchema
 from tests.assertions.domain.account_assertions import AccountAssertions
+from tests.decorators import marks
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
+from tests.registries.markers.common_markers import TestMarker
+from tests.types import AuthorizedUser
 
 
 @allure.suite(AllureSuite.API)
 @allure.feature(AllureFeature.ACCOUNTS)
-@pytest.mark.regress
-@pytest.mark.fast
-@pytest.mark.accounts
+@marks(TestMarker.ACCOUNTS, TestMarker.REGRESS, TestMarker.FAST)
 class TestAccounts:
     @allure.story(AllureStory.ACCOUNT_CREATION)
     @pytest.mark.asyncio
     async def test_create_account_successful(
         self,
-        authorized_user: tuple[UserFacade, CreateUserResponseSchema],
+        authorized_user: AuthorizedUser,
         account_assertions: AccountAssertions,
     ) -> None:
         user_facade, _ = authorized_user
