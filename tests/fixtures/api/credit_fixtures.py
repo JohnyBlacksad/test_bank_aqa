@@ -32,7 +32,7 @@ def credit_term_months() -> int:
 
 
 @pytest.fixture
-def credit_amount_violation() -> list[Violation]:
+def credit_amount_violation() -> list[Violation[Decimal]]:
     limits = BankLimits.CREDIT_AMOUNT
     amount_error = CreditErrors.AMOUNT_RANGE.format(min=limits.min, max=limits.max)
 
@@ -43,7 +43,7 @@ def credit_amount_violation() -> list[Violation]:
 
 
 @pytest.fixture
-def credit_term_violation() -> list[Violation]:
+def credit_term_violation() -> list[Violation[int]]:
     limits = BankLimits.CREDIT_TERM_MONTHS
     term_error = CreditErrors.TERM_RANGE.format(
         min=limits.min,

@@ -31,7 +31,7 @@ def exceeding_transfer_amount(deposit_amount: Decimal) -> Decimal:
 
 
 @pytest.fixture
-def deposit_violations() -> list[Violation]:
+def deposit_violations() -> list[Violation[Decimal]]:
     limits = BankLimits.DEPOSIT_AMOUNT
     range_error = AccountErrors.DEPOSIT_AMOUNT_RANGE.format(
         min=limits.min,
@@ -46,7 +46,7 @@ def deposit_violations() -> list[Violation]:
 
 
 @pytest.fixture
-def transfer_violations() -> list[Violation]:
+def transfer_violations() -> list[Violation[Decimal]]:
     limits = BankLimits.TRANSFER_AMOUNT
     range_error = AccountErrors.TRANSFER_AMOUNT_RANGE.format(
         min=limits.min,

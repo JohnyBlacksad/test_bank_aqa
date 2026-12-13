@@ -46,7 +46,7 @@ class TestNegativeAccounts:
     async def test_deposit_out_of_limits_rejected(
         self,
         authorized_account: AuthorizedAccount,
-        deposit_violations: list[Violation],
+        deposit_violations: list[Violation[Decimal]],
         response_assertions: DepositAssertions,
         subtests: pytest.Subtests,
     ) -> None:
@@ -69,7 +69,7 @@ class TestNegativeAccounts:
     async def test_transfer_out_of_limits_rejected(
         self,
         funded_accounts: FundedAccounts,
-        transfer_violations: list[Violation],
+        transfer_violations: list[Violation[Decimal]],
         response_assertions: TransferAssertions,
         subtests: pytest.Subtests,
     ) -> None:

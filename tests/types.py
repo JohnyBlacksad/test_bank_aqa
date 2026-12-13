@@ -1,5 +1,4 @@
 from collections.abc import Callable
-from decimal import Decimal
 from typing import NamedTuple
 
 from api.application.user_facade import UserFacade
@@ -20,8 +19,8 @@ from tests.assertions.transport.response import ResponseAssertions
 from tests.registries.errors.base import BankError
 
 
-class Violation(NamedTuple):
-    value: Decimal | int
+class Violation[ValueT](NamedTuple):
+    value: ValueT
     error: BankError
     message: str | None = None
 
@@ -52,6 +51,10 @@ TransferAssertions = Callable[
 UserListAssertions = Callable[
     [ResponseWrapper[list[GetUsersResponseSchema]]],
     ResponseAssertions[list[GetUsersResponseSchema]],
+]
+CreateUserAssertions = Callable[
+    [ResponseWrapper[CreateUserResponseSchema]],
+    ResponseAssertions[CreateUserResponseSchema],
 ]
 CreditRequestAssertions = Callable[
     [ResponseWrapper[CreateCreditResponseSchema]],

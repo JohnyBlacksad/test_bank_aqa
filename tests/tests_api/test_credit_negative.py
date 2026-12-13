@@ -45,7 +45,7 @@ class TestNegativeCredit:
     async def test_credit_amount_out_of_limits_rejected(
         self,
         credit_account: AuthorizedAccount,
-        credit_amount_violation: list[Violation],
+        credit_amount_violation: list[Violation[Decimal]],
         credit_term_months: int,
         response_assertions: CreditRequestAssertions,
         subtests: pytest.Subtests,
@@ -71,7 +71,7 @@ class TestNegativeCredit:
         self,
         credit_account: AuthorizedAccount,
         credit_amount: Decimal,
-        credit_term_violation: list[Violation],
+        credit_term_violation: list[Violation[int]],
         response_assertions: CreditRequestAssertions,
         subtests: pytest.Subtests,
     ) -> None:
