@@ -29,3 +29,4 @@ class BackendErrorTemplate(StrEnum):
     ONE_ACTIVE_CREDIT = "Only one active credit allowed per user"
     REPAYMENT_NOT_ENOUGH = "The amount is not enough"
     CREDIT_ALREADY_REPAID = "The credit has already been repaid"
+    MAX_ACCOUNTS_REACHED = "User already has maximum number of accounts(2)"
