@@ -1,30 +1,86 @@
-from collections.abc import AsyncIterable
+from decimal import Decimal
 
+import pytest
 import pytest_asyncio
 
-from api.application.admin_facade import AdminFacade
 from api.application.user_facade import UserFacade
+from api.domain.models.accounts_schema import (
+    AccountDepositRequestSchema,
+    CreateAccountResponseSchema,
+)
 from api.domain.models.admin_schema import CreateUserResponseSchema
-from api.domain.models.auth_schema import AuthUserRequestSchema
-from api.registries.user_role_dto import UserRole
-from tests.utils.generators.user_generator import UserGenerator
+from tests.registries.errors.accounts import AccountErrors
+from tests.registries.limits import BankLimits
+from tests.utils.generators.amount_generator import AmountGenerator
+
+
+@pytest.fixture
+def deposit_amount() -> Decimal:
+    return AmountGenerator.deposit_amount()
+
+
+@pytest.fixture
+def transfer_amount(deposit_amount: Decimal) -> Decimal:
+    return AmountGenerator.transfer_amount_within(available=deposit_amount)
+
+
+@pytest.fixture
+def exceeding_transfer_amount(deposit_amount: Decimal) -> Decimal:
+    return AmountGenerator.transfer_amount_exceeding(available=deposit_amount)
+
+
+@pytest.fixture
+def deposit_violations() -> list[tuple[Decimal, str]]:
+    limits = BankLimits.DEPOSIT_AMOUNT
+    range_error = AccountErrors.DEPOSIT_AMOUNT_RANGE.format(
+        min=limits.min,
+        max=limits.max,
+    )
+
+    return [
+        (limits.min - 1, range_error),
+        (limits.max + 1, range_error),
+        (Decimal("0"), AccountErrors.DEPOSIT_AMOUNT_POSITIVE),
+    ]
+
+
+@pytest.fixture
+def transfer_violations() -> list[tuple[Decimal, str]]:
+    limits = BankLimits.TRANSFER_AMOUNT
+    range_error = AccountErrors.TRANSFER_AMOUNT_RANGE.format(
+        min=limits.min,
+        max=limits.max,
+    )
+
+    return [
+        (limits.min - 1, range_error),
+        (limits.max + 1, range_error),
+    ]
 
 
 @pytest_asyncio.fixture
-async def credit_user(
-    admin_facade: AdminFacade,
-    user_facade: UserFacade,
-) -> AsyncIterable[tuple[UserFacade, CreateUserResponseSchema]]:
-    payload = UserGenerator.generate_valid_user(user_role=UserRole.CREDIT_USER)
-    user = await admin_facade.create_user(payload)
+async def authorized_account(
+    authorized_user: tuple[UserFacade, CreateUserResponseSchema],
+) -> tuple[UserFacade, CreateAccountResponseSchema]:
+    user_facade, _ = authorized_user
+    account = await user_facade.account_create()
+    return (user_facade, account)
 
-    try:
-        await user_facade.authorization(
-            AuthUserRequestSchema(
-                username=payload.username,
-                password=payload.password,
-            )
+
+@pytest_asyncio.fixture
+async def funded_accounts(
+    authorized_user: tuple[UserFacade, CreateUserResponseSchema],
+    deposit_amount: Decimal,
+) -> tuple[UserFacade, CreateAccountResponseSchema, CreateAccountResponseSchema]:
+    user_facade, _ = authorized_user
+    source = await user_facade.account_create()
+    target = await user_facade.account_create()
+
+    await user_facade.account_deposit(
+        AccountDepositRequestSchema(
+            account_id=source.id,
+            amount=deposit_amount,
         )
-        yield (user_facade, user)
-    finally:
-        await admin_facade.delete_user_by_id(user_id=user.id, strict=False)
+    )
+
+    return (user_facade, source, target)

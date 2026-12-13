@@ -15,7 +15,7 @@ from tests.assertions.transport.response import ResponseAssertions
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
-from tests.registries.business_rules import BackendErrorTemplate
+from tests.registries.errors.auth import AuthErrors
 
 AuthAssertions = Callable[[ResponseWrapper[AuthUserResponseSchema]], ResponseAssertions[AuthUserResponseSchema]]
 
@@ -32,18 +32,18 @@ class TestNegativeAuth:
         self,
         registered_user: CreateUserResponseSchema,
         user_facade: UserFacade,
-        invalid_password: str,
+        wrong_password: str,
         response_assertions: AuthAssertions,
     ) -> None:
         wrapper = await user_facade.authorization(
             AuthUserRequestSchema(
                 username=registered_user.username,
-                password=invalid_password,
+                password=wrong_password,
             ),
             strict=False,
         )
 
         assertions = response_assertions(wrapper)
         assertions.is_failed()
-        assertions.has_error_message(BackendErrorTemplate.INVALID_CREDENTIALS)
+        assertions.has_error_message(AuthErrors.INVALID_CREDENTIALS)
         assertions.as_http().has_status_code(HTTPStatus.UNAUTHORIZED)

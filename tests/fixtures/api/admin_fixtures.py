@@ -31,6 +31,11 @@ async def cleanup_users(
 
 
 @pytest.fixture
+def user_payload() -> CreateUserRequestSchema:
+    return UserGenerator.generate_valid_user()
+
+
+@pytest.fixture
 def payload_user_list(request: pytest.FixtureRequest) -> list[CreateUserRequestSchema]:
     count: int = getattr(request, "param", 5)
     return [UserGenerator.generate_valid_user() for _ in range(count)]
