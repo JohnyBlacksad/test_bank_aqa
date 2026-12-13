@@ -73,24 +73,29 @@ def transfer_violations() -> list[tuple[Decimal, str]]:
     ]
 
 
-@pytest.fixture
-def credit_amount_violation() -> tuple[Decimal, str]:
+@pytest_asyncio.fixture
+async def credit_amount_violation() -> list[tuple[Decimal, str]]:
     limits = BankLimits.CREDIT_AMOUNT
-    amount_error = BackendErrorTemplate.CREDIT_AMOUNT_RANGE.format(
-        min=limits.min,
-        max=limits.max,
-    )
-    return (limits.max + 1, amount_error)
+    amount_error = BackendErrorTemplate.CREDIT_AMOUNT_RANGE.format(min=limits.min, max=limits.max)
+
+    return [
+        (limits.min - 1, amount_error),
+        (limits.max + 1, amount_error),
+    ]
 
 
 @pytest.fixture
-def credit_term_violation() -> tuple[int, str]:
+def credit_term_violation() -> list[tuple[int, str]]:
     limits = BankLimits.CREDIT_TERM_MONTHS
     term_error = BackendErrorTemplate.CREDIT_TERM_RANGE.format(
         min=limits.min,
         max=limits.max,
     )
-    return (limits.max + 1, term_error)
+
+    return [
+        (limits.min - 1, term_error),
+        (limits.max + 1, term_error),
+    ]
 
 
 @pytest.fixture

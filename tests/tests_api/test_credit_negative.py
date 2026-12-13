@@ -76,54 +76,58 @@ class TestNegativeCredit:
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @pytest.mark.asyncio
-    async def test_credit_amount_max_reject(
+    async def test_credit_amount_out_of_limits_rejected(
         self,
         credit_account: AuthorizedAccount,
-        credit_amount_violation: tuple[Decimal, str],
+        credit_amount_violation: list[tuple[Decimal, str]],
         credit_term_months: int,
         response_assertions: CreditRequestAssertions,
+        subtests: pytest.Subtests,
     ) -> None:
         user_facade, account = credit_account
-        amount, expected_error = credit_amount_violation
 
-        wrapper = await user_facade.create_credit(
-            CreateCreditRequestSchema(
-                account_id=account.id,
-                amount=amount,
-                term_months=credit_term_months,
-            ),
-            strict=False,
-        )
+        for amount, expected_error in credit_amount_violation:
+            with subtests.test(msg=f"credit amount={amount}"):
+                wrapper = await user_facade.create_credit(
+                    CreateCreditRequestSchema(
+                        account_id=account.id,
+                        amount=amount,
+                        term_months=credit_term_months,
+                    ),
+                    strict=False,
+                )
 
-        assertions = response_assertions(wrapper)
-        assertions.is_failed()
-        assertions.has_error_message(expected_error)
-        assertions.as_http().has_status_code(HTTPStatus.BAD_REQUEST)
+                assertions = response_assertions(wrapper)
+                assertions.is_failed()
+                assertions.has_error_message(expected_error)
+                assertions.as_http().has_status_code(HTTPStatus.BAD_REQUEST)
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @pytest.mark.asyncio
-    async def test_credit_term_above_max_rejected(
+    async def test_credit_term_out_of_limits_rejected(
         self,
         credit_account: AuthorizedAccount,
         credit_amount: Decimal,
-        credit_term_violation: tuple[int, str],
+        credit_term_violation: list[tuple[int, str]],
         response_assertions: CreditRequestAssertions,
+        subtests: pytest.Subtests,
     ) -> None:
         user_facade, account = credit_account
-        term_months, expected_error = credit_term_violation
 
-        wrapper = await user_facade.create_credit(
-            CreateCreditRequestSchema(
-                account_id=account.id,
-                amount=credit_amount,
-                term_months=term_months,
-            ),
-            strict=False,
-        )
-        assertions = response_assertions(wrapper)
-        assertions.is_failed()
-        assertions.has_error_message(expected_error)
-        assertions.as_http().has_status_code(HTTPStatus.BAD_REQUEST)
+        for term_months, expected_error in credit_term_violation:
+            with subtests.test(msg=f"credit term={term_months}"):
+                wrapper = await user_facade.create_credit(
+                    CreateCreditRequestSchema(
+                        account_id=account.id,
+                        amount=credit_amount,
+                        term_months=term_months,
+                    ),
+                    strict=False,
+                )
+                assertions = response_assertions(wrapper)
+                assertions.is_failed()
+                assertions.has_error_message(expected_error)
+                assertions.as_http().has_status_code(HTTPStatus.BAD_REQUEST)
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @pytest.mark.asyncio
