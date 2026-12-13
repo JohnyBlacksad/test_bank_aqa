@@ -1,5 +1,7 @@
-from enum import StrEnum
+from http import HTTPStatus
+
+from tests.registries.errors.base import BankError
 
 
-class AuthErrors(StrEnum):
-    INVALID_CREDENTIALS = "Invalid credentials"
+class AuthErrors(BankError):
+    INVALID_CREDENTIALS = ("Invalid credentials", HTTPStatus.UNAUTHORIZED)
