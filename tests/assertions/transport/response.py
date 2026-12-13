@@ -7,6 +7,7 @@ from api.domain.models.transport_meta import HttpMetadata
 from tests.assertions.base_assertions import BaseAssertions
 from tests.assertions.transport.http_meta import HttpMetadataAssertions
 from tests.config import VerificationSettings
+from tests.registries.errors.base import BankError
 
 
 class ResponseAssertions[PayloadT](BaseAssertions):
@@ -51,6 +52,13 @@ class ResponseAssertions[PayloadT](BaseAssertions):
                 actual=self._wrapper.error_message,
                 expected_substring=expected_substring,
             )
+
+        return self
+
+    def has_error(self, error: BankError, *, message: str | None = None) -> Self:
+        self.is_failed()
+        self.has_error_message(message if message is not None else error)
+        self.as_http().has_status_code(error.status)
 
         return self
 
