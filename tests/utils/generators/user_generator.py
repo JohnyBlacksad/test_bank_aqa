@@ -34,6 +34,34 @@ class UserGenerator:
         )
 
     @classmethod
+    def generate_username_of_length(cls, length: int) -> str:
+        return cls.generate_valid_username(length=length)
+
+    @classmethod
+    def generate_username_with_forbidden_char(cls) -> str:
+        return f"{cls.generate_valid_username(length=10)}_"
+
+    @classmethod
+    def generate_password_of_length(cls, length: int) -> str:
+        return cls._faker.password(length=length, special_chars=True, digits=True, upper_case=True, lower_case=True)
+
+    @classmethod
+    def generate_password_without_uppercase(cls) -> str:
+        return cls._faker.password(length=12, special_chars=True, digits=True, upper_case=False, lower_case=True)
+
+    @classmethod
+    def generate_password_without_lowercase(cls) -> str:
+        return cls._faker.password(length=12, special_chars=True, digits=True, upper_case=True, lower_case=False)
+
+    @classmethod
+    def generate_password_without_digits(cls) -> str:
+        return cls._faker.password(length=12, special_chars=True, digits=False, upper_case=True, lower_case=True)
+
+    @classmethod
+    def generate_password_without_specials(cls) -> str:
+        return cls._faker.password(length=12, special_chars=False, digits=True, upper_case=True, lower_case=True)
+
+    @classmethod
     def generate_invalid_user(
         cls,
         *,
