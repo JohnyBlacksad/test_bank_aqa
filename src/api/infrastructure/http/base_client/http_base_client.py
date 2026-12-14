@@ -12,7 +12,7 @@ from api.domain.models.transport_meta import (
     HeadersBag,
     HttpMetadata,
 )
-from api.infrastructure.infrastructure_error.errors import TranspoerConnerctionError
+from api.infrastructure.infrastructure_error.errors import TransportConnectionError
 from api.infrastructure.tracing.tracer import TraceLogger
 from api.infrastructure.transport_core.base_transport import BaseTransport
 
@@ -66,7 +66,7 @@ class HttpBaseClient(BaseTransport[httpx.Response]):
                 headers=headers,
             )
         except httpx.RequestError as exc:
-            raise TranspoerConnerctionError(
+            raise TransportConnectionError(
                 message=f"HTTP request failed: {exc}",
                 operation=f"{method} {url}",
                 details={"url": str(exc.request.url) if exc.request else url, "trace_id": trace_id},
