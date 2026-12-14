@@ -35,32 +35,14 @@ ActiveCredit = tuple[
     CreateCreditResponseSchema,
 ]
 
-AuthAssertions = Callable[[ResponseWrapper[AuthUserResponseSchema]], ResponseAssertions[AuthUserResponseSchema]]
-CreateAccountAssertions = Callable[
-    [ResponseWrapper[CreateAccountResponseSchema]],
-    ResponseAssertions[CreateAccountResponseSchema],
-]
-DepositAssertions = Callable[
-    [ResponseWrapper[AccountDepositResponseSchema]],
-    ResponseAssertions[AccountDepositResponseSchema],
-]
-TransferAssertions = Callable[
-    [ResponseWrapper[AccountTransferResponseSchema]],
-    ResponseAssertions[AccountTransferResponseSchema],
-]
-UserListAssertions = Callable[
-    [ResponseWrapper[list[GetUsersResponseSchema]]],
-    ResponseAssertions[list[GetUsersResponseSchema]],
-]
-CreateUserAssertions = Callable[
-    [ResponseWrapper[CreateUserResponseSchema]],
-    ResponseAssertions[CreateUserResponseSchema],
-]
-CreditRequestAssertions = Callable[
-    [ResponseWrapper[CreateCreditResponseSchema]],
-    ResponseAssertions[CreateCreditResponseSchema],
-]
-RepayAssertions = Callable[
-    [ResponseWrapper[RepayCreditResponseSchema]],
-    ResponseAssertions[RepayCreditResponseSchema],
-]
+type ResponseCheck[PayloadT] = Callable[[ResponseWrapper[PayloadT]], ResponseAssertions[PayloadT]]
+
+
+AuthAssertions = ResponseCheck[AuthUserResponseSchema]
+CreateAccountAssertions = ResponseCheck[CreateAccountResponseSchema]
+DepositAssertions = ResponseCheck[AccountDepositResponseSchema]
+TransferAssertions = ResponseCheck[AccountTransferResponseSchema]
+UserListAssertions = ResponseCheck[list[GetUsersResponseSchema]]
+CreateUserAssertions = ResponseCheck[CreateUserResponseSchema]
+CreditRequestAssertions = ResponseCheck[CreateCreditResponseSchema]
+RepayAssertions = ResponseCheck[RepayCreditResponseSchema]

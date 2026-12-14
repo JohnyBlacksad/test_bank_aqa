@@ -9,7 +9,6 @@ import pytest_asyncio
 from dishka import AsyncContainer
 
 from api.domain.models.response_wrapper import ResponseWrapper
-from tests.assertions.base_assertions import BaseAssertions
 from tests.assertions.domain.account_assertions import AccountAssertions
 from tests.assertions.domain.admin_assertions import AdminAssertions
 from tests.assertions.domain.credit_assertions import CreditAssertions
@@ -34,11 +33,6 @@ async def dishka() -> AsyncIterable[AsyncContainer]:
 async def dishka_request(dishka: AsyncContainer, subtests: pytest.Subtests) -> AsyncIterable[AsyncContainer]:
     async with dishka(context={pytest.Subtests: subtests}) as request_container:
         yield request_container
-
-
-@pytest_asyncio.fixture(scope="function")
-async def base_assertions(dishka_request: AsyncContainer) -> BaseAssertions:
-    return await dishka_request.get(BaseAssertions)
 
 
 @pytest_asyncio.fixture(scope="function")
