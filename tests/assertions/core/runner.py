@@ -1,3 +1,4 @@
+import logging
 from collections.abc import Generator
 from contextlib import contextmanager
 from typing import NoReturn
@@ -5,6 +6,7 @@ from typing import NoReturn
 import allure
 import pytest
 
+from api.infrastructure.tracing.tracer import TRACE_ROOT_LOGGER
 from tests.errors.verification_error import VerificationError
 
 
@@ -18,4 +20,5 @@ class StepRunner:
             yield
 
     def fail(self, msg: str) -> NoReturn:
+        logging.getLogger(f"{TRACE_ROOT_LOGGER}.check").warning(msg)
         raise VerificationError(msg, operation="ASSERTION STEP")

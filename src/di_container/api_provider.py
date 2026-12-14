@@ -15,6 +15,7 @@ from api.infrastructure.http.adapters.admin_adapter import HttpAdminAdapter
 from api.infrastructure.http.adapters.auth_adapter import HttpAuthAdapter
 from api.infrastructure.http.adapters.credit_adapter import HttpCreditAdapter
 from api.infrastructure.http.base_client.http_base_client import HttpBaseClient
+from api.infrastructure.tracing.formatter import PayloadFormatter
 from api.infrastructure.tracing.tracer import TraceLogger
 from api.platform.config import ApiSettings
 
@@ -26,9 +27,17 @@ class ApiProvider(Provider):
     def get_api_settings(self) -> ApiSettings:
         return ApiSettings()
 
-    @provide(scope=Scope.REQUEST)
-    def get_trace_logger(self, settings: ApiSettings) -> TraceLogger:
-        return TraceLogger(header_name=settings.trace_header_name)
+    @provide(scope=Scope.APP)
+    def get_payload_formatter(self, settings: ApiSettings) -> PayloadFormatter:
+        return PayloadFormatter(body_limit=settings.log_body_limit)
+
+    @provide(scope=Scope.APP)
+    def get_trace_logger(self, settings: ApiSettings, formatter: PayloadFormatter) -> TraceLogger:
+        return TraceLogger(
+            header_name=settings.trace_header_name,
+            level=settings.log_level,
+            formatter=formatter,
+        )
 
     @provide(scope=Scope.REQUEST)
     async def get_http_client(self, settings: ApiSettings) -> AsyncIterable[httpx.AsyncClient]:

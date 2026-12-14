@@ -12,11 +12,10 @@ from api.domain.models.transport_meta import (
     HeadersBag,
     HttpMetadata,
 )
-from api.infrastructure.infrastructure_error.errors import TransportConnectionError
+from api.infrastructure.infrastructure_error.errors import ResponseValidationError, TransportConnectionError
+from api.infrastructure.tracing.formatter import QueryParams
 from api.infrastructure.tracing.tracer import TraceLogger
 from api.infrastructure.transport_core.base_transport import BaseTransport
-
-QueryParams = dict[str, str | int | float | bool]
 
 
 class HttpBaseClient(BaseTransport[httpx.Response]):
@@ -57,29 +56,32 @@ class HttpBaseClient(BaseTransport[httpx.Response]):
 
         json_body = payload.model_dump(mode="json", by_alias=True) if payload else None
 
+        self._tracer.log_request(method=method, url=url, headers=headers, params=params, body=json_body)
+
         try:
             response = await self._client.request(
-                method=method,
-                url=url,
-                json=json_body,
-                params=params,
-                headers=headers,
+                method=method, url=url, json=json_body, params=params, headers=headers
             )
         except httpx.RequestError as exc:
+            self._tracer.log_error(method=method, url=url, exc=exc)
             raise TransportConnectionError(
                 message=f"HTTP request failed: {exc}",
                 operation=f"{method} {url}",
                 details={"url": str(exc.request.url) if exc.request else url, "trace_id": trace_id},
             ) from exc
 
-        self._tracer.log(
-            method=method,
-            path=url,
+        self._tracer.log_response(
             status=response.status_code,
             elapsed_ms=response.elapsed.total_seconds() * 1000,
+            headers=dict(response.headers),
+            body=response.text,
         )
 
-        return await self._wrap_response(response, adapter)
+        try:
+            return await self._wrap_response(response, adapter)
+        except ResponseValidationError as exc:
+            self._tracer.log_error(method=method, url=url, exc=exc)
+            raise
 
     async def get[PayloadT](
         self, url: str, adapter: TypeAdapter[PayloadT], *, params: QueryParams | None = None

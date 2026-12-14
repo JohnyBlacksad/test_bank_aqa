@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -16,4 +18,5 @@ class ApiSettings(BaseSettings):
     backend_admin_username: str
     backend_admin_password: SecretStr
     trace_header_name: str = "X-Request-Id"
-    log_level: str = "INFO"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
+    log_body_limit: int = 10000
