@@ -15,6 +15,7 @@ from api.infrastructure.http.adapters.admin_adapter import HttpAdminAdapter
 from api.infrastructure.http.adapters.auth_adapter import HttpAuthAdapter
 from api.infrastructure.http.adapters.credit_adapter import HttpCreditAdapter
 from api.infrastructure.http.base_client.http_base_client import HttpBaseClient
+from api.infrastructure.tracing.tracer import TraceLogger
 from api.platform.config import ApiSettings
 
 AdminClient = Annotated[HttpBaseClient, "admin"]
@@ -26,6 +27,10 @@ class ApiProvider(Provider):
         return ApiSettings()
 
     @provide(scope=Scope.REQUEST)
+    def get_trace_logger(self, settings: ApiSettings) -> TraceLogger:
+        return TraceLogger(header_name=settings.trace_header_name)
+
+    @provide(scope=Scope.REQUEST)
     async def get_http_client(self, settings: ApiSettings) -> AsyncIterable[httpx.AsyncClient]:
         async with httpx.AsyncClient(
             base_url=settings.base_url,
@@ -34,8 +39,8 @@ class ApiProvider(Provider):
             yield client
 
     @provide(scope=Scope.REQUEST)
-    def get_admin_client(self, client: httpx.AsyncClient) -> AdminClient:
-        return HttpBaseClient(client)
+    def get_admin_client(self, client: httpx.AsyncClient, tracer: TraceLogger) -> AdminClient:
+        return HttpBaseClient(client, tracer)
 
     @provide(scope=Scope.REQUEST)
     def get_admin_auth(self, admin_client: AdminClient) -> AdminAuth:

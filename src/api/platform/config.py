@@ -15,3 +15,5 @@ class ApiSettings(BaseSettings):
     transport: str
     backend_admin_username: str
     backend_admin_password: SecretStr
+    trace_header_name: str = "X-Request-Id"
+    log_level: str = "INFO"

@@ -13,14 +13,16 @@ from api.domain.models.transport_meta import (
     HttpMetadata,
 )
 from api.infrastructure.infrastructure_error.infra_error import InfrastructureError
+from api.infrastructure.tracing.tracer import TraceLogger
 from api.infrastructure.transport_core.base_transport import BaseTransport
 
 QueryParams = dict[str, str | int | float | bool]
 
 
 class HttpBaseClient(BaseTransport[httpx.Response]):
-    def __init__(self, client: httpx.AsyncClient) -> None:
+    def __init__(self, client: httpx.AsyncClient, tracer: TraceLogger) -> None:
         self._client = client
+        self._tracer = tracer
         self._token: str | None = None
 
     def set_token(self, token: str) -> None:
@@ -48,7 +50,8 @@ class HttpBaseClient(BaseTransport[httpx.Response]):
         payload: BaseSchema | None = None,
         params: QueryParams | None = None,
     ) -> ResponseWrapper[PayloadT]:
-        headers: dict[str, str] = {}
+        trace_id = self._tracer.start_request()
+        headers: dict[str, str] = {self._tracer.header_name: trace_id}
         if self._token:
             headers["Authorization"] = f"Bearer {self._token}"
 
@@ -66,8 +69,15 @@ class HttpBaseClient(BaseTransport[httpx.Response]):
             raise InfrastructureError(
                 message=f"HTTP request failed: {exc}",
                 operation=f"{method} {url}",
-                details={"url": str(exc.request.url) if exc.request else url},
+                details={"url": str(exc.request.url) if exc.request else url, "trace_id": trace_id},
             ) from exc
+
+        self._tracer.log(
+            method=method,
+            path=url,
+            status=response.status_code,
+            elapsed_ms=response.elapsed.total_seconds() * 1000,
+        )
 
         return await self._wrap_response(response, adapter)
 
