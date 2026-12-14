@@ -5,6 +5,8 @@ from typing import NoReturn
 import allure
 import pytest
 
+from tests.errors.verification_error import VerificationError
+
 
 class StepRunner:
     def __init__(self, subtests: pytest.Subtests):
@@ -16,4 +18,4 @@ class StepRunner:
             yield
 
     def fail(self, msg: str) -> NoReturn:
-        pytest.fail(msg)
+        raise VerificationError(msg, operation="ASSERTION STEP")

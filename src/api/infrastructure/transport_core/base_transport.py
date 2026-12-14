@@ -3,7 +3,7 @@ from abc import ABC, abstractmethod
 from pydantic import TypeAdapter, ValidationError
 
 from api.domain.models.response_wrapper import ResponseWrapper
-from api.infrastructure.infrastructure_error.infra_error import InfrastructureError
+from api.infrastructure.infrastructure_error.errors import ResponseValidationError
 
 
 class BaseTransport[RawResponseT](ABC):
@@ -17,7 +17,7 @@ class BaseTransport[RawResponseT](ABC):
                 return adapter.validate_json(raw_payload)
             return adapter.validate_python(raw_payload)
         except ValidationError as exc:
-            raise InfrastructureError(
+            raise ResponseValidationError(
                 message="Response payload validation failed",
                 operation="response validate payload",
                 details={"errors": exc.errors(), "raw_payload": str(raw_payload)[:1000]},
