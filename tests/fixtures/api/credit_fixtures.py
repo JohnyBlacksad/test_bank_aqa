@@ -17,6 +17,7 @@ from api.registries.user_role_dto import UserRole
 from tests.registries.errors.credit import CreditErrors
 from tests.registries.limits import BankLimits
 from tests.types import Violation
+from tests.utils.cleanup import cleanup_user
 from tests.utils.generators.amount_generator import AmountGenerator
 from tests.utils.generators.user_generator import UserGenerator
 
@@ -78,7 +79,7 @@ async def credit_user(
         )
         yield (user_facade, user)
     finally:
-        await admin_facade.delete_user_by_id(user_id=user.id, strict=False)
+        await cleanup_user(admin_facade, user.id)
 
 
 @pytest_asyncio.fixture

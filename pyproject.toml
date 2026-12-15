@@ -80,5 +80,7 @@ test-admin = "pytest -m admin --alluredir=allure-results"
 test-auth = "pytest -m auth --alluredir=allure-results"
 test-accounts = "pytest -m accounts --alluredir=allure-results"
 test-credit = "pytest -m credit --alluredir=allure-results"
+test-parallel = 'pytest -m "not destructive" --alluredir=allure-results'
+test-isolated = 'pytest -m destructive --alluredir=allure-results'
 
 allure = "allure serve allure-results"

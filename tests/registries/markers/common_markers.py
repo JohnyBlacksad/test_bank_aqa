@@ -15,3 +15,4 @@ class TestMarker(BaseMarkerEnum):
     AUTH = ("auth", "Аутентификация и авторизация (AUTH ENDPOINTS)")
     ACCOUNTS = ("accounts", "Банковские счета, пополнения и переводы (ACCOUNTS ENDPOINTS)")
     CREDIT = ("credit", "Кредитование и погашение (CREDIT ENDPOINTS)")
+    DESTRUCTIVE = ("destructive", "Мутирует глобальное состояние БД, требует изолированного прогона")

@@ -67,6 +67,19 @@ class AdminAssertions(BaseAssertions):
             item=deleted_user_id,
         )
 
+    def users_list_excludes(
+        self,
+        actual_users: Sequence[GetUsersResponseSchema],
+        excluded_ids: Sequence[int],
+    ) -> None:
+        actual_ids = {user.id for user in actual_users}
+        for user_id in excluded_ids:
+            self.collections.not_contains_item(
+                msg=f"User id={user_id} is absent after mass deletion",
+                collection=actual_ids,
+                item=user_id,
+            )
+
     def user_deleted(self, response: DeleteUserByIdResponseSchema) -> None:
         self.primitives.is_not_none(msg="Delete message is present", actual=response.message)
         self.primitives.gt(msg="Delete message is not empty", actual=len(response.message), min_value=0)

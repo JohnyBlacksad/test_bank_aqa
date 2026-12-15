@@ -10,6 +10,7 @@ from api.domain.models.admin_schema import CreateUserRequestSchema, CreateUserRe
 from api.domain.models.auth_schema import AuthUserRequestSchema
 from api.platform.config import ApiSettings
 from di_container.api_provider import USER_COMPONENT
+from tests.utils.cleanup import cleanup_user
 from tests.utils.generators.user_generator import UserGenerator
 
 
@@ -41,7 +42,7 @@ async def authorized_user(
 
         yield (user_facade, user)
     finally:
-        await admin_facade.delete_user_by_id(user_id=user.id, strict=False)
+        await cleanup_user(admin_facade, user.id)
 
 
 @pytest_asyncio.fixture
@@ -54,7 +55,7 @@ async def registered_user(
     try:
         yield user
     finally:
-        await admin_facade.delete_user_by_id(user_id=user.id, strict=False)
+        await cleanup_user(admin_facade, user.id)
 
 
 @pytest.fixture

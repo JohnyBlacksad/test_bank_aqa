@@ -11,6 +11,7 @@ from di_container.api_provider import ADMIN_COMPONENT
 from tests.registries.errors.admin import AdminErrors
 from tests.registries.limits import BankLimits
 from tests.types import Violation
+from tests.utils.cleanup import cleanup_user
 from tests.utils.generators.user_generator import UserGenerator
 
 
@@ -31,7 +32,7 @@ async def cleanup_users(
         yield user_ids
     finally:
         for uid in reversed(user_ids):
-            await admin_facade.delete_user_by_id(user_id=uid, strict=False)
+            await cleanup_user(admin_facade, uid)
 
 
 @pytest.fixture

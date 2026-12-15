@@ -60,6 +60,7 @@ class TestAdmin:
         admin_assertions.user_deleted(response=deleted)
 
     @allure.story(AllureStory.USER_DELETION)
+    @pytest.mark.destructive
     @pytest.mark.asyncio
     async def test_delete_all_users(
         self,
@@ -70,3 +71,8 @@ class TestAdmin:
 
         deleted_all = await admin_facade.delete_all_users()
         admin_assertions.users_all_deleted(actual=deleted_all)
+
+        remaining_users = await admin_facade.get_users()
+        admin_assertions.users_list_excludes(remaining_users, [user.id for user in create_user_with_list])
+
+        await admin_facade.authorize_admin()
