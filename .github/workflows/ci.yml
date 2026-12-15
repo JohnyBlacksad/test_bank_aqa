@@ -40,7 +40,7 @@ jobs:
         ports:
           - 4111:4111
         options: >-
-          --health-cmd "python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:4111/api/openapi.json\")' || exit 1"
+          --health-cmd "php -r 'exit(@file_get_contents(\"http://localhost:4111/api/swagger\") === false ? 1 : 0);'"
           --health-interval 1s
           --health-timeout 2s
           --health-retries 30
