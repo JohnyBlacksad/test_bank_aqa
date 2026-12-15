@@ -9,6 +9,7 @@ from api.application.user_facade import UserFacade
 from api.domain.models.admin_schema import CreateUserRequestSchema, CreateUserResponseSchema
 from api.domain.models.auth_schema import AuthUserRequestSchema
 from api.platform.config import ApiSettings
+from di_container.api_provider import USER_COMPONENT
 from tests.utils.generators.user_generator import UserGenerator
 
 
@@ -19,7 +20,7 @@ async def api_settings(dishka_request: AsyncContainer) -> ApiSettings:
 
 @pytest_asyncio.fixture
 async def user_facade(dishka_request: AsyncContainer) -> UserFacade:
-    return await dishka_request.get(UserFacade)
+    return await dishka_request.get(UserFacade, component=USER_COMPONENT)
 
 
 @pytest_asyncio.fixture

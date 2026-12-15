@@ -7,6 +7,7 @@ from dishka import AsyncContainer
 
 from api.application.admin_facade import AdminFacade
 from api.domain.models.admin_schema import CreateUserRequestSchema, CreateUserResponseSchema
+from di_container.api_provider import ADMIN_COMPONENT
 from tests.registries.errors.admin import AdminErrors
 from tests.registries.limits import BankLimits
 from tests.types import Violation
@@ -15,7 +16,7 @@ from tests.utils.generators.user_generator import UserGenerator
 
 @pytest_asyncio.fixture
 async def admin_facade(dishka_request: AsyncContainer) -> AdminFacade:
-    facade: AdminFacade = await dishka_request.get(AdminFacade)
+    facade: AdminFacade = await dishka_request.get(AdminFacade, component=ADMIN_COMPONENT)
     await facade.authorize_admin()
     return facade
 

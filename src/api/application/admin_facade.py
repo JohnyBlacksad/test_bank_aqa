@@ -15,7 +15,7 @@ from api.domain.models.auth_schema import (
 )
 from api.domain.models.response_wrapper import ResponseWrapper
 from api.domain.ports.admin_port import AdminPort
-from api.domain.ports.auth_port import AdminAuth
+from api.domain.ports.auth_port import AuthPort
 from api.platform.config import ApiSettings
 
 
@@ -23,7 +23,7 @@ class AdminFacade:
     def __init__(
         self,
         admin_port: AdminPort,
-        admin_auth: AdminAuth,
+        admin_auth: AuthPort,
         settings: ApiSettings,
     ) -> None:
 

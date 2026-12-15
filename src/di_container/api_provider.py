@@ -1,5 +1,4 @@
 from collections.abc import AsyncIterable
-from typing import Annotated
 
 import httpx
 from dishka import Provider, Scope, provide
@@ -8,7 +7,7 @@ from api.application.admin_facade import AdminFacade
 from api.application.user_facade import UserFacade
 from api.domain.ports.accounts_port import AccountsPort
 from api.domain.ports.admin_port import AdminPort
-from api.domain.ports.auth_port import AdminAuth, AuthPort
+from api.domain.ports.auth_port import AuthPort
 from api.domain.ports.credit_port import CreditPort
 from api.infrastructure.http.adapters.accounts_adapter import HttpAccountsAdapter
 from api.infrastructure.http.adapters.admin_adapter import HttpAdminAdapter
@@ -19,10 +18,11 @@ from api.infrastructure.tracing.formatter import PayloadFormatter
 from api.infrastructure.tracing.tracer import TraceLogger
 from api.platform.config import ApiSettings
 
-AdminClient = Annotated[HttpBaseClient, "admin"]
+ADMIN_COMPONENT = "admin"
+USER_COMPONENT = "user"
 
 
-class ApiProvider(Provider):
+class CommonProvider(Provider):
     @provide(scope=Scope.APP)
     def get_api_settings(self) -> ApiSettings:
         return ApiSettings()
@@ -39,6 +39,8 @@ class ApiProvider(Provider):
             formatter=formatter,
         )
 
+
+class HttpProvider(CommonProvider):
     @provide(scope=Scope.REQUEST)
     async def get_http_client(self, settings: ApiSettings) -> AsyncIterable[httpx.AsyncClient]:
         async with httpx.AsyncClient(
@@ -48,20 +50,18 @@ class ApiProvider(Provider):
             yield client
 
     @provide(scope=Scope.REQUEST)
-    def get_admin_client(self, client: httpx.AsyncClient, tracer: TraceLogger) -> AdminClient:
+    def get_http_base_client(self, client: httpx.AsyncClient, tracer: TraceLogger) -> HttpBaseClient:
         return HttpBaseClient(client, tracer)
 
-    @provide(scope=Scope.REQUEST)
-    def get_admin_auth(self, admin_client: AdminClient) -> AdminAuth:
-        return HttpAuthAdapter(admin_client)
 
-    @provide(scope=Scope.REQUEST)
-    def get_admin_port(self, admin_client: AdminClient) -> AdminPort:
-        return HttpAdminAdapter(admin_client)
+class AdminProvider(HttpProvider):
+    admin_port = provide(HttpAdminAdapter, scope=Scope.REQUEST, provides=AdminPort)
+    auth_port = provide(HttpAuthAdapter, scope=Scope.REQUEST, provides=AuthPort)
+    admin_facade = provide(AdminFacade, scope=Scope.REQUEST)
 
-    base_client = provide(HttpBaseClient, scope=Scope.REQUEST)
+
+class UserProvider(HttpProvider):
     auth_port = provide(HttpAuthAdapter, scope=Scope.REQUEST, provides=AuthPort)
     accounts_port = provide(HttpAccountsAdapter, scope=Scope.REQUEST, provides=AccountsPort)
     credit_port = provide(HttpCreditAdapter, scope=Scope.REQUEST, provides=CreditPort)
-    admin_facade = provide(AdminFacade, scope=Scope.REQUEST)
     user_facade = provide(UserFacade, scope=Scope.REQUEST)
