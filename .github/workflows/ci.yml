@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen
       - run: uv run poe check
 
@@ -36,9 +36,6 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     services:
       bank_api:
         image: clausmerderet/bank_api:latest
@@ -46,7 +43,7 @@ jobs:
           - 4111:4111
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen
       - run: uv run poe test-all
 
