@@ -1,4 +1,3 @@
-from pydantic import Field
 from pydantic_settings import (
     BaseSettings,
     SettingsConfigDict,
@@ -12,6 +11,3 @@ class VerificationSettings(BaseSettings):
         env_prefix="VERIFICATION__",
         extra="ignore",
     )
-
-    poll_timeout_sec: float = Field(gt=0)
-    poll_interval_sec: float = Field(gt=0)

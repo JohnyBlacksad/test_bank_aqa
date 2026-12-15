@@ -24,12 +24,6 @@ class ModelFailureTemplate(StrEnum):
     FIELDS_MISMATCH = "{msg}\nFields error: {fields}"
 
 
-class PollingFailureTemplate(StrEnum):
-    TIMEOUT_EXCEEDED = "{msg}: not completed within {timeout}s.\n{details}"
-    LAST_RESULT_DETAIL = "Last result: {result!r}"
-    LAST_EXCEPTION_DETAIL = "Last exception: {exc!r}"
-
-
 class DiffMarker(StrEnum):
     MISSING_FIELD = "[MISSING]"
 
