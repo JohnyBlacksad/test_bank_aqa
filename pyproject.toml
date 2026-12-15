@@ -19,6 +19,7 @@ dev = [
     "mypy>=2.4.1",
     "poethepoet>=0.49.0",
     "pre-commit>=4.7.0",
+    "pytest-xdist>=3.9.0",
     "ruff>=0.17.6",
 ]
 
@@ -80,7 +81,8 @@ test-admin = "pytest -m admin --alluredir=allure-results"
 test-auth = "pytest -m auth --alluredir=allure-results"
 test-accounts = "pytest -m accounts --alluredir=allure-results"
 test-credit = "pytest -m credit --alluredir=allure-results"
-test-parallel = 'pytest -m "not destructive" --alluredir=allure-results'
-test-isolated = 'pytest -m destructive --alluredir=allure-results'
+test-parallel = 'pytest -n auto -m "not destructive" --alluredir=allure-results'
+test-isolated = 'pytest -n 0 -m destructive --alluredir=allure-results'
+test-all = ["test-parallel", "test-isolated"]
 
 allure = "allure serve allure-results"
