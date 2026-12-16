@@ -1,0 +1,2 @@
+INFO     bank.trace:tracer.py:71 >>> POST auth/token/login trace_id=b43d0034e2684e67a77d3e23a5e9264a params=- headers={"X-Request-Id": "b43d0034e2684e67a77d3e23a5e9264a"} body={"username": "admin", "password": "***"}
+ERROR    bank.trace:tracer.py:107 !!! POST auth/token/login trace_id=b43d0034e2684e67a77d3e23a5e9264a failed=ReadError
