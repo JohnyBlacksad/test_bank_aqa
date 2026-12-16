@@ -17,6 +17,7 @@ from tests.types import UserListAssertions
 @marks(TestMarker.ADMIN, TestMarker.REGRESS, TestMarker.FAST)
 class TestAdmin:
     @allure.story(AllureStory.USER_CREATION)
+    @allure.title("Создание пользователя админом")
     @pytest.mark.asyncio
     async def test_create_user_successful(
         self,
@@ -32,6 +33,7 @@ class TestAdmin:
         admin_assertions.user_created(actual=response, expected_payload=user_payload)
 
     @allure.story(AllureStory.USER_LISTING)
+    @allure.title("Получение списка пользователей")
     @pytest.mark.asyncio
     async def test_get_user_list_successful(
         self,
@@ -45,6 +47,7 @@ class TestAdmin:
         admin_assertions.users_list_contains(raw_response.unwrap(), create_user_with_list)
 
     @allure.story(AllureStory.USER_DELETION)
+    @allure.title("Удаление пользователя по ID")
     @pytest.mark.asyncio
     async def test_delete_user_by_id(
         self,
@@ -60,6 +63,7 @@ class TestAdmin:
         admin_assertions.user_deleted(response=deleted)
 
     @allure.story(AllureStory.USER_DELETION)
+    @allure.title("Удаление всех пользователей с каскадной очисткой")
     @pytest.mark.destructive
     @pytest.mark.asyncio
     async def test_delete_all_users(

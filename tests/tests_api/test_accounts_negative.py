@@ -26,6 +26,7 @@ from tests.types import (
 @marks(TestMarker.ACCOUNTS, TestMarker.REGRESS, TestMarker.FAST)
 class TestNegativeAccounts:
     @allure.story(AllureStory.ACCOUNT_CREATION)
+    @allure.title("Создание третьего счёта отклоняется (лимит — 2)")
     @pytest.mark.asyncio
     async def test_third_account_rejected(
         self,
@@ -42,6 +43,7 @@ class TestNegativeAccounts:
         response_assertions(wrapper).has_error(AccountErrors.MAX_ACCOUNTS_REACHED)
 
     @allure.story(AllureStory.ACCOUNT_DEPOSIT)
+    @allure.title("Пополнение вне лимитов отклоняется")
     @pytest.mark.asyncio
     async def test_deposit_out_of_limits_rejected(
         self,
@@ -65,6 +67,7 @@ class TestNegativeAccounts:
                 response_assertions(wrapper).has_error(violation.error, message=violation.message)
 
     @allure.story(AllureStory.ACCOUNT_TRANSFER)
+    @allure.title("Перевод вне лимитов отклоняется")
     @pytest.mark.asyncio
     async def test_transfer_out_of_limits_rejected(
         self,
@@ -89,6 +92,7 @@ class TestNegativeAccounts:
                 response_assertions(wrapper).has_error(violation.error, message=violation.message)
 
     @allure.story(AllureStory.ACCOUNT_TRANSFER)
+    @allure.title("Перевод сверх баланса отклоняется")
     @pytest.mark.asyncio
     async def test_transfer_exceeding_balance_rejected(
         self,

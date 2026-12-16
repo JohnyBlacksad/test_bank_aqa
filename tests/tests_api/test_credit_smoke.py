@@ -18,6 +18,7 @@ from tests.types import AuthorizedAccount
 @marks(TestMarker.CREDIT, TestMarker.SMOKE, TestMarker.REGRESS, TestMarker.FAST)
 class TestCreditSmoke:
     @allure.story(AllureStory.CREDIT_REQUEST)
+    @allure.title("Жизненный цикл кредита: заявка и полное погашение")
     @pytest.mark.asyncio
     async def test_credit_lifecycle_request_and_repayment(
         self,

@@ -18,6 +18,7 @@ from tests.registries.markers.common_markers import TestMarker
 @marks(TestMarker.AUTH, TestMarker.REGRESS, TestMarker.FAST)
 class TestAuthenticate:
     @allure.story(AllureStory.LOGIN)
+    @allure.title("Авторизация администратора")
     @pytest.mark.asyncio
     async def test_admin_authorization_successful(
         self,

@@ -15,6 +15,7 @@ from tests.types import AuthorizedUser
 @marks(TestMarker.ACCOUNTS, TestMarker.REGRESS, TestMarker.FAST)
 class TestAccounts:
     @allure.story(AllureStory.ACCOUNT_CREATION)
+    @allure.title("Создание банковского счёта авторизованным пользователем")
     @pytest.mark.asyncio
     async def test_create_account_successful(
         self,

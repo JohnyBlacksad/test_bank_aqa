@@ -16,6 +16,7 @@ from tests.utils.generators.user_generator import UserGenerator
 @marks(TestMarker.ADMIN, TestMarker.REGRESS, TestMarker.FAST)
 class TestNegativeAdmin:
     @allure.story(AllureStory.USER_CREATION)
+    @allure.title("Регистрация с некорректным username отклоняется")
     @pytest.mark.asyncio
     async def test_invalid_username_rejected(
         self,
@@ -34,6 +35,7 @@ class TestNegativeAdmin:
                 response_assertions(wrapper).has_error(violation.error, message=violation.message)
 
     @allure.story(AllureStory.USER_CREATION)
+    @allure.title("Регистрация с некорректным паролем отклоняется")
     @pytest.mark.asyncio
     async def test_invalid_password_rejected(
         self,

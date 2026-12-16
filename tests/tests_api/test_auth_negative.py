@@ -18,6 +18,7 @@ from tests.types import AuthAssertions
 @marks(TestMarker.AUTH, TestMarker.REGRESS, TestMarker.FAST)
 class TestNegativeAuth:
     @allure.story(AllureStory.LOGIN)
+    @allure.title("Вход с неверным паролем отклоняется")
     @pytest.mark.asyncio
     async def test_login_with_invalid_password_reject(
         self,

@@ -19,6 +19,7 @@ from tests.types import ActiveCredit, AuthorizedAccount, CreditRequestAssertions
 @marks(TestMarker.CREDIT, TestMarker.REGRESS, TestMarker.FAST)
 class TestNegativeCredit:
     @allure.story(AllureStory.CREDIT_REQUEST)
+    @allure.title("Кредит запрещён пользователю без ROLE_CREDIT")
     @pytest.mark.asyncio
     async def test_credit_forbidden_for_regular_user(
         self,
@@ -41,6 +42,7 @@ class TestNegativeCredit:
         response_assertions(wrapper).has_error(CreditErrors.ROLE_REQUIRED)
 
     @allure.story(AllureStory.CREDIT_REQUEST)
+    @allure.title("Кредит вне лимита по сумме отклоняется")
     @pytest.mark.asyncio
     async def test_credit_amount_out_of_limits_rejected(
         self,
@@ -66,6 +68,7 @@ class TestNegativeCredit:
                 response_assertions(wrapper).has_error(violation.error, message=violation.message)
 
     @allure.story(AllureStory.CREDIT_REQUEST)
+    @allure.title("Кредит вне лимита по сроку отклоняется")
     @pytest.mark.asyncio
     async def test_credit_term_out_of_limits_rejected(
         self,
@@ -91,6 +94,7 @@ class TestNegativeCredit:
                 response_assertions(wrapper).has_error(violation.error, message=violation.message)
 
     @allure.story(AllureStory.CREDIT_REQUEST)
+    @allure.title("Второй активный кредит отклоняется")
     @pytest.mark.asyncio
     async def test_second_active_credit_rejected(
         self,
@@ -103,6 +107,7 @@ class TestNegativeCredit:
         response_assertions(wrapper).has_error(CreditErrors.ONE_ACTIVE_CREDIT)
 
     @allure.story(AllureStory.CREDIT_REPAYMENT)
+    @allure.title("Частичное погашение отклоняется")
     @pytest.mark.asyncio
     async def test_partial_repayment_rejected(
         self,
@@ -122,6 +127,7 @@ class TestNegativeCredit:
         response_assertions(wrapper).has_error(CreditErrors.REPAYMENT_NOT_ENOUGH)
 
     @allure.story(AllureStory.CREDIT_REPAYMENT)
+    @allure.title("Погашение после закрытия кредита отклоняется")
     @pytest.mark.asyncio
     async def test_repayment_after_credit_closed_rejected(
         self,

@@ -19,6 +19,7 @@ from tests.types import AuthorizedAccount, FundedAccounts
 @marks(TestMarker.ACCOUNTS, TestMarker.SMOKE, TestMarker.REGRESS, TestMarker.FAST)
 class TestAccountsSmoke:
     @allure.story(AllureStory.ACCOUNT_DEPOSIT)
+    @allure.title("Пополнение отражается на балансе счёта")
     @pytest.mark.asyncio
     async def test_deposit_reflected_in_balance(
         self,
@@ -40,6 +41,7 @@ class TestAccountsSmoke:
         )
 
     @allure.story(AllureStory.ACCOUNT_TRANSFER)
+    @allure.title("Перевод перемещает средства между счетами")
     @pytest.mark.asyncio
     async def test_transfer_moves_funds_between_accounts(
         self,
@@ -67,6 +69,7 @@ class TestAccountsSmoke:
         )
 
     @allure.story(AllureStory.TRANSACTION_HISTORY)
+    @allure.title("История транзакций соответствует выполненной операции")
     @pytest.mark.asyncio
     async def test_transaction_history_matches_operation(
         self,
