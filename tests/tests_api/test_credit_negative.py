@@ -1,3 +1,5 @@
+"""Негативные проверки кредитных операций."""
+
 from decimal import Decimal
 
 import allure
@@ -18,6 +20,12 @@ from tests.types import ActiveCredit, AuthorizedAccount, CreditRequestAssertions
 @allure.feature(AllureFeature.CREDIT)
 @marks(TestMarker.CREDIT, TestMarker.REGRESS, TestMarker.FAST)
 class TestNegativeCredit:
+    """Негативные сценарии заявок на кредит и погашения.
+
+    Фасады вызываются с `strict=False`, чтобы ошибка банка возвращалась обёрткой
+    ответа, а не приводила к исключению в тесте.
+    """
+
     @allure.story(AllureStory.CREDIT_REQUEST)
     @allure.title("Кредит запрещён пользователю без ROLE_CREDIT")
     @pytest.mark.asyncio
@@ -28,6 +36,7 @@ class TestNegativeCredit:
         credit_term_months: int,
         response_assertions: CreditRequestAssertions,
     ) -> None:
+        """Проверяет отказ пользователю без роли `CREDIT_USER`."""
         user_facade, account = authorized_account
 
         wrapper = await user_facade.create_credit(
@@ -52,6 +61,10 @@ class TestNegativeCredit:
         response_assertions: CreditRequestAssertions,
         subtests: pytest.Subtests,
     ) -> None:
+        """Проверяет отказ на суммы кредита вне лимита.
+
+        Каждый случай выполняется отдельным подтестом.
+        """
         user_facade, account = credit_account
 
         for violation in credit_amount_violation:
@@ -78,6 +91,10 @@ class TestNegativeCredit:
         response_assertions: CreditRequestAssertions,
         subtests: pytest.Subtests,
     ) -> None:
+        """Проверяет отказ на сроки кредита вне лимита.
+
+        Каждый случай выполняется отдельным подтестом.
+        """
         user_facade, account = credit_account
 
         for violation in credit_term_violation:
@@ -101,6 +118,10 @@ class TestNegativeCredit:
         active_credit: ActiveCredit,
         response_assertions: CreditRequestAssertions,
     ) -> None:
+        """Проверяет отказ на второй активный кредит того же пользователя.
+
+        Повторно отправляется тот же запрос, что уже оформил кредит.
+        """
         user_facade, _, request, _ = active_credit
 
         wrapper = await user_facade.create_credit(request, strict=False)
@@ -114,6 +135,7 @@ class TestNegativeCredit:
         active_credit: ActiveCredit,
         response_assertions: RepayAssertions,
     ) -> None:
+        """Проверяет отказ на частичное погашение: банк требует всю сумму."""
         user_facade, account, _, credit = active_credit
 
         wrapper = await user_facade.repay_credit(
@@ -136,6 +158,11 @@ class TestNegativeCredit:
         repeat_repayment_amount: Decimal,
         response_assertions: RepayAssertions,
     ) -> None:
+        """Проверяет отказ на погашение уже закрытого кредита.
+
+        Кредит сначала гасится полностью, счёт пополняется, чтобы отказ был вызван
+        состоянием кредита, а не балансом.
+        """
         user_facade, account, request, credit = active_credit
 
         await user_facade.repay_credit(

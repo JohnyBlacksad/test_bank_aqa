@@ -1,3 +1,5 @@
+"""Позитивные проверки создания счёта."""
+
 import allure
 import pytest
 
@@ -14,6 +16,8 @@ from tests.types import AuthorizedUser
 @allure.feature(AllureFeature.ACCOUNTS)
 @marks(TestMarker.ACCOUNTS, TestMarker.REGRESS, TestMarker.FAST)
 class TestAccounts:
+    """Позитивные сценарии операций со счетами."""
+
     @allure.story(AllureStory.ACCOUNT_CREATION)
     @allure.title("Создание банковского счёта авторизованным пользователем")
     @pytest.mark.asyncio
@@ -22,6 +26,7 @@ class TestAccounts:
         authorized_user: AuthorizedUser,
         account_assertions: AccountAssertions,
     ) -> None:
+        """Проверяет создание счёта авторизованным пользователем."""
         user_facade, _ = authorized_user
         response = await user_facade.account_create()
         account_assertions.account_created(actual=response)

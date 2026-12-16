@@ -1,3 +1,5 @@
+"""Позитивные проверки аутентификации."""
+
 import allure
 import pytest
 
@@ -17,6 +19,8 @@ from tests.registries.markers.common_markers import TestMarker
 @allure.feature(AllureFeature.AUTH)
 @marks(TestMarker.AUTH, TestMarker.REGRESS, TestMarker.FAST)
 class TestAuthenticate:
+    """Позитивные сценарии входа."""
+
     @allure.story(AllureStory.LOGIN)
     @allure.title("Авторизация администратора")
     @pytest.mark.asyncio
@@ -26,7 +30,11 @@ class TestAuthenticate:
         api_settings: ApiSettings,
         user_assertions: UserAssertions,
     ) -> None:
+        """Проверяет вход администратора с учётными данными из настроек.
 
+        Роль в ответе ожидается `ADMIN`; пароль берётся из секретного поля
+        настроек API.
+        """
         payload = AuthUserRequestSchema(
             username=api_settings.backend_admin_username,
             password=api_settings.backend_admin_password.get_secret_value(),

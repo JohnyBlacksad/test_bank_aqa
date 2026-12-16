@@ -1,3 +1,5 @@
+"""Позитивные проверки админ-операций с пользователями."""
+
 import allure
 import pytest
 
@@ -16,6 +18,8 @@ from tests.types import UserListAssertions
 @allure.feature(AllureFeature.ADMIN)
 @marks(TestMarker.ADMIN, TestMarker.REGRESS, TestMarker.FAST)
 class TestAdmin:
+    """Позитивные сценарии админ-эндпоинтов."""
+
     @allure.story(AllureStory.USER_CREATION)
     @allure.title("Создание пользователя админом")
     @pytest.mark.asyncio
@@ -26,7 +30,7 @@ class TestAdmin:
         cleanup_users: list[int],
         admin_assertions: AdminAssertions,
     ) -> None:
-
+        """Проверяет создание пользователя и совпадение данных с запросом."""
         response = await admin_facade.create_user(request=user_payload)
         cleanup_users.append(response.id)
 
@@ -42,6 +46,11 @@ class TestAdmin:
         admin_assertions: AdminAssertions,
         response_assertions: UserListAssertions,
     ) -> None:
+        """Проверяет, что список пользователей содержит созданных.
+
+        Сначала подтверждается успех ответа через обёртку, затем содержимое
+        распаковывается и сравнивается с созданными пользователями.
+        """
         raw_response = await admin_facade.get_users(strict=False)
         response_assertions(raw_response).is_succeeded()
         admin_assertions.users_list_contains(raw_response.unwrap(), create_user_with_list)
@@ -56,6 +65,7 @@ class TestAdmin:
         cleanup_users: list[int],
         admin_assertions: AdminAssertions,
     ) -> None:
+        """Проверяет удаление пользователя по идентификатору."""
         response = await admin_facade.create_user(request=user_payload)
         cleanup_users.append(response.id)
 
@@ -72,7 +82,12 @@ class TestAdmin:
         create_user_with_list: list[CreateUserResponseSchema],
         admin_assertions: AdminAssertions,
     ) -> None:
+        """Проверяет массовое удаление пользователей с каскадной очисткой.
 
+        После удаления список должен не содержать созданных пользователей, а
+        сессия админа пересоздаётся, чтобы остальные тесты не работали со старым
+        токеном. Тест помечен `destructive` — он меняет глобальное состояние БД.
+        """
         deleted_all = await admin_facade.delete_all_users()
         admin_assertions.users_all_deleted(actual=deleted_all)
 

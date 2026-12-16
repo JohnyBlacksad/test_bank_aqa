@@ -1,3 +1,5 @@
+"""Негативные проверки операций со счетами."""
+
 from decimal import Decimal
 
 import allure
@@ -25,6 +27,12 @@ from tests.types import (
 @allure.feature(AllureFeature.ACCOUNTS)
 @marks(TestMarker.ACCOUNTS, TestMarker.REGRESS, TestMarker.FAST)
 class TestNegativeAccounts:
+    """Негативные сценарии операций со счетами.
+
+    Фасады вызываются с `strict=False`, чтобы ошибка банка возвращалась обёрткой
+    ответа, а не приводила к исключению в тесте.
+    """
+
     @allure.story(AllureStory.ACCOUNT_CREATION)
     @allure.title("Создание третьего счёта отклоняется (лимит — 2)")
     @pytest.mark.asyncio
@@ -33,6 +41,7 @@ class TestNegativeAccounts:
         authorized_user: AuthorizedUser,
         response_assertions: CreateAccountAssertions,
     ) -> None:
+        """Проверяет отказ на третий счёт: лимит пользователя — два."""
         user_facade, _ = authorized_user
 
         for _ in range(2):
@@ -52,6 +61,11 @@ class TestNegativeAccounts:
         response_assertions: DepositAssertions,
         subtests: pytest.Subtests,
     ) -> None:
+        """Проверяет отказ на суммы пополнения вне лимитов.
+
+        Каждый случай выполняется отдельным подтестом, поэтому одна неудача
+        не скрывает остальные.
+        """
         user_facade, account = authorized_account
 
         for violation in deposit_violations:
@@ -76,6 +90,10 @@ class TestNegativeAccounts:
         response_assertions: TransferAssertions,
         subtests: pytest.Subtests,
     ) -> None:
+        """Проверяет отказ на суммы перевода вне лимитов.
+
+        Каждый случай выполняется отдельным подтестом.
+        """
         user_facade, source, target = funded_accounts
 
         for violation in transfer_violations:
@@ -100,6 +118,7 @@ class TestNegativeAccounts:
         exceeding_transfer_amount: Decimal,
         response_assertions: TransferAssertions,
     ) -> None:
+        """Проверяет отказ на перевод больше баланса источника."""
         user_facade, source, target = funded_accounts
 
         wrapper = await user_facade.account_transfer(

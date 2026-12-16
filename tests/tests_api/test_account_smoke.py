@@ -1,3 +1,5 @@
+"""Сквозные проверки операций со счетами."""
+
 from decimal import Decimal
 
 import allure
@@ -18,6 +20,8 @@ from tests.types import AuthorizedAccount, FundedAccounts
 @allure.feature(AllureFeature.ACCOUNTS)
 @marks(TestMarker.ACCOUNTS, TestMarker.SMOKE, TestMarker.REGRESS, TestMarker.FAST)
 class TestAccountsSmoke:
+    """Базовые позитивные сценарии счетов."""
+
     @allure.story(AllureStory.ACCOUNT_DEPOSIT)
     @allure.title("Пополнение отражается на балансе счёта")
     @pytest.mark.asyncio
@@ -27,6 +31,7 @@ class TestAccountsSmoke:
         deposit_amount: Decimal,
         account_assertions: AccountAssertions,
     ) -> None:
+        """Проверяет, что пополнение увеличивает баланс счёта."""
         user_facade, account = authorized_account
         deposited = await user_facade.account_deposit(
             AccountDepositRequestSchema(
@@ -50,6 +55,7 @@ class TestAccountsSmoke:
         transfer_amount: Decimal,
         account_assertions: AccountAssertions,
     ) -> None:
+        """Проверяет списание с источника и зачисление на приёмник."""
         user_facade, source, target = funded_accounts
 
         transfered = await user_facade.account_transfer(
@@ -78,6 +84,11 @@ class TestAccountsSmoke:
         transfer_amount: Decimal,
         account_assertions: AccountAssertions,
     ) -> None:
+        """Проверяет, что история содержит пополнение и исходящий перевод.
+
+        Сумма перевода ожидается отрицательной как `TRANSFER_OUT`, поэтому
+        проверка различает направление операций.
+        """
         user_facade, source, target = funded_accounts
 
         await user_facade.account_transfer(

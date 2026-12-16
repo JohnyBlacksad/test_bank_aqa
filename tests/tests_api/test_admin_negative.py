@@ -1,3 +1,5 @@
+"""Негативные проверки валидации данных пользователя."""
+
 import allure
 import pytest
 
@@ -15,6 +17,12 @@ from tests.utils.generators.user_generator import UserGenerator
 @allure.feature(AllureFeature.ADMIN)
 @marks(TestMarker.ADMIN, TestMarker.REGRESS, TestMarker.FAST)
 class TestNegativeAdmin:
+    """Негативные сценарии создания пользователя.
+
+    Некорректные данные собираются через `model_construct`, поэтому проверка
+    идёт по ответу банка, а не по падению валидации в тесте.
+    """
+
     @allure.story(AllureStory.USER_CREATION)
     @allure.title("Регистрация с некорректным username отклоняется")
     @pytest.mark.asyncio
@@ -25,6 +33,10 @@ class TestNegativeAdmin:
         response_assertions: CreateUserAssertions,
         subtests: pytest.Subtests,
     ) -> None:
+        """Проверяет отказ на некорректные имена пользователя.
+
+        Каждый случай выполняется отдельным подтестом.
+        """
         for violation in username_violations:
             with subtests.test(msg=f"username={violation.value}"):
                 wrapper = await admin_facade.create_user(
@@ -44,6 +56,10 @@ class TestNegativeAdmin:
         response_assertions: CreateUserAssertions,
         subtests: pytest.Subtests,
     ) -> None:
+        """Проверяет отказ на пароли, нарушающие правила сложности.
+
+        Каждый случай выполняется отдельным подтестом.
+        """
         for violation in password_violations:
             with subtests.test(msg=f"password={violation.value}"):
                 wrapper = await admin_facade.create_user(

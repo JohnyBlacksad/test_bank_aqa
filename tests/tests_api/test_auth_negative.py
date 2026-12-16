@@ -1,3 +1,5 @@
+"""Негативные проверки аутентификации."""
+
 import allure
 import pytest
 
@@ -17,6 +19,8 @@ from tests.types import AuthAssertions
 @allure.feature(AllureFeature.AUTH)
 @marks(TestMarker.AUTH, TestMarker.REGRESS, TestMarker.FAST)
 class TestNegativeAuth:
+    """Негативные сценарии входа."""
+
     @allure.story(AllureStory.LOGIN)
     @allure.title("Вход с неверным паролем отклоняется")
     @pytest.mark.asyncio
@@ -27,6 +31,7 @@ class TestNegativeAuth:
         wrong_password: str,
         response_assertions: AuthAssertions,
     ) -> None:
+        """Проверяет отказ на валидный по формату, но чужой пароль."""
         wrapper = await user_facade.authorization(
             AuthUserRequestSchema(
                 username=registered_user.username,

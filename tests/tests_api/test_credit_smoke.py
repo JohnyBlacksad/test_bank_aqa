@@ -1,3 +1,5 @@
+"""Сквозные проверки кредитования."""
+
 from decimal import Decimal
 
 import allure
@@ -17,6 +19,8 @@ from tests.types import AuthorizedAccount
 @allure.feature(AllureFeature.CREDIT)
 @marks(TestMarker.CREDIT, TestMarker.SMOKE, TestMarker.REGRESS, TestMarker.FAST)
 class TestCreditSmoke:
+    """Базовые позитивные сценарии кредитования."""
+
     @allure.story(AllureStory.CREDIT_REQUEST)
     @allure.title("Жизненный цикл кредита: заявка и полное погашение")
     @pytest.mark.asyncio
@@ -27,6 +31,7 @@ class TestCreditSmoke:
         credit_term_months: int,
         credit_assertions: CreditAssertions,
     ) -> None:
+        """Проверяет полный цикл кредита: заявка, погашение и запись в истории."""
         user_facade, account = credit_account
 
         request = CreateCreditRequestSchema(
