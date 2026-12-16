@@ -48,14 +48,21 @@ jobs:
       - run: uv sync --frozen
       - run: uv run poe test-all
 
-      - name: Checkout previous Allure history
+      - name: Fetch previous Allure history
         if: always()
-        continue-on-error: true
-        uses: actions/checkout@v7
-        with:
-          ref: gh-pages
-          path: gh-pages
-          fetch-depth: 1
+        run: |
+          mkdir -p gh-pages
+          # Use git archive, NOT actions/checkout with path:: the latter leaves a
+          # nested .git dir inside gh-pages, which simple-elf copies into
+          # allure-history as root-owned. peaceiris then fails to delete it
+          # (EACCES) and its workDir .git gets overwritten -> commit lands on
+          # master -> "src refspec gh-pages does not match any".
+          if git fetch --depth=1 origin gh-pages; then
+            git archive FETCH_HEAD | tar -x -C gh-pages
+            echo "Restored history from gh-pages: $(ls gh-pages | tr '\n' ' ')"
+          else
+            echo "No gh-pages branch yet, starting with empty history"
+          fi
 
       - name: Generate report with history
         if: always()
