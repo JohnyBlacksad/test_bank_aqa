@@ -1,3 +1,5 @@
+"""Поставщики зависимостей для контейнера внедрения."""
+
 from collections.abc import AsyncIterable
 
 import httpx
@@ -23,16 +25,43 @@ USER_COMPONENT = "user"
 
 
 class CommonProvider(Provider):
+    """Поставщики общих зависимостей приложения.
+
+    Отдаёт настройки, форматтер тел и логгер трассировки в области `APP`.
+    """
+
     @provide(scope=Scope.APP)
     def get_api_settings(self) -> ApiSettings:
+        """Создаёт настройки API из переменных окружения.
+
+        Returns:
+            ApiSettings: Настройки API.
+        """
         return ApiSettings()
 
     @provide(scope=Scope.APP)
     def get_payload_formatter(self, settings: ApiSettings) -> PayloadFormatter:
+        """Создаёт форматтер тел с лимитом из настроек.
+
+        Args:
+            settings: Настройки API.
+
+        Returns:
+            PayloadFormatter: Форматтер тел для логов.
+        """
         return PayloadFormatter(body_limit=settings.log_body_limit)
 
     @provide(scope=Scope.APP)
     def get_trace_logger(self, settings: ApiSettings, formatter: PayloadFormatter) -> TraceLogger:
+        """Создаёт логгер трассировки запросов.
+
+        Args:
+            settings: Настройки API.
+            formatter: Форматтер тел для логов.
+
+        Returns:
+            TraceLogger: Логгер трассировки.
+        """
         return TraceLogger(
             header_name=settings.trace_header_name,
             level=settings.log_level,
@@ -41,8 +70,18 @@ class CommonProvider(Provider):
 
 
 class HttpProvider(CommonProvider):
+    """Поставщики HTTP-зависимостей в области `REQUEST`."""
+
     @provide(scope=Scope.REQUEST)
     async def get_http_client(self, settings: ApiSettings) -> AsyncIterable[httpx.AsyncClient]:
+        """Создаёт асинхронный HTTP-клиент и закрывает его после запроса.
+
+        Args:
+            settings: Настройки API с базовым URL и таймаутом.
+
+        Yields:
+            httpx.AsyncClient: Клиент с настроенным базовым URL.
+        """
         async with httpx.AsyncClient(
             base_url=settings.base_url,
             timeout=settings.timeout,
@@ -51,16 +90,29 @@ class HttpProvider(CommonProvider):
 
     @provide(scope=Scope.REQUEST)
     def get_http_base_client(self, client: httpx.AsyncClient, tracer: TraceLogger) -> HttpBaseClient:
+        """Создаёт базовый HTTP-клиент поверх `httpx`-клиента.
+
+        Args:
+            client: Асинхронный HTTP-клиент.
+            tracer: Логгер трассировки запросов.
+
+        Returns:
+            HttpBaseClient: Базовый клиент для адаптеров.
+        """
         return HttpBaseClient(client, tracer)
 
 
 class AdminProvider(HttpProvider):
+    """Поставщики администраторских портов и фасада."""
+
     admin_port = provide(HttpAdminAdapter, scope=Scope.REQUEST, provides=AdminPort)
     auth_port = provide(HttpAuthAdapter, scope=Scope.REQUEST, provides=AuthPort)
     admin_facade = provide(AdminFacade, scope=Scope.REQUEST)
 
 
 class UserProvider(HttpProvider):
+    """Поставщики пользовательских портов и фасада."""
+
     auth_port = provide(HttpAuthAdapter, scope=Scope.REQUEST, provides=AuthPort)
     accounts_port = provide(HttpAccountsAdapter, scope=Scope.REQUEST, provides=AccountsPort)
     credit_port = provide(HttpCreditAdapter, scope=Scope.REQUEST, provides=CreditPort)
