@@ -1,3 +1,5 @@
+"""Фасад операций пользователя для тестов."""
+
 from typing import Literal, overload
 
 import allure
@@ -28,13 +30,25 @@ from api.domain.ports.credit_port import CreditPort
 
 
 class UserFacade:
+    """Прикладной слой операций пользователя.
+
+    Объединяет авторизацию, аккаунты и кредиты в один фасад и оформляет каждое
+    обращение как шаг Allure.
+    """
+
     def __init__(
         self,
         auth_port: AuthPort,
         account_port: AccountsPort,
         credit_port: CreditPort,
     ) -> None:
+        """Сохраняет порты пользователя.
 
+        Args:
+            auth_port: Порт авторизации.
+            account_port: Порт операций с аккаунтами.
+            credit_port: Порт кредитных операций.
+        """
         self._auth_port = auth_port
         self._account_port = account_port
         self._credit_port = credit_port
@@ -61,7 +75,15 @@ class UserFacade:
         *,
         strict: bool = True,
     ) -> AuthUserResponseSchema | ResponseWrapper[AuthUserResponseSchema]:
+        """Авторизует пользователя.
 
+        Args:
+            request: Учётные данные пользователя.
+            strict: Если `True`, вернуть полезную нагрузку; иначе обёртку `ResponseWrapper`.
+
+        Returns:
+            Ответ авторизации или обёртка ответа.
+        """
         with allure.step(f"Запрос на авторизацию пользователя: username='{request.username}'"):
             response = await self._auth_port.authorization(request)
             return response.unwrap() if strict else response
@@ -85,7 +107,14 @@ class UserFacade:
         *,
         strict: bool = True,
     ) -> CreateAccountResponseSchema | ResponseWrapper[CreateAccountResponseSchema]:
+        """Создаёт аккаунт.
 
+        Args:
+            strict: Если `True`, вернуть полезную нагрузку; иначе обёртку `ResponseWrapper`.
+
+        Returns:
+            Созданный аккаунт или обёртка ответа.
+        """
         with allure.step("Запрос на создание аккаунта"):
             response = await self._account_port.create_account()
             return response.unwrap() if strict else response
@@ -112,7 +141,15 @@ class UserFacade:
         *,
         strict: bool = True,
     ) -> AccountDepositResponseSchema | ResponseWrapper[AccountDepositResponseSchema]:
+        """Пополняет аккаунт.
 
+        Args:
+            request: Данные пополнения, включая идентификатор аккаунта и сумму.
+            strict: Если `True`, вернуть полезную нагрузку; иначе обёртку `ResponseWrapper`.
+
+        Returns:
+            Результат пополнения или обёртка ответа.
+        """
         with allure.step(f"Запрос на пополнение аккаунта ID='{request.account_id}' на сумму {request.amount}"):
             response = await self._account_port.account_deposit(request)
             return response.unwrap() if strict else response
@@ -139,7 +176,15 @@ class UserFacade:
         *,
         strict: bool = True,
     ) -> AccountTransferResponseSchema | ResponseWrapper[AccountTransferResponseSchema]:
+        """Переводит средства между аккаунтами.
 
+        Args:
+            request: Данные перевода, включая счёт-отправитель и счёт-получатель.
+            strict: Если `True`, вернуть полезную нагрузку; иначе обёртку `ResponseWrapper`.
+
+        Returns:
+            Результат перевода или обёртка ответа.
+        """
         with allure.step(
             f"Перевод {request.amount} со счёта ID={request.from_account_id} на счёт ID={request.to_account_id}"
         ):
@@ -168,7 +213,15 @@ class UserFacade:
         *,
         strict: bool = True,
     ) -> AccountGetTransactionsResponseSchema | ResponseWrapper[AccountGetTransactionsResponseSchema]:
+        """Возвращает список транзакций аккаунта.
 
+        Args:
+            account_id: Идентификатор аккаунта.
+            strict: Если `True`, вернуть полезную нагрузку; иначе обёртку `ResponseWrapper`.
+
+        Returns:
+            Список транзакций или обёртка ответа.
+        """
         with allure.step(f"Запрос на получение списка транзакций аккаунта: ID={account_id}"):
             response = await self._account_port.get_transactions_account(account_id)
             return response.unwrap() if strict else response
@@ -195,7 +248,15 @@ class UserFacade:
         *,
         strict: bool = True,
     ) -> CreateCreditResponseSchema | ResponseWrapper[CreateCreditResponseSchema]:
+        """Оформляет кредит на аккаунт.
 
+        Args:
+            request: Данные кредита, включая идентификатор аккаунта и сумму.
+            strict: Если `True`, вернуть полезную нагрузку; иначе обёртку `ResponseWrapper`.
+
+        Returns:
+            Результат оформления кредита или обёртка ответа.
+        """
         with allure.step(f"Запрос на кредит на аккаунт ID={request.account_id} на сумму {request.amount}"):
             response = await self._credit_port.create_credit(request)
             return response.unwrap() if strict else response
@@ -222,7 +283,15 @@ class UserFacade:
         *,
         strict: bool = True,
     ) -> RepayCreditResponseSchema | ResponseWrapper[RepayCreditResponseSchema]:
+        """Погашает кредит.
 
+        Args:
+            request: Данные погашения, включая идентификатор кредита и сумму.
+            strict: Если `True`, вернуть полезную нагрузку; иначе обёртку `ResponseWrapper`.
+
+        Returns:
+            Результат погашения или обёртка ответа.
+        """
         with allure.step(
             f"Погашение кредита ID={request.credit_id} на аккаунте ID={request.account_id} на сумму {request.amount}"
         ):
@@ -248,7 +317,14 @@ class UserFacade:
         *,
         strict: bool = True,
     ) -> CreditHistoryResponseSchema | ResponseWrapper[CreditHistoryResponseSchema]:
+        """Возвращает историю кредитов пользователя.
 
+        Args:
+            strict: Если `True`, вернуть полезную нагрузку; иначе обёртку `ResponseWrapper`.
+
+        Returns:
+            История кредитов или обёртка ответа.
+        """
         with allure.step("Запрос на получение истории кредитов пользователя"):
             response = await self._credit_port.get_credit_history()
             return response.unwrap() if strict else response
