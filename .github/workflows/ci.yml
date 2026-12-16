@@ -34,6 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     services:
@@ -53,9 +54,35 @@ jobs:
           tar -xzf allure.tgz -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/allure-2.46.2/bin" >> "$GITHUB_PATH"
 
+      - name: Restore previous Allure history
+        if: always()
+        uses: actions/cache/restore@v6
+        with:
+          path: allure-report/history
+          key: allure-history-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: allure-history-
+
+      - name: Seed history into results
+        if: always()
+        run: |
+          mkdir -p allure-results
+          if [ -d allure-report/history ]; then
+            cp -r allure-report/history allure-results/history
+            echo "Seeded previous history: $(ls allure-report/history | tr '\n' ' ')"
+          else
+            echo "No previous history found, building report from scratch"
+          fi
+
       - name: Generate report
         if: always()
         run: allure generate allure-results --clean -o allure-report
+
+      - name: Save Allure history
+        if: always()
+        uses: actions/cache/save@v6
+        with:
+          path: allure-report/history
+          key: allure-history-${{ github.run_id }}-${{ github.run_attempt }}
 
       - uses: actions/upload-pages-artifact@v5
         if: always()
