@@ -1,3 +1,5 @@
+"""Проверки обёрток ответа транспорта."""
+
 from typing import Self
 
 import pytest
@@ -11,17 +13,35 @@ from tests.registries.errors.base import BankError
 
 
 class ResponseAssertions[PayloadT](BaseAssertions):
+    """Проверки обёртки ответа `ResponseWrapper`.
+
+    Каждый метод возвращает тот же объект, чтобы проверки можно было цепочкой,
+    а метаданные доступны через `as_http()`.
+    """
+
     def __init__(
         self,
         subtests: pytest.Subtests,
         settings: VerificationSettings,
         wrapper: ResponseWrapper[PayloadT],
     ) -> None:
+        """Инициализирует проверки и сохраняет обёртку ответа.
+
+        Args:
+            subtests: Подтесты текущего теста.
+            settings: Настройки верификации.
+            wrapper: Обёртка ответа транспорта.
+        """
         super().__init__(subtests, settings)
         self._subtests = subtests
         self._wrapper = wrapper
 
     def is_succeeded(self) -> Self:
+        """Проверяет успешный ответ: `is_success` и наличие данных.
+
+        Returns:
+            Self: Тот же объект проверок для цепочки вызовов.
+        """
         self.primitives.is_true(
             msg="Response is_success == True",
             condition=self._wrapper.is_success,
@@ -31,6 +51,11 @@ class ResponseAssertions[PayloadT](BaseAssertions):
         return self
 
     def is_failed(self) -> Self:
+        """Проверяет неуспешный ответ: `is_success` ложно и данных нет.
+
+        Returns:
+            Self: Тот же объект проверок для цепочки вызовов.
+        """
         self.primitives.is_false(
             msg="Reponse is_success == False",
             condition=self._wrapper.is_success,
@@ -42,6 +67,14 @@ class ResponseAssertions[PayloadT](BaseAssertions):
         return self
 
     def has_error_message(self, expected_substring: str) -> Self:
+        """Проверяет подстроку в сообщении об ошибке.
+
+        Args:
+            expected_substring: Ожидаемая подстрока сообщения.
+
+        Returns:
+            Self: Тот же объект проверок для цепочки вызовов.
+        """
         self.primitives.is_not_none(
             msg="Response error_message is present",
             actual=self._wrapper.error_message,
@@ -56,6 +89,18 @@ class ResponseAssertions[PayloadT](BaseAssertions):
         return self
 
     def has_error(self, error: BankError, *, message: str | None = None) -> Self:
+        """Проверяет ответ на конкретную ошибку.
+
+        Проверяет неуспешность, сообщение об ошибке и код состояния из ошибки.
+        Если сообщение не задано, для поиска подстроки используется текст ошибки.
+
+        Args:
+            error: Ожидаемая ошибка с кодом состояния.
+            message: Ожидаемое сообщение; по умолчанию берётся текст `error`.
+
+        Returns:
+            Self: Тот же объект проверок для цепочки вызовов.
+        """
         self.is_failed()
         self.has_error_message(message if message is not None else error)
         self.as_http().has_status_code(error.status)
@@ -63,6 +108,14 @@ class ResponseAssertions[PayloadT](BaseAssertions):
         return self
 
     def as_http(self) -> HttpMetadataAssertions:
+        """Возвращает проверки HTTP-метаданных обёртки.
+
+        Returns:
+            HttpMetadataAssertions: Проверки кода состояния и заголовков.
+
+        Raises:
+            VerificationError: Если метаданные не являются `HttpMetadata`.
+        """
         self.primitives.is_instance(
             msg="Transport metadata is HttpMetadata",
             actual=self._wrapper.metadata,

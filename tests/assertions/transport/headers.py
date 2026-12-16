@@ -1,3 +1,5 @@
+"""Проверки HTTP-заголовков."""
+
 from typing import Self
 
 import pytest
@@ -10,16 +12,37 @@ from tests.registries.assertion_template import HeaderFailureTemplate
 
 
 class HeadersAssertions(BaseAssertions):
+    """Проверки набора заголовков ответа.
+
+    Ключи сравниваются в нижнем регистре, а каждый метод возвращает тот же
+    объект, чтобы проверки можно было цепочкой.
+    """
+
     def __init__(
         self,
         subtests: pytest.Subtests,
         settings: VerificationSettings,
         headers: HeadersBag,
     ) -> None:
+        """Инициализирует проверки и сохраняет заголовки.
+
+        Args:
+            subtests: Подтесты текущего теста.
+            settings: Настройки верификации.
+            headers: Заголовки ответа.
+        """
         super().__init__(subtests, settings)
         self._headers = headers
 
     def has_key(self, key: str) -> Self:
+        """Проверяет наличие заголовка.
+
+        Args:
+            key: Имя заголовка.
+
+        Returns:
+            Self: Тот же объект проверок для цепочки вызовов.
+        """
         normalized_key = key.lower()
         msg = f"Header {key!r} is present"
 
@@ -34,6 +57,14 @@ class HeadersAssertions(BaseAssertions):
         return self
 
     def not_has_key(self, key: str) -> Self:
+        """Проверяет отсутствие заголовка.
+
+        Args:
+            key: Имя заголовка.
+
+        Returns:
+            Self: Тот же объект проверок для цепочки вызовов.
+        """
         normalized_key = key.lower()
         msg = f"Header {key!r} is absent"
 
@@ -48,6 +79,15 @@ class HeadersAssertions(BaseAssertions):
         return self
 
     def has_value(self, key: str, expected_value: str) -> Self:
+        """Проверяет точное значение заголовка.
+
+        Args:
+            key: Имя заголовка.
+            expected_value: Ожидаемое значение.
+
+        Returns:
+            Self: Тот же объект проверок для цепочки вызовов.
+        """
         normalized_key = key.lower()
         actual_value = self._headers.items.get(normalized_key)
         self.primitives.equals(
@@ -63,6 +103,15 @@ class HeadersAssertions(BaseAssertions):
         key: str,
         expected_substring: str,
     ) -> Self:
+        """Проверяет вхождение подстроки в значение заголовка.
+
+        Args:
+            key: Имя заголовка.
+            expected_substring: Ожидаемая подстрока.
+
+        Returns:
+            Self: Тот же объект проверок для цепочки вызовов.
+        """
         normalized_key = key.lower()
         actual_value = self._headers.items.get(normalized_key)
         self.primitives.is_not_none(
@@ -85,6 +134,18 @@ class HeadersAssertions(BaseAssertions):
         *,
         exclude: set[str] | None = None,
     ) -> Self:
+        """Сравнивает заголовки с ожидаемой моделью.
+
+        Модель валидируется из фактических заголовков тем же типом, что и
+        ожидаемая, поэтому расхождение типов видно в диффе.
+
+        Args:
+            expected: Ожидаемая модель заголовков.
+            exclude: Поля модели, исключаемые из сравнения.
+
+        Returns:
+            Self: Тот же объект проверок для цепочки вызовов.
+        """
         actual_model = type(expected).model_validate(self._headers.items)
         self.models.match(
             msg="Headers match expected schema",
