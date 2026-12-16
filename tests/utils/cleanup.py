@@ -1,3 +1,5 @@
+"""Очистка данных после тестов."""
+
 from http import HTTPStatus
 
 from api.application.admin_facade import AdminFacade
@@ -6,6 +8,18 @@ from api.domain.models.transport_meta import HttpMetadata
 
 
 async def cleanup_user(admin_facade: AdminFacade, user_id: int) -> None:
+    """Удаляет пользователя через админ-фасад.
+
+    Отсутствие пользователя не считается ошибкой: `404` игнорируется, чтобы
+    очистку можно было повторять. Любая другая неудача превращается в `DomainError`.
+
+    Args:
+        admin_facade: Админ-фасад с активным HTTP-клиентом.
+        user_id: Идентификатор удаляемого пользователя.
+
+    Raises:
+        DomainError: Если удаление не удалось по причине, отличной от `404`.
+    """
     wrapper = await admin_facade.delete_user_by_id(user_id=user_id, strict=False)
 
     if wrapper.is_success:

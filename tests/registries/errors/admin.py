@@ -1,9 +1,16 @@
+"""Ошибки валидации данных пользователя в админ-операциях."""
+
 from http import HTTPStatus
 
 from tests.registries.errors.base import BankError
 
 
 class AdminErrors(BankError):
+    """Ошибки валидации имени пользователя и пароля.
+
+    Все ошибки возвращаются с кодом `400 BAD_REQUEST`.
+    """
+
     USERNAME_BLANK = ("Username cannot be blank", HTTPStatus.BAD_REQUEST)
     USERNAME_MIN_LENGTH = ("Username must be at least 3 characters long", HTTPStatus.BAD_REQUEST)
     USERNAME_MAX_LENGTH = ("Username cannot be longer than 15 characters", HTTPStatus.BAD_REQUEST)

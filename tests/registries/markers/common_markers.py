@@ -1,3 +1,5 @@
+"""Общие маркеры тестов."""
+
 from enum import unique
 
 from tests.registries.markers.base import BaseMarkerEnum
@@ -5,6 +7,8 @@ from tests.registries.markers.base import BaseMarkerEnum
 
 @unique
 class TestMarker(BaseMarkerEnum):
+    """Маркеры тестов: уровень, скорость и предметная область."""
+
     BUSINESS = ("business", "Сквозные бизнес-сценарии (strict=True)")
     CONTRACT = ("contract", "Контрактные проверки протокола транспорта")
     SMOKE = ("smoke", "Критически важный функционал")

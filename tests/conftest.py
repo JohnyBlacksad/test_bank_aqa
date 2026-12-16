@@ -1,3 +1,5 @@
+"""Общие фикстуры тестов и подключение плагинов."""
+
 pytest_plugins = [
     "tests.plugins.marker_plugin",
     "tests.fixtures.api.core.core_fixtures",

@@ -1,9 +1,13 @@
+"""Ошибки кредитования и погашения."""
+
 from http import HTTPStatus
 
 from tests.registries.errors.base import BankError
 
 
 class CreditErrors(BankError):
+    """Ошибки заявок на кредит и их погашения."""
+
     ROLE_REQUIRED = ("ROLE_CREDIT", HTTPStatus.FORBIDDEN)
     AMOUNT_RANGE = ("Amount must be between {min} and {max}", HTTPStatus.BAD_REQUEST)
     TERM_RANGE = ("Term months must be between {min} and {max}", HTTPStatus.BAD_REQUEST)

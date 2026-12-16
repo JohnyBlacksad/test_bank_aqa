@@ -1,3 +1,5 @@
+"""Типы тестов: нарушения ожиданий, состояния и типы проверок."""
+
 from collections.abc import Callable
 from typing import NamedTuple
 
@@ -20,6 +22,14 @@ from tests.registries.errors.base import BankError
 
 
 class Violation[ValueT](NamedTuple):
+    """Ожидаемое нарушение: значение и соответствующая ему ошибка банка.
+
+    Attributes:
+        value: Проверяемое значение.
+        error: Ожидаемая ошибка банка.
+        message: Ожидаемое сообщение об ошибке; `None` — сообщение не проверяется.
+    """
+
     value: ValueT
     error: BankError
     message: str | None = None
