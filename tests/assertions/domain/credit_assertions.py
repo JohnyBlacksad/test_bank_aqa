@@ -1,3 +1,5 @@
+"""Проверки кредитных операций."""
+
 from decimal import Decimal
 
 from api.domain.models.credit_models import (
@@ -10,11 +12,19 @@ from tests.assertions.base_assertions import BaseAssertions
 
 
 class CreditAssertions(BaseAssertions):
+    """Проверки ответов кредитных операций."""
+
     def credit_created(
         self,
         actual: CreateCreditResponseSchema,
         expected_request: CreateCreditRequestSchema,
     ) -> None:
+        """Проверяет, что созданный кредит повторяет запрос.
+
+        Args:
+            actual: Ответ создания кредита.
+            expected_request: Запрос на создание кредита.
+        """
         self.primitives.gt(msg="Credit ID > 0", actual=actual.credit_id, min_value=0)
         self.primitives.equals(msg="Account id echoed", actual=actual.id, expected=expected_request.account_id)
         self.primitives.equals(msg="Amount echoed", actual=actual.amount, expected=expected_request.amount)
@@ -30,6 +40,13 @@ class CreditAssertions(BaseAssertions):
         expected_credit_id: int,
         expected_amount: Decimal,
     ) -> None:
+        """Проверяет погашение кредита.
+
+        Args:
+            actual: Ответ погашения кредита.
+            expected_credit_id: Ожидаемый идентификатор кредита.
+            expected_amount: Ожидаемая внесённая сумма.
+        """
         self.primitives.equals(msg="Credit id echoed", actual=actual.credit_id, expected=expected_credit_id)
         self.primitives.equals(
             msg=f"Deposited amount == {expected_amount}",
@@ -42,6 +59,12 @@ class CreditAssertions(BaseAssertions):
         actual: CreditHistoryResponseSchema,
         expected_credit_id: int,
     ) -> None:
+        """Проверяет наличие кредита в истории.
+
+        Args:
+            actual: Ответ с историей кредитов.
+            expected_credit_id: Ожидаемый идентификатор кредита.
+        """
         credit_ids = {credit.credit_id for credit in actual.credits}
         self.collections.subset(
             msg=f"Credit history contains credit id={expected_credit_id}",
