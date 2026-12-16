@@ -1,3 +1,5 @@
+"""Фикстуры кредитных операций: суммы, нарушения и активный кредит."""
+
 from collections.abc import AsyncIterable
 from decimal import Decimal
 
@@ -24,16 +26,19 @@ from tests.utils.generators.user_generator import UserGenerator
 
 @pytest.fixture
 def credit_amount() -> Decimal:
+    """Случайная сумма кредита в пределах лимита."""
     return AmountGenerator.credit_amount()
 
 
 @pytest.fixture
 def credit_term_months() -> int:
+    """Случайный срок кредита в месяцах."""
     return AmountGenerator.credit_term_months()
 
 
 @pytest.fixture
 def credit_amount_violation() -> list[Violation[Decimal]]:
+    """Некорректные суммы кредита за границами лимита."""
     limits = BankLimits.CREDIT_AMOUNT
     amount_error = CreditErrors.AMOUNT_RANGE.format(min=limits.min, max=limits.max)
 
@@ -45,6 +50,7 @@ def credit_amount_violation() -> list[Violation[Decimal]]:
 
 @pytest.fixture
 def credit_term_violation() -> list[Violation[int]]:
+    """Некорректные сроки кредита за границами лимита."""
     limits = BankLimits.CREDIT_TERM_MONTHS
     term_error = CreditErrors.TERM_RANGE.format(
         min=limits.min,
@@ -59,6 +65,7 @@ def credit_term_violation() -> list[Violation[int]]:
 
 @pytest.fixture
 def repeat_repayment_amount(deposit_amount: Decimal) -> Decimal:
+    """Сумма повторного погашения не больше уже внесённой."""
     return AmountGenerator.repayment_amount_within(available=deposit_amount)
 
 
@@ -67,6 +74,10 @@ async def credit_user(
     admin_facade: AdminFacade,
     user_facade: UserFacade,
 ) -> AsyncIterable[tuple[UserFacade, CreateUserResponseSchema]]:
+    """Авторизованный пользователь с ролью `CREDIT_USER`.
+
+    Роль обязательна для кредитных эндпоинтов; пользователь удаляется после теста.
+    """
     payload = UserGenerator.generate_valid_user(user_role=UserRole.CREDIT_USER)
     user = await admin_facade.create_user(payload)
 
@@ -86,6 +97,7 @@ async def credit_user(
 async def credit_account(
     credit_user: tuple[UserFacade, CreateUserResponseSchema],
 ) -> tuple[UserFacade, CreateAccountResponseSchema]:
+    """Авторизованный кредитный пользователь и его счёт."""
     user_facade, _ = credit_user
     account = await user_facade.account_create()
     return (user_facade, account)
@@ -97,6 +109,11 @@ async def active_credit(
     credit_amount: Decimal,
     credit_term_months: int,
 ) -> tuple[UserFacade, CreateAccountResponseSchema, CreateCreditRequestSchema, CreateCreditResponseSchema]:
+    """Активный кредит пользователя: запрос и ответ банка.
+
+    Кредит оформляется на счёт из `credit_account`, поэтому запрос возвращается
+    вместе с ответом для проверки истории и повторного погашения.
+    """
     user_facade, account = credit_account
     request = CreateCreditRequestSchema(
         account_id=account.id,

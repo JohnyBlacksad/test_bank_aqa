@@ -1,3 +1,5 @@
+"""Фикстуры админ-операций: фасад, пользователи и нарушения валидации."""
+
 import asyncio
 from collections.abc import AsyncIterable
 
@@ -17,6 +19,11 @@ from tests.utils.generators.user_generator import UserGenerator
 
 @pytest_asyncio.fixture
 async def admin_facade(dishka_request: AsyncContainer) -> AdminFacade:
+    """Админ-фасад с выполненным входом администратора.
+
+    Авторизация выполняется внутри фикстуры, поэтому тесты сразу получают
+    доступ к админ-эндпоинтам.
+    """
     facade: AdminFacade = await dishka_request.get(AdminFacade, component=ADMIN_COMPONENT)
     await facade.authorize_admin()
     return facade
@@ -26,6 +33,12 @@ async def admin_facade(dishka_request: AsyncContainer) -> AdminFacade:
 async def cleanup_users(
     admin_facade: AdminFacade,
 ) -> AsyncIterable[list[int]]:
+    """Список идентификаторов пользователей для очистки после теста.
+
+    Тест добавляет в список созданные `user.id`; в конце каждый удаляется в
+    обратном порядке. Ошибка удаления отдельного пользователя не скрывает
+    остальные.
+    """
     user_ids: list[int] = []
 
     try:
@@ -37,11 +50,17 @@ async def cleanup_users(
 
 @pytest.fixture
 def user_payload() -> CreateUserRequestSchema:
+    """Корректный запрос на создание пользователя."""
     return UserGenerator.generate_valid_user()
 
 
 @pytest.fixture
 def payload_user_list(request: pytest.FixtureRequest) -> list[CreateUserRequestSchema]:
+    """Список корректных запросов на создание пользователей.
+
+    Количество берётся из параметра теста (`request.param`), по умолчанию 5 —
+    так фикстура переиспользуется в параметризованных тестах.
+    """
     count: int = getattr(request, "param", 5)
     return [UserGenerator.generate_valid_user() for _ in range(count)]
 
@@ -52,6 +71,11 @@ async def create_user_with_list(
     payload_user_list: list[CreateUserRequestSchema],
     cleanup_users: list[int],
 ) -> list[CreateUserResponseSchema]:
+    """Создаёт список пользователей параллельно и регистрирует их для очистки.
+
+    Все запросы уходят через `asyncio.gather`, поэтому порядок ответов не
+    гарантирован; идентификаторы добавляются в `cleanup_users`.
+    """
     responses = await asyncio.gather(*(admin_facade.create_user(payload) for payload in payload_user_list))
     users = list(responses)
     cleanup_users.extend(user.id for user in users)
@@ -60,6 +84,10 @@ async def create_user_with_list(
 
 @pytest.fixture
 def username_violations() -> list[Violation[str]]:
+    """Некорректные имена пользователя с ожидаемыми ошибками.
+
+    Слишком короткие и длинные имена, а также имя с недопустимым символом.
+    """
     limits = BankLimits.USERNAME_LENGTH
 
     return [
@@ -71,6 +99,7 @@ def username_violations() -> list[Violation[str]]:
 
 @pytest.fixture
 def password_violations() -> list[Violation[str]]:
+    """Некорректные пароли: короткий и нарушающий каждое правило сложности."""
     min_length = BankLimits.PASSWORD_MIN_LENGTH
 
     return [

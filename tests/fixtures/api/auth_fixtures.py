@@ -1,3 +1,5 @@
+"""Фикстуры аутентификации и подготовки пользователей."""
+
 from collections.abc import AsyncIterable
 
 import pytest
@@ -16,11 +18,13 @@ from tests.utils.generators.user_generator import UserGenerator
 
 @pytest_asyncio.fixture
 async def api_settings(dishka_request: AsyncContainer) -> ApiSettings:
+    """Настройки API из контейнера запроса."""
     return await dishka_request.get(ApiSettings)
 
 
 @pytest_asyncio.fixture
 async def user_facade(dishka_request: AsyncContainer) -> UserFacade:
+    """Фасад пользовательских операций без авторизации."""
     return await dishka_request.get(UserFacade, component=USER_COMPONENT)
 
 
@@ -30,6 +34,11 @@ async def authorized_user(
     user_payload: CreateUserRequestSchema,
     admin_facade: AdminFacade,
 ) -> AsyncIterable[tuple[UserFacade, CreateUserResponseSchema]]:
+    """Созданный, авторизованный пользователь и его фасад.
+
+    Пользователь создаётся через админ-фасад, затем выполняется вход; после теста
+    пользователь удаляется.
+    """
     user = await admin_facade.create_user(request=user_payload)
 
     try:
@@ -50,6 +59,11 @@ async def registered_user(
     user_payload: CreateUserRequestSchema,
     admin_facade: AdminFacade,
 ) -> AsyncIterable[CreateUserResponseSchema]:
+    """Созданный пользователь без авторизации.
+
+    Подходит для проверок, которым нужен только факт регистрации; удаление
+    выполняется после теста.
+    """
     user = await admin_facade.create_user(request=user_payload)
 
     try:

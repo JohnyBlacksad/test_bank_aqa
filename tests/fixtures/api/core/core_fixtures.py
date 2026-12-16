@@ -1,3 +1,5 @@
+"""Корневые фикстуры: контейнер DI и объекты проверок."""
+
 from collections.abc import (
     AsyncIterable,
     Callable,
@@ -22,6 +24,11 @@ PayloadT = TypeVar("PayloadT")
 
 @pytest_asyncio.fixture(scope="session")
 async def dishka() -> AsyncIterable[AsyncContainer]:
+    """Контейнер DI на всю сессию.
+
+    Закрывается один раз в конце сессии, поэтому зависимости уровня синглтон
+    переиспользуются всеми тестами.
+    """
     container = build_test_container()
     try:
         yield container
@@ -31,6 +38,11 @@ async def dishka() -> AsyncIterable[AsyncContainer]:
 
 @pytest_asyncio.fixture(scope="function")
 async def dishka_request(dishka: AsyncContainer, subtests: pytest.Subtests) -> AsyncIterable[AsyncContainer]:
+    """Контейнер запроса на один тест.
+
+    В контекст попадает `pytest.Subtests`, чтобы проверки могли писать результаты
+    подтестов. Контекст закрывается вместе с тестом.
+    """
     async with dishka(context={pytest.Subtests: subtests}) as request_container:
         yield request_container
 
@@ -40,25 +52,34 @@ async def response_assertions(
     dishka_request: AsyncContainer,
     subtests: pytest.Subtests,
 ) -> Callable[[ResponseWrapper[PayloadT]], ResponseAssertions[PayloadT]]:
+    """Фабрика проверок обёртки ответа.
+
+    Возвращает функцию, которая по обёртке ответа создаёт `ResponseAssertions`
+    с настройками верификации и подтестами текущего теста.
+    """
     settings = await dishka_request.get(VerificationSettings)
     return lambda wrapper: ResponseAssertions(subtests, settings, wrapper)
 
 
 @pytest_asyncio.fixture(scope="function")
 async def admin_assertions(dishka_request: AsyncContainer) -> AdminAssertions:
+    """Проверки ответов админ-операций."""
     return await dishka_request.get(AdminAssertions)
 
 
 @pytest_asyncio.fixture(scope="function")
 async def user_assertions(dishka_request: AsyncContainer) -> UserAssertions:
+    """Проверки ответов операций с пользователями."""
     return await dishka_request.get(UserAssertions)
 
 
 @pytest_asyncio.fixture(scope="function")
 async def account_assertions(dishka_request: AsyncContainer) -> AccountAssertions:
+    """Проверки ответов операций со счетами."""
     return await dishka_request.get(AccountAssertions)
 
 
 @pytest_asyncio.fixture(scope="function")
 async def credit_assertions(dishka_request: AsyncContainer) -> CreditAssertions:
+    """Проверки ответов кредитных операций."""
     return await dishka_request.get(CreditAssertions)
