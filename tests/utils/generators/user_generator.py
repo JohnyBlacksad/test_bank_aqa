@@ -63,7 +63,6 @@ class UserGenerator:
         Returns:
             CreateUserRequestSchema: Запрос, проходящий валидацию.
         """
-
         return CreateUserRequestSchema(
             username=username if username is not None else cls.generate_valid_username(),
             password=password if password is not None else cls.generate_valid_password(),

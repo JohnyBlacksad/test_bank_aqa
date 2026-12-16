@@ -1,3 +1,5 @@
+"""Провайдер зависимостей проверок тестов."""
+
 import pytest
 from dishka import (
     Provider,
@@ -15,8 +17,19 @@ from tests.config import VerificationSettings
 
 
 class VerificationProvider(Provider):
+    """Регистрирует настройки и объекты проверок в контейнере.
+
+    Проверки уровня запроса получают `pytest.Subtests` из контекста, поэтому
+    каждый тест пишет результаты в свои подтесты.
+    """
+
     @provide(scope=Scope.APP)
     def get_verification_settings(self) -> VerificationSettings:
+        """Читает настройки верификации из окружения и `.env`.
+
+        Returns:
+            VerificationSettings: Настройки проверки результатов.
+        """
         return VerificationSettings()
 
     subtests = from_context(provides=pytest.Subtests, scope=Scope.REQUEST)
