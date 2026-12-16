@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      actions: read
+      actions: write
       pages: write
       id-token: write
     services:
@@ -84,10 +84,38 @@ jobs:
           path: allure-report/history
           key: allure-history-${{ github.run_id }}-${{ github.run_attempt }}
 
+      - name: Purge stale pages artifacts
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+              --jq '.artifacts[] | select(.name == "github-pages") | .id' \
+            | while read -r id; do
+                echo "Deleting stale artifact $id"
+                gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id" || true
+              done
+
       - uses: actions/upload-pages-artifact@v5
         if: always()
         with:
           path: allure-report
+
+      - name: Wait for pages artifact to be queryable
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 30); do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+                      --jq '[.artifacts[] | select(.name == "github-pages")] | length')
+            if [ "$count" = "1" ]; then
+              echo "Pages artifact is queryable (count=1)"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::warning::pages artifact not queryable after 60s (count=$count)"
 
       - id: deploy
         uses: actions/deploy-pages@v5
