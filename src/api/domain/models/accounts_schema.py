@@ -1,40 +1,40 @@
 from datetime import datetime
 
-from api.domain.models.base_schema import BaseSchema, JsonDecmal
+from api.domain.models.base_schema import BaseSchema, JsonDecimal
 
 
 class CreateAccountResponseSchema(BaseSchema):
     id: int
     number: str
-    balance: JsonDecmal
+    balance: JsonDecimal
 
 
 class AccountDepositRequestSchema(BaseSchema):
     account_id: int
-    amount: JsonDecmal
+    amount: JsonDecimal
 
 
 class AccountDepositResponseSchema(BaseSchema):
     id: int
-    balance: JsonDecmal
+    balance: JsonDecimal
 
 
 class AccountTransferRequestSchema(BaseSchema):
     from_account_id: int
     to_account_id: int
-    amount: JsonDecmal
+    amount: JsonDecimal
 
 
 class AccountTransferResponseSchema(BaseSchema):
     from_account_id: int
     to_account_id: int
-    from_account_id_balance: JsonDecmal
+    from_account_id_balance: JsonDecimal
 
 
 class TransactionSchema(BaseSchema):
     transaction_id: int
     type: str
-    amount: JsonDecmal
+    amount: JsonDecimal
     from_account_id: int | None
     to_account_id: int
     created_at: datetime
@@ -44,5 +44,5 @@ class TransactionSchema(BaseSchema):
 class AccountGetTransactionsResponseSchema(BaseSchema):
     id: int
     number: str
-    balance: JsonDecmal
+    balance: JsonDecimal
     transactions: list[TransactionSchema]

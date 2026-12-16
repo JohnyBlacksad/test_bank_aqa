@@ -51,6 +51,9 @@ select = [
     "PT"
 ]
 
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
 [tool.mypy]
 python_version = "3.12"
 strict = true
@@ -72,6 +75,7 @@ format-check = "ruff format --check ."
 typecheck = "mypy ."
 check = ["lint", "format-check", "typecheck"]
 ruff_fix = "ruff check . --fix"
+docstrings = "ruff check . --select D"
 tests-collection = "pytest --collect-only -q"
 
 test = "pytest --alluredir=allure-results"
