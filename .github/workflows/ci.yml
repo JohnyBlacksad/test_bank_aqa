@@ -45,39 +45,26 @@ jobs:
       - run: uv sync --frozen
       - run: uv run poe test-all
 
-      - name: Fetch previous Allure history
+      - name: Get Allure history
         if: always()
-        run: |
-          mkdir -p gh-pages
-          # Use git archive, NOT actions/checkout with path:: the latter leaves a
-          # nested .git dir inside gh-pages, which simple-elf copies into
-          # allure-history as root-owned. peaceiris then fails to delete it
-          # (EACCES) and its workDir .git gets overwritten -> commit lands on
-          # master -> "src refspec gh-pages does not match any".
-          if git fetch --depth=1 origin gh-pages; then
-            git archive FETCH_HEAD | tar -x -C gh-pages
-            echo "Restored history from gh-pages: $(ls gh-pages | tr '\n' ' ')"
-          else
-            echo "No gh-pages branch yet, starting with empty history"
-          fi
+        uses: actions/checkout@v7
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: gh-pages
+          persist-credentials: false
 
-      - name: Generate report with history
+      - name: Generate Allure report
         if: always()
         uses: simple-elf/allure-report-action@v1.15
         with:
           allure_results: allure-results
-          allure_report: allure-report
-          # gh_pages and allure_history MUST stay distinct: the action reads
-          # history from <gh_pages>/last-history and writes to <allure_history>.
           gh_pages: gh-pages
+          allure_report: allure-report
           allure_history: allure-history
           keep_reports: 20
 
-      # Pages is served from the gh-pages branch (Settings -> Pages ->
-      # "Deploy from a branch"), so no pages artifact is uploaded and no
-      # deploy-pages step runs. That removes the upload/deploy propagation
-      # race entirely -- no purge, no wait-for-artifact workaround needed.
-      - name: Publish report and history to gh-pages
+      - name: Deploy Allure report to GitHub Pages
         if: always()
         uses: peaceiris/actions-gh-pages@v4
         with:
