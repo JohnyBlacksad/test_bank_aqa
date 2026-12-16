@@ -1,3 +1,5 @@
+"""Базовый транспорт и валидация ответов."""
+
 from abc import ABC, abstractmethod
 
 from pydantic import TypeAdapter, ValidationError
@@ -7,6 +9,8 @@ from api.infrastructure.infrastructure_error.errors import ResponseValidationErr
 
 
 class BaseTransport[RawResponseT](ABC):
+    """Базовый транспорт с валидацией полезной нагрузки ответа."""
+
     async def _validate_payload[T](
         self,
         raw_payload: str | bytes | object,
@@ -29,4 +33,4 @@ class BaseTransport[RawResponseT](ABC):
         raw_response: RawResponseT,
         adapter: TypeAdapter[T],
     ) -> ResponseWrapper[T]:
-        """Конвертирует сырой ответ любого транспорта в единый ResponseWrapper"""
+        """Конвертирует сырой ответ любого транспорта в единый ResponseWrapper."""

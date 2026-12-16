@@ -1,3 +1,5 @@
+"""Базовый HTTP-клиент с трассировкой запросов."""
+
 import json
 
 import httpx
@@ -19,15 +21,33 @@ from api.infrastructure.transport_core.base_transport import BaseTransport
 
 
 class HttpBaseClient(BaseTransport[httpx.Response]):
+    """HTTP-клиент поверх `httpx.AsyncClient`.
+
+    Формирует заголовки запроса, добавляет трассировочный идентификатор и
+    Bearer-токен, логирует обмен и оборачивает ответ в `ResponseWrapper`.
+    """
+
     def __init__(self, client: httpx.AsyncClient, tracer: TraceLogger) -> None:
+        """Сохраняет зависимости и инициализирует токен.
+
+        Args:
+            client: Асинхронный HTTP-клиент.
+            tracer: Логгер трассировки запросов.
+        """
         self._client = client
         self._tracer = tracer
         self._token: str | None = None
 
     def set_token(self, token: str) -> None:
+        """Сохраняет Bearer-токен для последующих запросов.
+
+        Args:
+            token: Токен авторизации.
+        """
         self._token = token
 
     def clear_token(self) -> None:
+        """Удаляет сохраненный Bearer-токен."""
         self._token = None
 
     @staticmethod
@@ -49,6 +69,25 @@ class HttpBaseClient(BaseTransport[httpx.Response]):
         payload: BaseSchema | None = None,
         params: QueryParams | None = None,
     ) -> ResponseWrapper[PayloadT]:
+        """Выполняет запрос и возвращает обёртку ответа.
+
+        Добавляет трассировочный заголовок, Bearer-токен при наличии и логирует
+        запрос и ответ. Ошибку соединения преобразует в `TransportConnectionError`.
+
+        Args:
+            method: HTTP-метод запроса.
+            url: Путь запроса относительно базового URL.
+            adapter: Адаптер схемы для валидации полезной нагрузки.
+            payload: Тело запроса, если метод его требует.
+            params: Параметры запроса.
+
+        Returns:
+            ResponseWrapper[PayloadT]: Обёртка ответа транспорта.
+
+        Raises:
+            TransportConnectionError: Если соединение не установлено.
+            ResponseValidationError: Если тело ответа не подходит под схему.
+        """
         trace_id = self._tracer.start_request()
         headers: dict[str, str] = {self._tracer.header_name: trace_id}
         if self._token:
@@ -86,6 +125,16 @@ class HttpBaseClient(BaseTransport[httpx.Response]):
     async def get[PayloadT](
         self, url: str, adapter: TypeAdapter[PayloadT], *, params: QueryParams | None = None
     ) -> ResponseWrapper[PayloadT]:
+        """Выполняет GET-запрос.
+
+        Args:
+            url: Путь запроса относительно базового URL.
+            adapter: Адаптер схемы для валидации полезной нагрузки.
+            params: Параметры запроса.
+
+        Returns:
+            ResponseWrapper[PayloadT]: Обёртка ответа транспорта.
+        """
         return await self._send("GET", url, adapter, params=params)
 
     async def post[PayloadT](
@@ -96,6 +145,17 @@ class HttpBaseClient(BaseTransport[httpx.Response]):
         payload: BaseSchema | None = None,
         params: QueryParams | None = None,
     ) -> ResponseWrapper[PayloadT]:
+        """Выполняет POST-запрос.
+
+        Args:
+            url: Путь запроса относительно базового URL.
+            adapter: Адаптер схемы для валидации полезной нагрузки.
+            payload: Тело запроса, если метод его требует.
+            params: Параметры запроса.
+
+        Returns:
+            ResponseWrapper[PayloadT]: Обёртка ответа транспорта.
+        """
         return await self._send("POST", url, adapter, payload=payload, params=params)
 
     async def delete[PayloadT](
@@ -105,6 +165,16 @@ class HttpBaseClient(BaseTransport[httpx.Response]):
         *,
         params: QueryParams | None = None,
     ) -> ResponseWrapper[PayloadT]:
+        """Выполняет DELETE-запрос.
+
+        Args:
+            url: Путь запроса относительно базового URL.
+            adapter: Адаптер схемы для валидации полезной нагрузки.
+            params: Параметры запроса.
+
+        Returns:
+            ResponseWrapper[PayloadT]: Обёртка ответа транспорта.
+        """
         return await self._send("DELETE", url, adapter, params=params)
 
     async def _wrap_response[PayloadT](
