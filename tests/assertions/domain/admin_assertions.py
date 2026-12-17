@@ -29,18 +29,18 @@ class AdminAssertions(BaseAssertions):
             actual: Ответ создания пользователя.
             expected_payload: Запрос на создание пользователя.
         """
-        self.primitives.is_instance(msg="User ID is int", actual=actual.id, expected_type=int)
-        self.primitives.gt(msg="User ID > 0", actual=actual.id, min_value=0)
+        self.primitives.is_instance(msg="ID пользователя — целое число", actual=actual.id, expected_type=int)
+        self.primitives.gt(msg="ID пользователя > 0", actual=actual.id, min_value=0)
         self.models.match(
-            msg="Created user matches request payload",
+            msg="Созданный пользователь совпадает с запросом",
             actual=actual,
             expected=expected_payload,
             exclude={"password"},
         )
-        self.primitives.is_not_none(msg="Password field is present", actual=actual.password)
-        self.primitives.gt(msg="Password hash is not empty", actual=len(actual.password), min_value=0)
+        self.primitives.is_not_none(msg="Поле пароля присутствует", actual=actual.password)
+        self.primitives.gt(msg="Хэш пароля не пустой", actual=len(actual.password), min_value=0)
         self.primitives.is_true(
-            msg="Password is stored as hash (not plain text)",
+            msg="Пароль хранится как хэш (не открытым текстом)",
             condition=actual.password != expected_payload.password,
         )
 
@@ -62,7 +62,7 @@ class AdminAssertions(BaseAssertions):
         expected_ids = {user.id for user in expected_users}
 
         self.collections.subset(
-            msg="All created user IDs are present in user list",
+            msg="Все созданные ID пользователей присутствуют в списке",
             actual=actual_by_id.keys(),
             expected=expected_ids,
         )
@@ -71,7 +71,7 @@ class AdminAssertions(BaseAssertions):
             actual = actual_by_id.get(expected.id)
             if actual is not None:
                 self.models.match(
-                    msg=f"User data matches for id={expected.id}",
+                    msg=f"Данные пользователя совпадают для id={expected.id}",
                     actual=actual,
                     expected=expected,
                     exclude={"password"},
@@ -90,7 +90,7 @@ class AdminAssertions(BaseAssertions):
         """
         actual_ids = {user.id for user in actual_users}
         self.collections.not_contains_item(
-            msg=f"Deleted user id={deleted_user_id} is absent in user list",
+            msg=f"Удалённый пользователь id={deleted_user_id} отсутствует в списке",
             collection=actual_ids,
             item=deleted_user_id,
         )
@@ -109,7 +109,7 @@ class AdminAssertions(BaseAssertions):
         actual_ids = {user.id for user in actual_users}
         for user_id in excluded_ids:
             self.collections.not_contains_item(
-                msg=f"User id={user_id} is absent after mass deletion",
+                msg=f"Пользователь id={user_id} отсутствует после массового удаления",
                 collection=actual_ids,
                 item=user_id,
             )
@@ -120,8 +120,8 @@ class AdminAssertions(BaseAssertions):
         Args:
             response: Ответ удаления пользователя.
         """
-        self.primitives.is_not_none(msg="Delete message is present", actual=response.message)
-        self.primitives.gt(msg="Delete message is not empty", actual=len(response.message), min_value=0)
+        self.primitives.is_not_none(msg="Сообщение удаления присутствует", actual=response.message)
+        self.primitives.gt(msg="Сообщение удаления не пустое", actual=len(response.message), min_value=0)
 
     def users_all_deleted(self, actual: DeleteAllUserResponseSchema) -> None:
         """Проверяет ответ на удаление всех пользователей.
@@ -129,5 +129,5 @@ class AdminAssertions(BaseAssertions):
         Args:
             actual: Ответ массового удаления.
         """
-        self.primitives.is_not_none(msg="Delete message is present", actual=actual.message)
-        self.primitives.gt(msg="Deleted count > 0", actual=actual.deleted_count, min_value=0)
+        self.primitives.is_not_none(msg="Сообщение удаления присутствует", actual=actual.message)
+        self.primitives.gt(msg="Количество удалённых > 0", actual=actual.deleted_count, min_value=0)

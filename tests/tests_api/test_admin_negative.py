@@ -38,7 +38,7 @@ class TestNegativeAdmin:
         Каждый случай выполняется отдельным подтестом.
         """
         for violation in username_violations:
-            with subtests.test(msg=f"username={violation.value}"):
+            with subtests.test(msg=f"имя пользователя={violation.value}"):
                 wrapper = await admin_facade.create_user(
                     UserGenerator.generate_invalid_user(username=violation.value),
                     strict=False,
@@ -61,7 +61,7 @@ class TestNegativeAdmin:
         Каждый случай выполняется отдельным подтестом.
         """
         for violation in password_violations:
-            with subtests.test(msg=f"password={violation.value}"):
+            with subtests.test(msg=f"пароль={violation.value}"):
                 wrapper = await admin_facade.create_user(
                     UserGenerator.generate_invalid_user(password=violation.value),
                     strict=False,

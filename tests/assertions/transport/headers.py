@@ -44,7 +44,7 @@ class HeadersAssertions(BaseAssertions):
             Self: Тот же объект проверок для цепочки вызовов.
         """
         normalized_key = key.lower()
-        msg = f"Header {key!r} is present"
+        msg = f"Заголовок {key!r} присутствует"
 
         with self.runner.step(msg):
             if normalized_key not in self._headers.items:
@@ -66,7 +66,7 @@ class HeadersAssertions(BaseAssertions):
             Self: Тот же объект проверок для цепочки вызовов.
         """
         normalized_key = key.lower()
-        msg = f"Header {key!r} is absent"
+        msg = f"Заголовок {key!r} отсутствует"
 
         with self.runner.step(msg):
             if normalized_key in self._headers.items:
@@ -91,7 +91,7 @@ class HeadersAssertions(BaseAssertions):
         normalized_key = key.lower()
         actual_value = self._headers.items.get(normalized_key)
         self.primitives.equals(
-            msg=f"Header {key!r} == {expected_value}",
+            msg=f"Заголовок {key!r} == {expected_value}",
             actual=actual_value,
             expected=expected_value,
         )
@@ -115,13 +115,13 @@ class HeadersAssertions(BaseAssertions):
         normalized_key = key.lower()
         actual_value = self._headers.items.get(normalized_key)
         self.primitives.is_not_none(
-            msg=f"Header {key!r} is present",
+            msg=f"Заголовок {key!r} присутствует",
             actual=actual_value,
         )
 
         if actual_value is not None:
             self.primitives.contains_text(
-                msg=f"Header {key!r} contains {expected_substring!r}",
+                msg=f"Заголовок {key!r} содержит {expected_substring!r}",
                 actual=actual_value,
                 expected_substring=expected_substring,
             )
@@ -148,7 +148,7 @@ class HeadersAssertions(BaseAssertions):
         """
         actual_model = type(expected).model_validate(self._headers.items)
         self.models.match(
-            msg="Headers match expected schema",
+            msg="Заголовки совпадают с ожидаемой схемой",
             actual=actual_model,
             expected=expected,
             exclude=exclude,

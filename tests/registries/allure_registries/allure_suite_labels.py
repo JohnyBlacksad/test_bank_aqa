@@ -10,4 +10,4 @@ class AllureSuite(StrEnum):
         API: Тесты уровня API.
     """
 
-    API = "API Tests"
+    API = "API-тесты"

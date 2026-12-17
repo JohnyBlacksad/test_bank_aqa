@@ -13,7 +13,7 @@ class AllureFeature(StrEnum):
         CREDIT: Кредитные операции.
     """
 
-    ADMIN = "Admin management"
-    AUTH = "Authentication & Authorization"
-    ACCOUNTS = "Bank Accounts & Transfers"
-    CREDIT = "Credit Operations"
+    ADMIN = "Управление пользователями"
+    AUTH = "Аутентификация и авторизация"
+    ACCOUNTS = "Банковские счета и переводы"
+    CREDIT = "Кредитные операции"

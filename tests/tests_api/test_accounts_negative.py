@@ -69,7 +69,7 @@ class TestNegativeAccounts:
         user_facade, account = authorized_account
 
         for violation in deposit_violations:
-            with subtests.test(msg=f"deposit amount={violation.value}"):
+            with subtests.test(msg=f"сумма пополнения={violation.value}"):
                 wrapper = await user_facade.account_deposit(
                     AccountDepositRequestSchema(
                         account_id=account.id,
@@ -97,7 +97,7 @@ class TestNegativeAccounts:
         user_facade, source, target = funded_accounts
 
         for violation in transfer_violations:
-            with subtests.test(msg=f"transfer amount={violation.value}"):
+            with subtests.test(msg=f"сумма перевода={violation.value}"):
                 wrapper = await user_facade.account_transfer(
                     AccountTransferRequestSchema(
                         from_account_id=source.id,

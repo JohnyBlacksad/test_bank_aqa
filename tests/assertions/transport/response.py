@@ -43,10 +43,10 @@ class ResponseAssertions[PayloadT](BaseAssertions):
             Self: Тот же объект проверок для цепочки вызовов.
         """
         self.primitives.is_true(
-            msg="Response is_success == True",
+            msg="Ответ: is_success == True",
             condition=self._wrapper.is_success,
         )
-        self.primitives.is_not_none(msg="Response data is present", actual=self._wrapper.data)
+        self.primitives.is_not_none(msg="Данные ответа присутствуют", actual=self._wrapper.data)
 
         return self
 
@@ -57,11 +57,11 @@ class ResponseAssertions[PayloadT](BaseAssertions):
             Self: Тот же объект проверок для цепочки вызовов.
         """
         self.primitives.is_false(
-            msg="Reponse is_success == False",
+            msg="Ответ: is_success == False",
             condition=self._wrapper.is_success,
         )
         self.primitives.is_none(
-            msg="Response data is None",
+            msg="Данные ответа отсутствуют",
             actual=self._wrapper.data,
         )
         return self
@@ -76,12 +76,12 @@ class ResponseAssertions[PayloadT](BaseAssertions):
             Self: Тот же объект проверок для цепочки вызовов.
         """
         self.primitives.is_not_none(
-            msg="Response error_message is present",
+            msg="Сообщение об ошибке присутствует",
             actual=self._wrapper.error_message,
         )
         if self._wrapper.error_message is not None:
             self.primitives.contains_text(
-                msg=f"Response error_message {expected_substring!r}",
+                msg=f"Сообщение об ошибке содержит {expected_substring!r}",
                 actual=self._wrapper.error_message,
                 expected_substring=expected_substring,
             )
@@ -117,12 +117,12 @@ class ResponseAssertions[PayloadT](BaseAssertions):
             VerificationError: Если метаданные не являются `HttpMetadata`.
         """
         self.primitives.is_instance(
-            msg="Transport metadata is HttpMetadata",
+            msg="Метаданные транспорта — HttpMetadata",
             actual=self._wrapper.metadata,
             expected_type=HttpMetadata,
         )
         if not isinstance(self._wrapper.metadata, HttpMetadata):
-            self.runner.fail(f"Expected HttpMetadata, got {type(self._wrapper.metadata).__name__}")
+            self.runner.fail(f"Ожидался HttpMetadata, получен {type(self._wrapper.metadata).__name__}")
 
         return HttpMetadataAssertions(
             subtests=self._subtests,

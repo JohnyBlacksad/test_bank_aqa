@@ -21,11 +21,11 @@ class AccountAssertions(BaseAssertions):
         Args:
             actual: Ответ создания аккаунта.
         """
-        self.primitives.is_instance(msg="Account ID is int", actual=actual.id, expected_type=int)
-        self.primitives.gt(msg="Account ID > 0", actual=actual.id, min_value=0)
-        self.primitives.is_not_none(msg="Account number is present", actual=actual.number)
-        self.primitives.gt(msg="Account number is not empty", actual=len(actual.number), min_value=0)
-        self.primitives.is_true(msg="New account balance is non-negative", condition=actual.balance >= Decimal(0))
+        self.primitives.is_instance(msg="ID аккаунта — целое число", actual=actual.id, expected_type=int)
+        self.primitives.gt(msg="ID аккаунта > 0", actual=actual.id, min_value=0)
+        self.primitives.is_not_none(msg="Номер аккаунта присутствует", actual=actual.number)
+        self.primitives.gt(msg="Номер аккаунта не пустой", actual=len(actual.number), min_value=0)
+        self.primitives.is_true(msg="Баланс нового аккаунта неотрицателен", condition=actual.balance >= Decimal(0))
 
     def deposit_applied(
         self,
@@ -41,7 +41,7 @@ class AccountAssertions(BaseAssertions):
             previos_balance: Баланс до пополнения.
         """
         self.primitives.equals(
-            msg=f"Balance increased by deposit {deposited_amount}",
+            msg=f"Баланс вырос на сумму пополнения {deposited_amount}",
             actual=actual.balance,
             expected=previos_balance + deposited_amount,
         )
@@ -66,17 +66,17 @@ class AccountAssertions(BaseAssertions):
             previous_from_balace: Баланс отправителя до перевода.
         """
         self.primitives.equals(
-            msg="From account ID echoed",
+            msg="ID счёта-отправителя подтверждён",
             actual=actual.from_account_id,
             expected=expected_from_id,
         )
         self.primitives.equals(
-            msg="To account ID echoed",
+            msg="ID счёта-получателя подтверждён",
             actual=actual.to_account_id,
             expected=expected_to_id,
         )
         self.primitives.equals(
-            msg=f"From balance decreased by {amount}",
+            msg=f"Баланс отправителя уменьшился на {amount}",
             actual=actual.from_account_id_balance,
             expected=previous_from_balace - amount,
         )
@@ -94,7 +94,7 @@ class AccountAssertions(BaseAssertions):
         """
         actual_types = {tx.type for tx in actual.transactions}
         self.collections.subset(
-            msg=f"Transactions contain types {sorted(expected_types)}",
+            msg=f"Среди транзакций есть типы {sorted(expected_types)}",
             actual=actual_types,
             expected=expected_types,
         )
@@ -107,7 +107,7 @@ class AccountAssertions(BaseAssertions):
             expected: Ожидаемое количество транзакций.
         """
         self.collections.has_length(
-            msg=f"Transactions count == {expected}",
+            msg=f"Количество транзакций == {expected}",
             items=actual.transactions,
             expected_len=expected,
         )
@@ -127,7 +127,7 @@ class AccountAssertions(BaseAssertions):
         """
         actual_ops = sorted((tx.type, tx.amount) for tx in actual.transactions)
         self.primitives.equals(
-            msg="Transactions match expected operations",
+            msg="Транзакции совпадают с ожидаемыми операциями",
             actual=actual_ops,
             expected=sorted(expected),
         )

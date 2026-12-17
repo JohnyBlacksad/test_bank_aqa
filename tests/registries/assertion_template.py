@@ -18,15 +18,15 @@ class PrimitiveFailureTemplate(StrEnum):
         SUBSTRING_NOT_FOUND: Подстрока не найдена в строке.
     """
 
-    NOT_EQUAL = "{msg}\nExpected: {expected!r}\nActual: {actual!r}"
-    NOT_GREATER_THAN = "{msg}\nExpected > {min_value!r}, actual: {actual!r}"
-    NOT_GREATER_OR_EQUAL = "{msg}\nExpected >= {min_value!r}, actual: {actual!r}"
-    NOT_LESS_OR_EQUAL = "{msg}\nExpected <= {max_value!r}, actual: {actual!r}"
-    NOT_IN_RANGE = "{msg}\nExpected value in [{min_value!r}, {max_value!r}], actual: {actual!r}"
-    EXPECTED_VALUE_GOT_NONE = "{msg}\nExpected value, got None"
-    EXPECTED_NONE_GOT_VALUE = "{msg}\nExpected None, got {actual!r}"
-    WRONG_TYPE = "{msg}\nExpected type {expected_type}, got {actual_type}"
-    SUBSTRING_NOT_FOUND = "{msg}\nSubstring {substring!r} not found in {actual!r}"
+    NOT_EQUAL = "{msg}\nОжидалось: {expected!r}\nФактически: {actual!r}"
+    NOT_GREATER_THAN = "{msg}\nОжидалось > {min_value!r}, фактически: {actual!r}"
+    NOT_GREATER_OR_EQUAL = "{msg}\nОжидалось >= {min_value!r}, фактически: {actual!r}"
+    NOT_LESS_OR_EQUAL = "{msg}\nОжидалось <= {max_value!r}, фактически: {actual!r}"
+    NOT_IN_RANGE = "{msg}\nОжидалось значение в [{min_value!r}, {max_value!r}], фактически: {actual!r}"
+    EXPECTED_VALUE_GOT_NONE = "{msg}\nОжидалось значение, получено `None`"
+    EXPECTED_NONE_GOT_VALUE = "{msg}\nОжидалось `None`, получено {actual!r}"
+    WRONG_TYPE = "{msg}\nОжидался тип {expected_type}, получен {actual_type}"
+    SUBSTRING_NOT_FOUND = "{msg}\nПодстрока {substring!r} не найдена в {actual!r}"
 
 
 class CollectionFailureTemplate(StrEnum):
@@ -39,16 +39,16 @@ class CollectionFailureTemplate(StrEnum):
         NOT_CONTAINS_ITEM: Неожиданный элемент присутствует в коллекции.
     """
 
-    SUBSET_MISSING = "{msg}\nElements not found: {diff!r}"
-    WRONG_LENGTH = "{msg}\nExpected length: {expected_len}, actual: {actual_len}"
-    PREDICATE_FAILED = "{msg}\nFailed for {failed_count} of {total_count} elements: {failed!r}"
+    SUBSET_MISSING = "{msg}\nНе найдены элементы: {diff!r}"
+    WRONG_LENGTH = "{msg}\nОжидалась длина: {expected_len}, фактически: {actual_len}"
+    PREDICATE_FAILED = "{msg}\nПровалилось {failed_count} из {total_count} элементов: {failed!r}"
     NOT_CONTAINS_ITEM = "{msg}\nЭлемент {item!r} присутствует в коллекции"
 
 
 class ModelFailureTemplate(StrEnum):
     """Шаблон сообщения о расхождении полей моделей."""
 
-    FIELDS_MISMATCH = "{msg}\nFields error: {fields}"
+    FIELDS_MISMATCH = "{msg}\nПоля с расхождением: {fields}"
 
 
 class DiffMarker(StrEnum):
@@ -58,7 +58,7 @@ class DiffMarker(StrEnum):
         MISSING_FIELD: Поле есть только в одной из моделей.
     """
 
-    MISSING_FIELD = "[MISSING]"
+    MISSING_FIELD = "[НЕТ ПОЛЯ]"
 
 
 class AllureAttachmentName(StrEnum):
@@ -70,9 +70,9 @@ class AllureAttachmentName(StrEnum):
         DIFF_JSON: Дифф ожидаемых и фактических данных.
     """
 
-    EXPECTED_JSON = "Expected JSON"
-    ACTUAL_JSON = "Actual JSON"
-    DIFF_JSON = "Diff (expected vs actual)"
+    EXPECTED_JSON = "Ожидаемый JSON"
+    ACTUAL_JSON = "Фактический JSON"
+    DIFF_JSON = "Дифф (ожидаемое против фактического)"
 
 
 class HeaderFailureTemplate(StrEnum):
@@ -83,5 +83,5 @@ class HeaderFailureTemplate(StrEnum):
         KEY_PRESENT: Заголовок присутствует, хотя не должен.
     """
 
-    KEY_MISSING = "{msg}\nHeader {key!r} not found. Available headers:\n{available_keys}"
-    KEY_PRESENT = "{msg}\nHeader {key!r} should not be present, got:\n{actual!r}"
+    KEY_MISSING = "{msg}\nЗаголовок {key!r} не найден. Доступные заголовки:\n{available_keys}"
+    KEY_PRESENT = "{msg}\nЗаголовок {key!r} не должен присутствовать, получен:\n{actual!r}"

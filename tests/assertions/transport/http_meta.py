@@ -51,7 +51,7 @@ class HttpMetadataAssertions(BaseAssertions):
             Self: Тот же объект проверок для цепочки вызовов.
         """
         self.primitives.equals(
-            msg=f"HTTP status == {expected_code.value}",
+            msg=f"HTTP-статус == {expected_code.value}",
             actual=self._meta.status_code,
             expected=expected_code,
         )
