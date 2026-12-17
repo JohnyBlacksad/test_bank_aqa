@@ -1,5 +1,6 @@
 """Генераторы корректных и некорректных данных пользователя."""
 
+import random
 from typing import ClassVar
 
 from faker import Faker
@@ -15,6 +16,7 @@ class UserGenerator:
     ровно одно правило валидации за раз.
     """
 
+    _RUSSIAN_ALPHA = "аАбБвВгГдДеЕёЁжЖзЗиИйЙкКлЛмМнНоОпПрРсСтТуУфФхХцЦчЧшШьЬщЩъЪэЭюЮяЯ"
     _faker: ClassVar[Faker] = Faker("en_US")
 
     @classmethod
@@ -85,6 +87,18 @@ class UserGenerator:
     def generate_username_with_forbidden_char(cls) -> str:
         """Имя пользователя с недопустимым символом `_`."""
         return f"{cls.generate_valid_username(length=10)}_"
+
+    @classmethod
+    def generate_username_with_russian_chars(cls) -> str:
+        """Имя пользователя с недопустимыми нелатинскими символами."""
+        return f"{cls.generate_valid_username(length=10)}{''.join(random.choices(cls._RUSSIAN_ALPHA, k=2))}"
+
+    @classmethod
+    def generate_password_with_russian_chars(cls) -> str:
+        """Пароль с недопустимыми нелатинскими символами."""
+        return f"{cls._faker.password(length=9, special_chars=True, digits=True, upper_case=True, lower_case=True)}{
+            ''.join(random.choices(cls._RUSSIAN_ALPHA, k=2))
+        }"
 
     @classmethod
     def generate_password_of_length(cls, length: int) -> str:
