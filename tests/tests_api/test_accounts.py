@@ -6,7 +6,11 @@ import allure
 import pytest
 
 from api.application.user_facade import UserFacade
-from api.domain.models.accounts_schema import AccountTransferRequestSchema
+from api.domain.models.accounts_schema import (
+    AccountDepositRequestSchema,
+    AccountTransferRequestSchema,
+    CreateAccountResponseSchema,
+)
 from api.domain.models.admin_schema import CreateUserResponseSchema
 from api.registries.transaction_types import TransactionType
 from tests.assertions.domain.account_assertions import AccountAssertions
@@ -14,6 +18,7 @@ from tests.decorators import marks
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
+from tests.registries.limits import BankLimits
 from tests.registries.markers.common_markers import TestMarker
 from tests.types import AuthorizedUser, FundedAccounts
 
@@ -77,4 +82,60 @@ class TestAccounts:
             msg=f"Баланс peer увеличился на {transfer_amount}",
             actual=peer_history.balance,
             expected=peer_account.balance + transfer_amount,
+        )
+
+    @allure.story(AllureStory.ACCOUNT_DEPOSIT)
+    @allure.title("Проверка минимальной суммы пополнения счета")
+    @pytest.mark.asyncio
+    async def test_min_deposit_limit_account(
+        self,
+        authorized_account: tuple[UserFacade, CreateAccountResponseSchema],
+        account_assertions: AccountAssertions,
+    ) -> None:
+        """Проверка границы значения минимальной суммы пополнения баланса.
+
+        При пополнении на минимально допустимое значение ожидаем успешный ответ
+        и корректное отображение баланса после пополнения.
+        """
+        user, account = authorized_account
+        amount = BankLimits.DEPOSIT_AMOUNT.min
+        response = await user.account_deposit(
+            AccountDepositRequestSchema(
+                account_id=account.id,
+                amount=amount,
+            )
+        )
+
+        account_assertions.deposit_applied(
+            actual=response,
+            deposited_amount=amount,
+            previos_balance=account.balance,
+        )
+
+    @allure.story(AllureStory.ACCOUNT_DEPOSIT)
+    @allure.title("Проверка максимальной суммы пополнения счета")
+    @pytest.mark.asyncio
+    async def test_max_deposit_limit_account(
+        self,
+        authorized_account: tuple[UserFacade, CreateAccountResponseSchema],
+        account_assertions: AccountAssertions,
+    ) -> None:
+        """Проверка границы значения максимальной суммы пополнения баланса.
+
+        При пополнении на максимально допустимое значение ожидаем успешный ответ
+        и корректное отображение баланса после пополнения.
+        """
+        user, account = authorized_account
+        amount = BankLimits.DEPOSIT_AMOUNT.max
+        response = await user.account_deposit(
+            AccountDepositRequestSchema(
+                account_id=account.id,
+                amount=amount,
+            )
+        )
+
+        account_assertions.deposit_applied(
+            actual=response,
+            deposited_amount=amount,
+            previos_balance=account.balance,
         )
