@@ -50,7 +50,7 @@ jobs:
         run: |
           for i in $(seq 1 15); do
             echo "=== RUN $i ==="
-            poe test-parallel || exit 1
+            uv run poe test-parallel || exit 1
           done
 
       - name: Get Allure history
