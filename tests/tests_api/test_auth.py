@@ -51,7 +51,7 @@ class TestAuthenticate:
         )
 
     @allure.story(AllureStory.LOGIN)
-    @allure.title("Аавторизация пользователя возвращает его роль")
+    @allure.title("Авторизация пользователя возвращает его роль")
     @pytest.mark.asyncio
     @pytest.mark.parametrize(
         "role",
@@ -66,11 +66,10 @@ class TestAuthenticate:
         role: UserRole,
         user_assertions: UserAssertions,
     ) -> None:
-        """Проверяет вход и поль в ответе для не-админских ролей.
+        """Проверяет вход и роль в ответе для не-админских ролей.
 
-        Ответ авторизации проверяется явно, сравнивая роль переданную
-        при создания пользователя и роль вернувшуюся при авторизации
-        созданного пользователя.
+        Ответ авторизации проверяется явно: роль, переданная при создании
+        пользователя, должна вернуться при его авторизации.
         """
         payload = UserGenerator.generate_valid_user(user_role=role)
         user = await admin_facade.create_user(request=payload)

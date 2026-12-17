@@ -74,7 +74,7 @@ class TestAccounts:
         )
 
         account_assertions.primitives.equals(
-            msg=f"Peer balance increased by {transfer_amount}",
+            msg=f"Баланс peer увеличился на {transfer_amount}",
             actual=peer_history.balance,
             expected=peer_account.balance + transfer_amount,
         )

@@ -69,7 +69,7 @@ class TestNegativeCredit:
         user_facade, account = credit_account
 
         for violation in credit_amount_violation:
-            with subtests.test(msg=f"credit amount={violation.value}"):
+            with subtests.test(msg=f"сумма кредита={violation.value}"):
                 wrapper = await user_facade.create_credit(
                     CreateCreditRequestSchema(
                         account_id=account.id,
@@ -99,7 +99,7 @@ class TestNegativeCredit:
         user_facade, account = credit_account
 
         for violation in credit_term_violation:
-            with subtests.test(msg=f"credit term={violation.value}"):
+            with subtests.test(msg=f"срок кредита={violation.value}"):
                 wrapper = await user_facade.create_credit(
                     CreateCreditRequestSchema(
                         account_id=account.id,

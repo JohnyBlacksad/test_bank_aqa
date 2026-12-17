@@ -123,4 +123,4 @@ class TestAdmin:
         cleanup_users.append(response.id)
 
         admin_assertions.user_created(actual=response, expected_payload=payload)
-        admin_assertions.primitives.equals(msg=f"Created role == {role.value}", actual=response.role, expected=role)
+        admin_assertions.primitives.equals(msg=f"Созданная роль == {role.value}", actual=response.role, expected=role)
