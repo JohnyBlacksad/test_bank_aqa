@@ -1,0 +1,174 @@
+INFO     bank.trace:tracer.py:71 >>> POST auth/token/login trace_id=99bd7562f51f40e6a84d25a12afe40f7 params=- headers={"X-Request-Id": "99bd7562f51f40e6a84d25a12afe40f7"} body={"username": "admin", "password": "***"}
+INFO     bank.trace:tracer.py:90 <<< 200 trace_id=99bd7562f51f40e6a84d25a12afe40f7 elapsed=545.9 ms headers={"server": "nginx", "content-type": "application/json", "transfer-encoding": "chunked", "connection": "keep-alive", "x-powered-by": "PHP/8.4.23", "cache-control": "no-cache, private", "date": "Thu, 17 Dec 2026 13:19:53 GMT", "x-robots-tag": "noindex"} body={"token": "***", "user": {"username": "admin", "role": "ROLE_ADMIN"}}
+INFO     bank.trace:tracer.py:71 >>> POST admin/create trace_id=343a2fcaea1c47d0b1f73d850e73cc6f params=- headers={"X-Request-Id": "343a2fcaea1c47d0b1f73d850e73cc6f", "Authorization": "***"} body={"username": "OzfKMVp883", "password": "***", "role": "ROLE_USER"}
+INFO     bank.trace:tracer.py:90 <<< 200 trace_id=343a2fcaea1c47d0b1f73d850e73cc6f elapsed=522.3 ms headers={"server": "nginx", "content-type": "application/json", "transfer-encoding": "chunked", "connection": "keep-alive", "x-powered-by": "PHP/8.4.23", "cache-control": "no-cache, private", "date": "Thu, 17 Dec 2026 13:19:53 GMT", "x-robots-tag": "noindex"} body={"id": 22, "username": "OzfKMVp883", "password": "***", "role": "ROLE_USER"}
+INFO     bank.trace:tracer.py:71 >>> POST auth/token/login trace_id=7b2f68f255264b018ace9c00bd40c8cf params=- headers={"X-Request-Id": "7b2f68f255264b018ace9c00bd40c8cf"} body={"username": "OzfKMVp883", "password": "***"}
+INFO     bank.trace:tracer.py:90 <<< 200 trace_id=7b2f68f255264b018ace9c00bd40c8cf elapsed=546.2 ms headers={"server": "nginx", "content-type": "application/json", "transfer-encoding": "chunked", "connection": "keep-alive", "x-powered-by": "PHP/8.4.23", "cache-control": "no-cache, private", "date": "Thu, 17 Dec 2026 13:19:54 GMT", "x-robots-tag": "noindex"} body={"token": "***", "user": {"username": "OzfKMVp883", "role": "ROLE_USER"}}
+INFO     bank.trace:tracer.py:71 >>> POST account/create trace_id=6cd24da81a5849cb9135690247ca44ff params=- headers={"X-Request-Id": "6cd24da81a5849cb9135690247ca44ff", "Authorization": "***"} body=-
+INFO     bank.trace:tracer.py:90 <<< 201 trace_id=6cd24da81a5849cb9135690247ca44ff elapsed=30.7 ms headers={"server": "nginx", "content-type": "application/json", "transfer-encoding": "chunked", "connection": "keep-alive", "x-powered-by": "PHP/8.4.23", "cache-control": "no-cache, private", "date": "Thu, 17 Dec 2026 13:19:54 GMT", "x-robots-tag": "noindex"} body={"id": 19, "number": "3291936", "balance": 0}
+INFO     bank.trace:tracer.py:71 >>> POST credit/request trace_id=4a0cd9e4f2e143768d199fc0fb34b66f params=- headers={"X-Request-Id": "4a0cd9e4f2e143768d199fc0fb34b66f", "Authorization": "***"} body={"accountId": 19, "amount": 9137.0, "termMonths": 1}
+INFO     bank.trace:tracer.py:90 <<< 403 trace_id=4a0cd9e4f2e143768d199fc0fb34b66f elapsed=93.0 ms headers={"server": "nginx", "content-type": "text/html; charset=UTF-8", "transfer-encoding": "chunked", "connection": "keep-alive", "x-powered-by": "PHP/8.4.23", "x-debug-exception": "Forbidden%3A%20ROLE_CREDIT%20access%20required", "x-debug-exception-file": "%2Fvar%2Fwww%2Fhtml%2Fvendor%2Fsymfony%2Fsecurity-http%2FEventListener%2FIsGrantedAttributeListener.php:68", "vary": "Accept", "cache-control": "no-cache, private", "date": "Thu, 17 Dec 2026 13:19:54 GMT", "x-robots-tag": "noindex"} body=<!-- Forbidden: ROLE_CREDIT access required (403 Forbidden) -->
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="robots" content="noindex,nofollow" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>Forbidden: ROLE_CREDIT access required (403 Forbidden)</title>
+        <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAgCAYAAAABtRhCAAADVUlEQVRIx82XX0jTURTHLYPyqZdefQx66CEo80+aYpoIkqzUikz6Z5klQoWUWYRIJYEUGpQ+lIr9U5dOTLdCtkmWZis3rbnC5fw/neYW002307mX/cZvP3/7o1PwwOdh95x7vnf39zvnd29AgBer2xO6DclAXiMqZAqxIiNIN/IYSUS2BPhjmGATchUxI+ADWiRhpWK7HKuHFVBFdmU5YvnI4grFGCaReF/EBH4KsZlGgj2JBTuCYBWRIYF8YoEOJ6wBt/gEs7mBbyOjQXruPLSdOgPCiEiPSUUHDoL8Ug5IUo9B/d5wrt+G7OAKNrODPuVdB6vRCIzN6SdBlpW9RIgk/1FeAXabzRlrUPVCS/JhbmwudztnGeeH9AyXBIwtmM3wLinZJZHifjHw2V+NBoRh+9ixQrbgbnaSIcl7cGea6hoXQbNe7za241oeO5Z0p42M4BV2EqP2D50wo+6HzvwC6C4sApNOR8cmOrtcnhtj2kYRyC9eBvXzKrBZrXSs72kFd1t3MoKVbMekQkEnSNKOO8fac3LpmK6l1TlGtsxmsdKFsecPYgwxst0cwROMYDXboSotg0WLBRqjY51jLYcENElXwW2XJKPydvoI2GN9T8rBtrAArYIUruBJXkFheCQYlCpQP6uk5dAQFQNaUROMSGVQFxLmkoQsxDJrhLbTZ+nvVsERME9MgPJRKV/58AsyomTSzE813WLFvWK++qI0xSfQl8k8Pg46sYRuv5t6dS+4RqxDwaa4BGjYH+NTQvKScIp9+YL/hoZh3jDtLRHtt2C3g6bmhX+CpsFBWg7ilDSPgj0lD2ncr5ev/BP8VvyAJhqVyZeUhPOrEhEFxgEtjft846Z/guQTNT89Q5P9flMLoth4F7808wKtWWKzAwNQHxrh/1vaid2F+XpYTSbQf1XA2McOmOpROnvpvMEA4tSjq1cW0sws2gCYxswY6TKkvzYnJq1NHZLnRU4BX+4U0uburvusu8Kv8iHY7qefkM4IFngJHEOUXmLEPgiGsI8YnlZILit3vSSLRTQe/MPIZva5pshNIEmyFQlCvruJKXPkCEfmePzkphXHdzZNQdoRI9KPlBAxlj/I8U97ERPS5bjGbWDFbEdqHVe5caTBeZZx2H/IMvzeN15yoQAAAABJRU5ErkJggg==" />
+        <style>/* This file is based on WebProfilerBundle/Resources/views/Profiler/profiler.css.twig.
+   If you make any change in this file, verify the same change is needed in the other file. */
+:root {
+    --font-sans-serif: Helvetica, Arial, sans-serif;
+    --page-background: #f9f9f9;
+    --color-text: #222;
+    /* when updating any of these colors, do the same in toolbar.css.twig */
+    --color-success: #4f805d;
+    --color-warning: #a46a1f;
+    --color-error: #b0413e;
+    --color-muted: #999;
+    --tab-background: #f0f0f0;
+    --tab-border-color: #e5e5e5;
+    --tab-active-border-color: #d4d4d4;
+    --tab-color: #444;
+    --tab-active-background: #fff;
+    --tab-active-color: var(--color-text);
+    --tab-disabled-background: #f5f5f5;
+    --tab-disabled-color: #999;
+    --selected-badge-background: #e5e5e5;
+    --selected-badge-color: #525252;
+    --selected-badge-shadow: inset 0 0 0 1px #d4d4d4;
+    --selected-badge-warning-background: #fde496;
+    --selected-badge-warning-color: #785b02;
+    --selected-badge-warning-shadow: inset 0 0 0 1px #e6af05;
+    --selected-badge-danger-background: #FCE9ED;
+    --selected-badge-danger-color: #83122A;
+    --selected-badge-danger-shadow: inset 0 0 0 1px #F5B8C5;
+    --metric-value-background: #fff;
+    --metric-value-color: inherit;
+    --metric-unit-color: #999;
+    --metric-label-background: #e0e0e0;
+    --metric-label-color: inherit;
+    --table-border: #e0e0e0;
+    --table-background: #fff;
+    --table-header: #e0e0e0;
+    --trace-selected-background: #F7E5A1;
+    --tree-active-background: #F7E5A1;
+    --exception-title-color: var(--base-2);
+    --shadow: 0px 0px 1px rgba(128, 128, 128, .2);
+    --border: 1px solid #e0e0e0;
+    --background-error: var(--color-error);
+    --highlight-comment: #969896;
+    --highlight-default: #222222;
+    --highlight-keyword: #a71d5d;
+    --highlight-string: #183691;
+    --base-0: #fff;
+    --base-1: #f5f5f5;
+    --base-2: #e0e0e0;
+    --base-3: #ccc;
+    --base-4: #666;
+    --base-5: #444;
+    --base-6: #222;
+}
+
+.theme-dark {
+    --page-background: #36393e;
+    --color-text: #e0e0e0;
+    --color-muted: #777;
+    --color-error: #f76864;
+    --tab-background: #404040;
+    --tab-border-color: #737373;
+    --tab-active-border-color: #171717;
+    --tab-color: var(--color-text);
+    --tab-active-background: #d4d4d4;
+    --tab-active-color: #262626;
+    --tab-disabled-background: var(--page-background);
+    --tab-disabled-color: #a3a3a3;
+    --selected-badge-background: #555;
+    --selected-badge-color: #ddd;
+    --selected-badge-shadow: none;
+    --selected-badge-warning-background: #fcd55f;
+    --selected-badge-warning-color: #785b02;
+    --selected-badge-warning-shadow: inset 0 0 0 1px #af8503;
+    --selected-badge-danger-background: #B41939;
+    --selected-badge-danger-color: #FCE9ED;
+    --selected-badge-danger-shadow: none;
+    --metric-value-background: #555;
+    --metric-value-color: inherit;
+    --metric-unit-color: #999;
+    --metric-label-background: #777;
+    --metric-label-color: #e0e0e0;
+    --trace-selected-background: #5d5227cc;
+    --table-border: #444;
+    --table-background: #333;
+    --table-header: #555;
+    --info-background: rgba(79, 148, 195, 0.5);
+    --tree-active-background: var(--metric-label-background);
+    --exception-title-color: var(--base-2);
+    --shadow: 0px 0px 1px rgba(32, 32, 32, .2);
+    --border: 1px solid #666;
+    --background-error: #b0413e;
+    --highlight-comment: #dedede;
+    --highlight-default: var(--base-6);
+    --highlight-keyword: #de8986;
+    --highlight-string: #70a6fd;
+    --base-0: #2e3136;
+    --base-1: #444;
+    --base-2: #666;
+    --base-3: #666;
+    --base-4: #666;
+    --base-5: #e0e0e0;
+    --base-6: #f5f5f5;
+    --card-label-background: var(--tab-active-background);
+    --card-label-color: var(--tab-active-color);
+}
+
+html{font-family:sans-serif;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%}body{margin:0}article,aside,details,figcaption,figure,footer,header,hgroup,main,menu,nav,section{display:block}audio,canvas,progress,video{display:inline-block;vertical-align:baseline}audio:not([controls]){display:none;height:0}[hidden],template{display:none}a{background-color:transparent}a:active,a:hover{outline:0}abbr[title]{border-bottom:1px dotted}b,strong{font-weight:700}dfn{font-style:italic}h1{margin:.67em 0;font-size:2em}mark{color:#000;background:#ff0}small{font-size:80%}sub,sup{position:relative;font-size:75%;line-height:0;vertical-align:baseline}sup{top:-.5em}sub{bottom:-.25em}img{border:0}svg:not(:root){overflow:hidden}figure{margin:1em 40px}hr{height:0;-webkit-box-sizing:content-box;-moz-box-sizing:content-box;box-sizing:content-box}pre{overflow:auto}code,kbd,pre,samp{font-family:monospace,monospace;font-size:1em}button,input,optgroup,select,textarea{margin:0;font:inherit;color:inherit}button{overflow:visible}button,select{text-transform:none}button,html input[type="button"],input[type="reset"],input[type="submit"]{-webkit-appearance:button;cursor:pointer}button[disabled],html input[disabled]{cursor:default}button::-moz-focus-inner,input::-moz-focus-inner{padding:0;border:0}input{line-height:normal}input[type="checkbox"],input[type="radio"]{-webkit-box-sizing:border-box;-moz-box-sizing:border-box;box-sizing:border-box;padding:0}input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-outer-spin-button{height:auto}input[type="search"]{-webkit-box-sizing:content-box;-moz-box-sizing:content-box;box-sizing:content-box;-webkit-appearance:textfield}input[type="search"]::-webkit-search-cancel-button,input[type="search"]::-webkit-search-decoration{-webkit-appearance:none}fieldset{padding:.35em .625em .75em;margin:0 2px;border:1px solid silver}legend{padding:0;border:0}textarea{overflow:auto}optgroup{font-weight:700}table{border-spacing:0;border-collapse:collapse}td,th{padding:0}summary{cursor: pointer}
+
+html {
+    /* always display the vertical scrollbar to avoid jumps when toggling contents */
+    overflow-y: scroll;
+}
+body { background-color: var(--page-background); color: var(--base-6); font: 14px/1.4 Helvetica, Arial, sans-serif; padding-bottom: 45px; }
+
+a { cursor: pointer; text-decoration: none; }
+a:hover { text-decoration: underline; }
+abbr[title] { border-bottom: none; cursor: help; text-decoration: none; }
+
+code, pre { font: 13px/1.5 Consolas, Monaco, Menlo, "Ubuntu Mono", "Liberation Mono", monospace; }
+
+table, tr, th, td { background: var(--base-0); border-collapse: collapse; vertical-align: top; }
+table { background: var(--base-0); border: var(--border); box-shadow: 0px 0px 1px rgba(128, 128, 128, .2); margin: 1em 0; width: 100%; }
+table th, table td { border: solid var(--base-2); border-width: 1px 0; padding: 8px 10px; }
+table th { background-color: var(--base-2); font-weight: bold; text-align: left; }
+
+.m-t-5 { margin-top: 5px; }
+.hidden-xs-down { display: none; }
+.block { display: block; }
+.full-width { width: 100%; }
+.hidden { display: none; }
+.prewrap { white-space: pre-wrap; }
+.nowrap { white-space: nowrap; }
+.newline { display: block; }
+.break-long-words { word-wrap: break-word; overflow-wrap: break-word; -webkit-hyphens: auto; -moz-hyphens: auto; hyphens: auto; hyphenate-character: ''; min-width: 0; }
+.text-small { font-size: 12px !important; }
+.text-muted { color: #999; }
+.text-bold { font-weight: bold; }
+.empty { border: 4px dashed var(--base-2); color: #999; margin: 1em 0; padding: .5em 2em; }
+
+.status-success { background: rgba(94, 151, 110, 0.3); }
+.status-warning { background: rgba(240, 181, 24, 0.3); }
+.status-error { background: rgba(176, 65, 62, 0.2); }
+.status-success td, .status-warning td, .status-error td { background: transparent; }
+tr.status-error td, tr.status-warning td { border-bottom: 1px solid var(--base-2); border-top: 1px solid var(--base-2); }
+.status-warning .colored { color: #A46A1F; }
+.status-error .colored  { color: var(--color-error); }
+
+.sf-toggle { cursor: pointer; position: relative; }
+.sf-toggle-content { -moz-transition: display .25s ease; -webkit-transition: display .25s ease; transition: display .25s ease; }
+.sf-toggle-content.sf-toggle-hidden { display: none; }
+.sf-toggle-content.sf-toggle-visible { display: block; }
+thead.sf-toggle-content.sf-toggle-visible, tbody.sf-toggle-content.sf-toggle-visible { display: table-row-group; }
+.sf-toggle-off .icon-close, .sf-toggle-on .icon-open { d... (truncated, 159189 chars)
+INFO     bank.trace:tracer.py:71 >>> DELETE admin/users/22 trace_id=d8332495d00046cfa5a2a860b274b7b0 params=- headers={"X-Request-Id": "d8332495d00046cfa5a2a860b274b7b0", "Authorization": "***"} body=-
+INFO     bank.trace:tracer.py:90 <<< 200 trace_id=d8332495d00046cfa5a2a860b274b7b0 elapsed=26.8 ms headers={"server": "nginx", "content-type": "application/json", "transfer-encoding": "chunked", "connection": "keep-alive", "x-powered-by": "PHP/8.4.23", "cache-control": "no-cache, private", "date": "Thu, 17 Dec 2026 13:19:54 GMT", "x-robots-tag": "noindex"} body={"message": "User deleted successfully"}
