@@ -7,6 +7,7 @@ import pytest
 
 from api.domain.models.accounts_schema import AccountDepositRequestSchema
 from api.domain.models.credit_models import CreateCreditRequestSchema, RepayCreditRequestSchema
+from tests.assertions.domain.credit_assertions import CreditAssertions
 from tests.decorators import marks
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
@@ -126,6 +127,49 @@ class TestNegativeCredit:
 
         wrapper = await user_facade.create_credit(request, strict=False)
         response_assertions(wrapper).has_error(CreditErrors.ONE_ACTIVE_CREDIT)
+
+    @allure.story(AllureStory.CREDIT_REQUEST)
+    @allure.title("Кредит на втором счёте отклоняется при активном первом")
+    @pytest.mark.asyncio
+    async def test_credit_on_second_account_rejected(
+        self,
+        active_credit: ActiveCredit,
+        credit_amount: Decimal,
+        credit_term_months: int,
+        response_assertions: CreditRequestAssertions,
+        credit_assertions: CreditAssertions,
+    ) -> None:
+        """Проверяет, что лимит кредита действует на пользователя, а не на счёт.
+
+        Кредит запрашивается на новый счёт того же пользователя. Отказ
+        подтверждает, что ограничение привязано к пользователю; история
+        остаётся с единственным кредитом.
+        """
+        user_facade, _, _, credit = active_credit
+
+        second_account = await user_facade.account_create()
+
+        wrapper = await user_facade.create_credit(
+            CreateCreditRequestSchema(
+                account_id=second_account.id,
+                amount=credit_amount,
+                term_months=credit_term_months,
+            ),
+            strict=False,
+        )
+
+        response_assertions(wrapper).has_error(CreditErrors.ONE_ACTIVE_CREDIT)
+
+        history = await user_facade.get_credit_history()
+        credit_assertions.history_contains_credit_id(
+            actual=history,
+            expected_credit_id=credit.credit_id,
+        )
+        credit_assertions.collections.has_length(
+            msg="В истории кредита ровно один кредит",
+            items=history.credits,
+            expected_len=1,
+        )
 
     @allure.story(AllureStory.CREDIT_REPAYMENT)
     @allure.title("Частичное погашение отклоняется")

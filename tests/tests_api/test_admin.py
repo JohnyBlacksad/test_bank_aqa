@@ -104,7 +104,7 @@ class TestAdmin:
     @pytest.mark.parametrize(
         "role",
         [UserRole.USER, UserRole.CREDIT_USER],
-        ids=["ROLE_USER", "ROLE_CREDIT_USER"],
+        ids=["ROLE_USER", "ROLE_CREDIT_SECRET"],
     )
     async def test_create_user_with_role_keeps_role(
         self,

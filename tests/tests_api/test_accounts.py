@@ -50,7 +50,8 @@ class TestAccounts:
         """Проверяет внешний перевод и его отражение у получателя.
 
         Отправитель и получатель разные пользователи. История получателя
-        обязана содержать входящий перевод, а его баланс - вырасти на сумму перевода.
+        обязана содержать входящий перевод с положительной суммой, а его баланс -
+        вырасти на сумму перевода. Знак `amount` подтверждён живым API.
         """
         user_facade, source, _ = funded_accounts
         peer_facade, _ = peer_user
@@ -67,9 +68,9 @@ class TestAccounts:
 
         peer_history = await peer_facade.account_transactions(account_id=peer_account.id)
 
-        account_assertions.transactions_contain_types(
+        account_assertions.transactions_match_operations(
             actual=peer_history,
-            expected_types={TransactionType.TRANSFER_IN},
+            expected=[(TransactionType.TRANSFER_IN, transfer_amount)],
         )
 
         account_assertions.primitives.equals(
