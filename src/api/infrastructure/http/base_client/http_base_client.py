@@ -104,7 +104,7 @@ class HttpBaseClient(BaseTransport[httpx.Response]):
         except httpx.RequestError as exc:
             self._tracer.log_error(method=method, url=url, exc=exc)
             raise TransportConnectionError(
-                message=f"HTTP request failed: {exc}",
+                message=f"HTTP request failed: {type(exc).__name__}: {exc}",
                 operation=f"{method} {url}",
                 details={"url": str(exc.request.url) if exc.request else url, "trace_id": trace_id},
             ) from exc
