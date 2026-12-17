@@ -3,6 +3,7 @@
 import allure
 import pytest
 
+from api.application.admin_facade import AdminFacade
 from api.application.user_facade import UserFacade
 from api.domain.models.auth_schema import AuthUserRequestSchema
 from api.platform.config import ApiSettings
@@ -13,6 +14,7 @@ from tests.registries.allure_registries.allure_feature_labels import AllureFeatu
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
 from tests.registries.markers.common_markers import TestMarker
+from tests.utils.generators.user_generator import UserGenerator
 
 
 @allure.suite(AllureSuite.API)
@@ -46,4 +48,43 @@ class TestAuthenticate:
             actual=response,
             expected_username=payload.username,
             expected_role=UserRole.ADMIN,
+        )
+
+    @allure.story(AllureStory.LOGIN)
+    @allure.title("Аавторизация пользователя возвращает его роль")
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "role",
+        [UserRole.USER, UserRole.CREDIT_USER],
+        ids=["ROLE_USER", "ROLE_CREDIT_SECRET"],
+    )
+    async def test_authorization_returns_user_role(
+        self,
+        admin_facade: AdminFacade,
+        user_facade: UserFacade,
+        cleanup_users: list[int],
+        role: UserRole,
+        user_assertions: UserAssertions,
+    ) -> None:
+        """Проверяет вход и поль в ответе для не-админских ролей.
+
+        Ответ авторизации проверяется явно, сравнивая роль переданную
+        при создания пользователя и роль вернувшуюся при авторизации
+        созданного пользователя.
+        """
+        payload = UserGenerator.generate_valid_user(user_role=role)
+        user = await admin_facade.create_user(request=payload)
+        cleanup_users.append(user.id)
+
+        response = await user_facade.authorization(
+            AuthUserRequestSchema(
+                username=payload.username,
+                password=payload.password,
+            )
+        )
+
+        user_assertions.auth.authenticated(
+            actual=response,
+            expected_username=payload.username,
+            expected_role=role,
         )
