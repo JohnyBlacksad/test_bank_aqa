@@ -5,6 +5,7 @@ import pytest
 
 from api.application.admin_facade import AdminFacade
 from api.domain.models.admin_schema import CreateUserRequestSchema, CreateUserResponseSchema
+from api.registries.user_role_dto import UserRole
 from tests.assertions.domain.admin_assertions import AdminAssertions
 from tests.decorators import marks
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
@@ -12,6 +13,7 @@ from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
 from tests.registries.markers.common_markers import TestMarker
 from tests.types import UserListAssertions
+from tests.utils.generators.user_generator import UserGenerator
 
 
 @allure.suite(AllureSuite.API)
@@ -95,3 +97,30 @@ class TestAdmin:
         admin_assertions.users_list_excludes(remaining_users, [user.id for user in create_user_with_list])
 
         await admin_facade.authorize_admin()
+
+    @allure.story(AllureStory.USER_CREATION)
+    @allure.title("Создание пользователя сохраняет запрошенную роль")
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        "role",
+        [UserRole.USER, UserRole.CREDIT_USER],
+        ids=["ROLE_USER", "ROLE_CREDIT_USER"],
+    )
+    async def test_create_user_with_role_keeps_role(
+        self,
+        admin_facade: AdminFacade,
+        cleanup_users: list[int],
+        role: UserRole,
+        admin_assertions: AdminAssertions,
+    ) -> None:
+        """Проверяет, что роль из запроса возвращается в ответе.
+
+        Роль сравнивается явно именованным шагом, а не только диффом моделей,
+        поэтому отчет показывает ожидаемую и фактическую роль отдельно.
+        """
+        payload = UserGenerator.generate_valid_user(user_role=role)
+        response = await admin_facade.create_user(request=payload)
+        cleanup_users.append(response.id)
+
+        admin_assertions.user_created(actual=response, expected_payload=payload)
+        admin_assertions.primitives.equals(msg=f"Created role == {role.value}", actual=response.role, expected=role)
