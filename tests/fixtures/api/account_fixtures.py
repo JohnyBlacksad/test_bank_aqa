@@ -1,20 +1,27 @@
 """Фикстуры операций со счетами: суммы, нарушения и подготовленные счета."""
 
+from collections.abc import AsyncIterable
 from decimal import Decimal
 
 import pytest
 import pytest_asyncio
+from dishka import AsyncContainer
 
+from api.application.admin_facade import AdminFacade
 from api.application.user_facade import UserFacade
 from api.domain.models.accounts_schema import (
     AccountDepositRequestSchema,
     CreateAccountResponseSchema,
 )
 from api.domain.models.admin_schema import CreateUserResponseSchema
+from api.domain.models.auth_schema import AuthUserRequestSchema
+from di_container.api_provider import USER_COMPONENT
 from tests.registries.errors.accounts import AccountErrors
 from tests.registries.limits import BankLimits
 from tests.types import Violation
+from tests.utils.cleanup import cleanup_user
 from tests.utils.generators.amount_generator import AmountGenerator
+from tests.utils.generators.user_generator import UserGenerator
 
 
 @pytest.fixture
@@ -106,3 +113,30 @@ async def funded_accounts(
     )
 
     return (user_facade, source, target)
+
+
+@pytest_asyncio.fixture
+async def peer_user(
+    dishka: AsyncContainer,
+    admin_facade: AdminFacade,
+) -> AsyncIterable[tuple[UserFacade, CreateUserResponseSchema]]:
+    """Второй авторизованный пользователь в изолированном контейнере.
+
+    Фасад берется из дочернего контейнера, поэтому получатель имеет свой
+    HTTP-клиент и свой токен. Вход отправителя не затирает вход получателя.
+    """
+    payload = UserGenerator.generate_valid_user()
+    user = await admin_facade.create_user(request=payload)
+
+    try:
+        async with dishka(context={}) as container:
+            facade = await container.get(UserFacade, component=USER_COMPONENT)
+            await facade.authorization(
+                AuthUserRequestSchema(
+                    username=payload.username,
+                    password=payload.password,
+                )
+            )
+            yield (facade, user)
+    finally:
+        await cleanup_user(admin_facade, user.id)
