@@ -2,6 +2,7 @@
 
 pytest_plugins = [
     "tests.plugins.marker_plugin",
+    "tests.plugins.allure_env",
     "tests.fixtures.api.core.core_fixtures",
     "tests.fixtures.api.auth_fixtures",
     "tests.fixtures.api.admin_fixtures",
