@@ -21,6 +21,20 @@ def _build_run_url() -> str | None:
     return None
 
 
+def _build_commit_url() -> str | None:
+    """Формирует URL коммита текущего прогона в GitHub Actions.
+
+    Returns:
+        Строка с URL коммита или `None`, если переменные CI не заданы.
+    """
+    server = os.getenv("GITHUB_SERVER_URL")
+    repo = os.getenv("GITHUB_REPOSITORY")
+    sha = os.getenv("GITHUB_SHA")
+    if server and repo and sha:
+        return f"{server}/{repo}/commit/{sha}"
+    return None
+
+
 def pytest_sessionfinish(session: pytest.Session) -> None:
     """Записывает метаданные окружения в `environment.properties` для Allure.
 
@@ -38,16 +52,16 @@ def pytest_sessionfinish(session: pytest.Session) -> None:
     results_dir.mkdir(parents=True, exist_ok=True)
 
     env_data = {
-        "python_version": platform.python_version(),
-        "os": f"{platform.system()} {platform.release()}",
-        "api_base_url": os.getenv("API__BASE_URL"),
-        "api_transport": os.getenv("API__TRANSPORT"),
-        "api_timeout": os.getenv("API__TIMEOUT"),
-        "ci": "GitHub Actions" if os.getenv("GITHUB_ACTIONS") == "true" else "local",
-        "event": os.getenv("GITHUB_EVENT_NAME"),
-        "branch": os.getenv("GITHUB_HEAD_REF") or os.getenv("GITHUB_REF_NAME"),
-        "commit": os.getenv("GITHUB_SHA"),
-        "run_url": _build_run_url(),
+        "Python Version": platform.python_version(),
+        "OS": f"{platform.system()} {platform.release()}",
+        "API Base URL": os.getenv("API__BASE_URL"),
+        "Backend Transport": os.getenv("API__TRANSPORT"),
+        "API Timeout": os.getenv("API__TIMEOUT"),
+        "CI": "GitHub Actions" if os.getenv("GITHUB_ACTIONS") == "true" else "local",
+        "Event": os.getenv("GITHUB_EVENT_NAME"),
+        "Branch": os.getenv("GITHUB_HEAD_REF") or os.getenv("GITHUB_REF_NAME"),
+        "Commit": _build_commit_url(),
+        "Run URL": _build_run_url(),
     }
 
     lines = [f"{key}={value}" for key, value in env_data.items() if value]
