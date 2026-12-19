@@ -222,3 +222,34 @@ class TestCreditSmoke:
         history = await user_facade.account_transactions(account_id=account.id)
 
         account_assertions.transactions_contain_types(actual=history, expected_types={TransactionType.CREDIT_REPAYMENT})
+
+    @allure.story(AllureStory.CREDIT_REPAYMENT)
+    @allure.title("Погашение кредита списывает средства с счета")
+    @pytest.mark.asyncio
+    async def test_credit_repayment_decreases_balance(
+        self,
+        active_credit: ActiveCredit,
+        account_assertions: AccountAssertions,
+    ) -> None:
+        """Проверяет, что погашение кредита списывает сумму с баланса счета.
+
+        Кредит гасится полностью, после чего баланс счета уменьшается
+        на сумму погашения.
+        """
+        user_facade, account, request, credit = active_credit
+
+        await user_facade.repay_credit(
+            RepayCreditRequestSchema(
+                credit_id=credit.credit_id,
+                account_id=account.id,
+                amount=request.amount,
+            )
+        )
+
+        history = await user_facade.account_transactions(account_id=account.id)
+
+        account_assertions.primitives.equals(
+            msg=f"Баланс уменьшился на сумму погашения {request.amount}",
+            actual=history.balance,
+            expected=credit.balance - request.amount,
+        )
