@@ -20,7 +20,7 @@ from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
 from tests.registries.limits import BankLimits
 from tests.registries.markers.common_markers import TestMarker
-from tests.types import AuthorizedUser, FundedAccounts
+from tests.types import AuthorizedAccount, AuthorizedUser, FundedAccounts
 
 
 @allure.suite(AllureSuite.API)
@@ -139,3 +139,47 @@ class TestAccounts:
             deposited_amount=amount,
             previous_balance=account.balance,
         )
+
+    @allure.story(AllureStory.ACCOUNT_DEPOSIT)
+    @allure.title("Множественные пополнения одного счета накапливаются")
+    @pytest.mark.asyncio
+    async def test_multiple_deposit_accumulate(
+        self,
+        authorized_account: AuthorizedAccount,
+        account_assertions: AccountAssertions,
+    ) -> None:
+        """Проверяет, что количество пополнений не ограничено.
+
+        Два пополнения подряд, на минимальной и максимальной допустимых суммах.
+        Баланс обязан вырасти на их сумму, а история содержать в себе операции
+        как отдельные записи.
+        """
+        user, account = authorized_account
+        first_amount = BankLimits.DEPOSIT_AMOUNT.min
+
+        first_response = await user.account_deposit(
+            AccountDepositRequestSchema(
+                account_id=account.id,
+                amount=first_amount,
+            )
+        )
+
+        second_amount = BankLimits.DEPOSIT_AMOUNT.max
+
+        second_response = await user.account_deposit(
+            AccountDepositRequestSchema(
+                account_id=account.id,
+                amount=second_amount,
+            )
+        )
+
+        account_assertions.deposit_applied(
+            actual=second_response,
+            deposited_amount=second_amount,
+            previous_balance=first_response.balance,
+        )
+
+        history = await user.account_transactions(account_id=account.id)
+
+        account_assertions.transactions_count(actual=history, expected=2)
+        account_assertions.transactions_contain_types(actual=history, expected_types={TransactionType.DEPOSIT})
