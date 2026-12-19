@@ -71,3 +71,31 @@ class CreditAssertions(BaseAssertions):
             actual=credit_ids,
             expected={expected_credit_id},
         )
+
+    def history_contains_credit(
+        self,
+        actual: CreditHistoryResponseSchema,
+        expected_credit_id: int,
+        expected_request: CreateCreditRequestSchema,
+    ) -> None:
+        """Проверяет, что история кредитов содержит кредит с данными заявки.
+
+        Args:
+            actual: Ответ с историей кредитов.
+            expected_credit_id: Идентификатор проверяемого кредита.
+            expected_request: Заявка, по которой кредит был оформлен.
+        """
+        entries = {(item.credit_id, item.account_id, item.amount, item.term_months) for item in actual.credits}
+
+        self.collections.subset(
+            msg=f"В истории есть кредит id={expected_credit_id} с данными заявки",
+            actual=entries,
+            expected={
+                (
+                    expected_credit_id,
+                    expected_request.account_id,
+                    expected_request.amount,
+                    expected_request.term_months,
+                )
+            },
+        )

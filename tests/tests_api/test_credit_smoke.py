@@ -253,3 +253,25 @@ class TestCreditSmoke:
             actual=history.balance,
             expected=credit.balance - request.amount,
         )
+
+    @allure.story(AllureStory.CREDIT_REQUEST)
+    @allure.title("История кредитов содержит оформленный кредит с данными зявки")
+    @pytest.mark.asyncio
+    async def test_credit_history_matches_request(
+        self,
+        active_credit: ActiveCredit,
+        credit_assertions: CreditAssertions,
+    ) -> None:
+        """Проверяет, что оформленный кредит сохраняется в истории с данными заявки.
+
+        Проверяется корректность сохраненния данных о кредите. Счет, сумма и срок.
+        """
+        user_facade, _, request, credit = active_credit
+
+        history = await user_facade.get_credit_history()
+
+        credit_assertions.history_contains_credit(
+            actual=history,
+            expected_credit_id=credit.credit_id,
+            expected_request=request,
+        )
