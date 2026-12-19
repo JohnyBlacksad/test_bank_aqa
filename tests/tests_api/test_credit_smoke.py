@@ -6,6 +6,8 @@ import allure
 import pytest
 
 from api.domain.models.credit_models import CreateCreditRequestSchema, RepayCreditRequestSchema
+from api.registries.transaction_types import TransactionType
+from tests.assertions.domain.account_assertions import AccountAssertions
 from tests.assertions.domain.credit_assertions import CreditAssertions
 from tests.decorators import marks
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
@@ -13,7 +15,7 @@ from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
 from tests.registries.limits import BankLimits
 from tests.registries.markers.common_markers import TestMarker
-from tests.types import AuthorizedAccount
+from tests.types import ActiveCredit, AuthorizedAccount
 
 
 @allure.suite(AllureSuite.API)
@@ -165,3 +167,58 @@ class TestCreditSmoke:
         response = await user_facade.create_credit(request=request)
 
         credit_assertions.credit_created(actual=response, expected_request=request)
+
+    @allure.story(AllureStory.CREDIT_REQUEST)
+    @allure.title("Сумма кредита зачисляется на баланс счета")
+    @pytest.mark.asyncio
+    async def test_credit_amount_credited_to_balance(
+        self,
+        active_credit: ActiveCredit,
+        account_assertions: AccountAssertions,
+    ) -> None:
+        """Проверяет, что сумма кредита зачисляется на счет пользователя.
+
+        Баланс после выдачи кредита обязан вырасти на сумму кредита, а история
+        счета содержать выдачу как отдельную операцию.
+        """
+        user_facade, account, _, credit = active_credit
+
+        account_assertions.primitives.equals(
+            msg=f"Баланс вырос на сумму кредита {credit.amount}",
+            actual=credit.balance,
+            expected=account.balance + credit.amount,
+        )
+
+        history = await user_facade.account_transactions(account_id=account.id)
+
+        account_assertions.transactions_contain_types(
+            actual=history,
+            expected_types={TransactionType.CREDIT_ISSUANCE},
+        )
+
+    @allure.story(AllureStory.CREDIT_REPAYMENT)
+    @allure.title("Погашение кредита отражается в истории счета")
+    @pytest.mark.asyncio
+    async def test_credit_repayment_in_account_history(
+        self,
+        active_credit: ActiveCredit,
+        account_assertions: AccountAssertions,
+    ) -> None:
+        """Проверяет, что погашение кредита в историю счета.
+
+        Кредит гасится полностью, после чего история счета обязана
+        содержать погашение как отдельную операцию.
+        """
+        user_facade, account, request, credit = active_credit
+
+        await user_facade.repay_credit(
+            RepayCreditRequestSchema(
+                credit_id=credit.credit_id,
+                account_id=account.id,
+                amount=request.amount,
+            )
+        )
+
+        history = await user_facade.account_transactions(account_id=account.id)
+
+        account_assertions.transactions_contain_types(actual=history, expected_types={TransactionType.CREDIT_REPAYMENT})
