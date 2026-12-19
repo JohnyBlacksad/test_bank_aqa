@@ -83,7 +83,7 @@ class TransactionSchema(BaseSchema):
         type: Тип транзакции.
         amount: Сумма транзакции.
         from_account_id: ID аккаунта списания суммы транзакции. Может быть `None`.
-        to_account_id: ID аккаунта начисления суммы транзакции.
+        to_account_id: ID аккаунта начисления суммы транзакции. Может быть `None`.
         created_at: `timestamp` транзакции.
         credit_id: ID кредитного счета. Может быть `None`.
     """
@@ -92,7 +92,7 @@ class TransactionSchema(BaseSchema):
     type: str
     amount: JsonDecimal
     from_account_id: int | None
-    to_account_id: int
+    to_account_id: int | None
     created_at: datetime
     credit_id: int | None
 
