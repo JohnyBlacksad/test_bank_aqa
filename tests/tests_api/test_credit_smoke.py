@@ -5,6 +5,7 @@ from decimal import Decimal
 import allure
 import pytest
 
+from api.domain.models.accounts_schema import AccountTransferRequestSchema
 from api.domain.models.credit_models import CreateCreditRequestSchema, RepayCreditRequestSchema
 from api.registries.transaction_types import TransactionType
 from tests.assertions.domain.account_assertions import AccountAssertions
@@ -13,9 +14,10 @@ from tests.decorators import marks
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
+from tests.registries.errors.accounts import AccountErrors
 from tests.registries.limits import BankLimits
 from tests.registries.markers.common_markers import TestMarker
-from tests.types import ActiveCredit, AuthorizedAccount
+from tests.types import ActiveCredit, AuthorizedAccount, RepayAssertions
 
 
 @allure.suite(AllureSuite.API)
@@ -275,3 +277,50 @@ class TestCreditSmoke:
             expected_credit_id=credit.credit_id,
             expected_request=request,
         )
+
+    @allure.story(AllureStory.CREDIT_REPAYMENT)
+    @allure.title("Погашение кредита при нехватке средств отклоняется")
+    @pytest.mark.asyncio
+    async def test_credit_repayment_without_funds_rejected(
+        self,
+        credit_account: AuthorizedAccount,
+        credit_term_months: int,
+        response_assertions: RepayAssertions,
+    ) -> None:
+        """Проверяет, что погашение кредита без средств на счет отклоняется.
+
+        Кредит оформляется на минимальную сумму, средства переводятся
+        на другой счет того же пользователя, после чего погашение
+        отколняется с ошибкой о нехватке средств.
+        """
+        user_facade, account = credit_account
+        amount = BankLimits.CREDIT_AMOUNT.min
+
+        credit = await user_facade.create_credit(
+            CreateCreditRequestSchema(
+                account_id=account.id,
+                amount=amount,
+                term_months=credit_term_months,
+            ),
+        )
+
+        second_account = await user_facade.account_create()
+
+        await user_facade.account_transfer(
+            AccountTransferRequestSchema(
+                from_account_id=account.id,
+                to_account_id=second_account.id,
+                amount=amount,
+            ),
+        )
+
+        wrapper = await user_facade.repay_credit(
+            RepayCreditRequestSchema(
+                credit_id=credit.credit_id,
+                account_id=account.id,
+                amount=amount,
+            ),
+            strict=False,
+        )
+
+        response_assertions(wrapper).has_error(AccountErrors.INSUFFICIENT_FUNDS)
