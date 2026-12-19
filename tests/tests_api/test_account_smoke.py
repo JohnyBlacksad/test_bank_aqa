@@ -42,7 +42,7 @@ class TestAccountsSmoke:
         account_assertions.deposit_applied(
             actual=deposited,
             deposited_amount=deposit_amount,
-            previos_balance=account.balance,
+            previous_balance=account.balance,
         )
 
     @allure.story(AllureStory.ACCOUNT_TRANSFER)
@@ -58,7 +58,7 @@ class TestAccountsSmoke:
         """Проверяет списание с источника и зачисление на приёмник."""
         user_facade, source, target = funded_accounts
 
-        transfered = await user_facade.account_transfer(
+        transferred = await user_facade.account_transfer(
             AccountTransferRequestSchema(
                 from_account_id=source.id,
                 to_account_id=target.id,
@@ -67,11 +67,11 @@ class TestAccountsSmoke:
         )
 
         account_assertions.transfer_applied(
-            actual=transfered,
+            actual=transferred,
             expected_from_id=source.id,
             expected_to_id=target.id,
             amount=transfer_amount,
-            previous_from_balace=deposit_amount,
+            previous_from_balance=deposit_amount,
         )
 
     @allure.story(AllureStory.TRANSACTION_HISTORY)

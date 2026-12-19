@@ -31,19 +31,19 @@ class AccountAssertions(BaseAssertions):
         self,
         actual: AccountDepositResponseSchema,
         deposited_amount: Decimal,
-        previos_balance: Decimal,
+        previous_balance: Decimal,
     ) -> None:
         """Проверяет, что баланс вырос на сумму пополнения.
 
         Args:
             actual: Ответ пополнения.
             deposited_amount: Сумма пополнения.
-            previos_balance: Баланс до пополнения.
+            previous_balance: Баланс до пополнения.
         """
         self.primitives.equals(
             msg=f"Баланс вырос на сумму пополнения {deposited_amount}",
             actual=actual.balance,
-            expected=previos_balance + deposited_amount,
+            expected=previous_balance + deposited_amount,
         )
 
     def transfer_applied(
@@ -52,7 +52,7 @@ class AccountAssertions(BaseAssertions):
         expected_from_id: int,
         expected_to_id: int,
         amount: Decimal,
-        previous_from_balace: Decimal,
+        previous_from_balance: Decimal,
     ) -> None:
         """Проверяет, что перевод отражён в ответе.
 
@@ -63,7 +63,7 @@ class AccountAssertions(BaseAssertions):
             expected_from_id: Ожидаемый идентификатор счёта-отправителя.
             expected_to_id: Ожидаемый идентификатор счёта-получателя.
             amount: Сумма перевода.
-            previous_from_balace: Баланс отправителя до перевода.
+            previous_from_balance: Баланс отправителя до перевода.
         """
         self.primitives.equals(
             msg="ID счёта-отправителя подтверждён",
@@ -78,7 +78,7 @@ class AccountAssertions(BaseAssertions):
         self.primitives.equals(
             msg=f"Баланс отправителя уменьшился на {amount}",
             actual=actual.from_account_id_balance,
-            expected=previous_from_balace - amount,
+            expected=previous_from_balance - amount,
         )
 
     def transactions_contain_types(

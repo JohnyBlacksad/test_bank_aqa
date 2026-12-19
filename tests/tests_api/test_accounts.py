@@ -109,7 +109,7 @@ class TestAccounts:
         account_assertions.deposit_applied(
             actual=response,
             deposited_amount=amount,
-            previos_balance=account.balance,
+            previous_balance=account.balance,
         )
 
     @allure.story(AllureStory.ACCOUNT_DEPOSIT)
@@ -137,5 +137,5 @@ class TestAccounts:
         account_assertions.deposit_applied(
             actual=response,
             deposited_amount=amount,
-            previos_balance=account.balance,
+            previous_balance=account.balance,
         )
