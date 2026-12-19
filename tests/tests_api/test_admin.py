@@ -4,15 +4,20 @@ import allure
 import pytest
 
 from api.application.admin_facade import AdminFacade
+from api.application.user_facade import UserFacade
+from api.domain.models.accounts_schema import AccountDepositRequestSchema
 from api.domain.models.admin_schema import CreateUserRequestSchema, CreateUserResponseSchema
+from api.domain.models.auth_schema import AuthUserRequestSchema
 from api.registries.user_role_dto import UserRole
 from tests.assertions.domain.admin_assertions import AdminAssertions
 from tests.decorators import marks
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
+from tests.registries.errors.auth import AuthErrors
+from tests.registries.limits import BankLimits
 from tests.registries.markers.common_markers import TestMarker
-from tests.types import UserListAssertions
+from tests.types import AuthAssertions, UserListAssertions
 from tests.utils.generators.user_generator import UserGenerator
 
 
@@ -124,3 +129,46 @@ class TestAdmin:
 
         admin_assertions.user_created(actual=response, expected_payload=payload)
         admin_assertions.primitives.equals(msg=f"Созданная роль == {role.value}", actual=response.role, expected=role)
+
+    @allure.story(AllureStory.USER_DELETION)
+    @allure.title("Удаление пользователя делает его учетные данные нерабочими")
+    @pytest.mark.asyncio
+    async def test_deleted_user_cannot_auth(
+        self,
+        admin_facade: AdminFacade,
+        user_facade: UserFacade,
+        user_payload: CreateUserRequestSchema,
+        admin_assertions: AdminAssertions,
+        response_assertions: AuthAssertions,
+        cleanup_users: list[int],
+    ) -> None:
+        """Проверят, что после удаления пользователя вход под его кредами не возможен."""
+        user = await admin_facade.create_user(request=user_payload)
+        cleanup_users.append(user.id)
+        await user_facade.authorization(
+            AuthUserRequestSchema(
+                username=user_payload.username,
+                password=user_payload.password,
+            )
+        )
+
+        account = await user_facade.account_create()
+        await user_facade.account_deposit(
+            AccountDepositRequestSchema(
+                account_id=account.id,
+                amount=BankLimits.DEPOSIT_AMOUNT.min,
+            )
+        )
+
+        deleted = await admin_facade.delete_user_by_id(user_id=user.id)
+        admin_assertions.user_deleted(response=deleted)
+
+        wrapper = await user_facade.authorization(
+            AuthUserRequestSchema(
+                username=user_payload.username,
+                password=user_payload.password,
+            ),
+            strict=False,
+        )
+
+        response_assertions(wrapper).has_error(AuthErrors.INVALID_CREDENTIALS)
