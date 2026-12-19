@@ -183,3 +183,81 @@ class TestAccounts:
 
         account_assertions.transactions_count(actual=history, expected=2)
         account_assertions.transactions_contain_types(actual=history, expected_types={TransactionType.DEPOSIT})
+
+    @allure.story(AllureStory.ACCOUNT_TRANSFER)
+    @allure.title("Проверка минимальной суммы перевода")
+    @pytest.mark.asyncio
+    async def test_min_transfer_limit_account(
+        self,
+        authorized_account: AuthorizedAccount,
+        account_assertions: AccountAssertions,
+    ) -> None:
+        """Проверка границы значения минимальной суммы перевода.
+
+        Перевод на минимально допустимую сумму должен быть принят, а баланс
+        отправителя уменьшиться на эту сумму.
+        """
+        user, source = authorized_account
+        target = await user.account_create()
+
+        deposit = await user.account_deposit(
+            AccountDepositRequestSchema(account_id=source.id, amount=BankLimits.DEPOSIT_AMOUNT.min)
+        )
+
+        transfer_amount = BankLimits.TRANSFER_AMOUNT.min
+
+        transferred = await user.account_transfer(
+            AccountTransferRequestSchema(
+                from_account_id=source.id,
+                to_account_id=target.id,
+                amount=transfer_amount,
+            )
+        )
+
+        account_assertions.transfer_applied(
+            actual=transferred,
+            expected_from_id=source.id,
+            expected_to_id=target.id,
+            amount=transfer_amount,
+            previous_from_balance=deposit.balance,
+        )
+
+    @allure.story(AllureStory.ACCOUNT_TRANSFER)
+    @allure.title("Проверка максимальной суммы перевода")
+    @pytest.mark.asyncio
+    async def test_max_transfer_limit_account(
+        self,
+        authorized_account: AuthorizedAccount,
+        account_assertions: AccountAssertions,
+    ) -> None:
+        """Проверка границы значения максимальной суммы перевода.
+
+        Перевод на максимально допустимую сумму должен быть принят, а баланс
+        отправителя уменьшиться на эту сумму.
+        """
+        user, source = authorized_account
+        target = await user.account_create()
+
+        for _ in range(2):
+            await user.account_deposit(
+                AccountDepositRequestSchema(account_id=source.id, amount=BankLimits.DEPOSIT_AMOUNT.max)
+            )
+
+        transaction = await user.account_transactions(account_id=source.id)
+        transfer_amount = BankLimits.TRANSFER_AMOUNT.max
+
+        transferred = await user.account_transfer(
+            AccountTransferRequestSchema(
+                from_account_id=source.id,
+                to_account_id=target.id,
+                amount=transfer_amount,
+            )
+        )
+
+        account_assertions.transfer_applied(
+            actual=transferred,
+            expected_from_id=source.id,
+            expected_to_id=target.id,
+            amount=transfer_amount,
+            previous_from_balance=transaction.balance,
+        )
