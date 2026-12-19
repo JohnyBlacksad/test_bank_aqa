@@ -261,3 +261,65 @@ class TestAccounts:
             amount=transfer_amount,
             previous_from_balance=transaction.balance,
         )
+
+    @allure.story(AllureStory.ACCOUNT_TRANSFER)
+    @allure.title("Множественные переводы одного счета выполняются")
+    @pytest.mark.asyncio
+    async def test_multiple_transfers_accumulate(
+        self,
+        authorized_account: AuthorizedAccount,
+        account_assertions: AccountAssertions,
+    ) -> None:
+        """Проверяет, что количество переводов не ограничено.
+
+        Два перевода подряд на минимально допустимой сумме. Баланс отправителя
+        уменьшается на их сумму, а история содержит обе записи как отдельные операции.
+        """
+        user, source = authorized_account
+        target = await user.account_create()
+
+        deposit = await user.account_deposit(
+            AccountDepositRequestSchema(
+                account_id=source.id,
+                amount=BankLimits.DEPOSIT_AMOUNT.max,
+            )
+        )
+
+        transfer_amount = BankLimits.TRANSFER_AMOUNT.min
+        expected_balance = deposit.balance
+
+        for _ in range(2):
+            transferred = await user.account_transfer(
+                AccountTransferRequestSchema(
+                    from_account_id=source.id,
+                    to_account_id=target.id,
+                    amount=transfer_amount,
+                )
+            )
+
+            account_assertions.transfer_applied(
+                actual=transferred,
+                expected_from_id=source.id,
+                expected_to_id=target.id,
+                amount=transfer_amount,
+                previous_from_balance=expected_balance,
+            )
+
+            expected_balance -= transfer_amount
+
+        history = await user.account_transactions(account_id=source.id)
+
+        account_assertions.transactions_match_operations(
+            actual=history,
+            expected=[
+                (TransactionType.DEPOSIT, BankLimits.DEPOSIT_AMOUNT.max),
+                (TransactionType.TRANSFER_OUT, -transfer_amount),
+                (TransactionType.TRANSFER_OUT, -transfer_amount),
+            ],
+        )
+
+        account_assertions.primitives.equals(
+            msg=f"Баланс отправителя уменьшился до {expected_balance}",
+            actual=history.balance,
+            expected=expected_balance,
+        )
