@@ -101,6 +101,21 @@ class UserGenerator:
         }"
 
     @classmethod
+    def generate_blank_username(cls) -> str:
+        """Пустое имя пользователя."""
+        return ""
+
+    @classmethod
+    def generate_whitespace_username(cls) -> str:
+        """Имя пользователя из пробелов допустимой длины."""
+        return "   "
+
+    @classmethod
+    def generate_blank_password(cls) -> str:
+        """Пустой пароль."""
+        return ""
+
+    @classmethod
     def generate_password_of_length(cls, length: int) -> str:
         """Пароль заданной длины для проверки границ.
 

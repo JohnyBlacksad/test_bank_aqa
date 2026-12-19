@@ -95,6 +95,8 @@ def username_violations() -> list[Violation[str]]:
         Violation(UserGenerator.generate_username_of_length(limits.max + 1), AdminErrors.USERNAME_MAX_LENGTH),
         Violation(UserGenerator.generate_username_with_forbidden_char(), AdminErrors.USERNAME_INVALID_CHARS),
         Violation(UserGenerator.generate_username_with_russian_chars(), AdminErrors.USERNAME_INVALID_CHARS),
+        Violation(UserGenerator.generate_blank_username(), AdminErrors.USERNAME_BLANK),
+        Violation(UserGenerator.generate_whitespace_username(), AdminErrors.USERNAME_INVALID_CHARS),
     ]
 
 
@@ -110,4 +112,5 @@ def password_violations() -> list[Violation[str]]:
         Violation(UserGenerator.generate_password_without_digits(), AdminErrors.PASSWORD_DIGIT),
         Violation(UserGenerator.generate_password_without_specials(), AdminErrors.PASSWORD_SPECIAL),
         Violation(UserGenerator.generate_password_with_russian_chars(), AdminErrors.PASSWORD_INVALID_CHARS),
+        Violation(UserGenerator.generate_blank_password(), AdminErrors.PASSWORD_BLANK),
     ]
