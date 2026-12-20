@@ -112,6 +112,52 @@ tests/
 `AdminFacade` и `UserFacade` получают **разные** DI-компоненты и разные `HttpBaseClient`,
 поэтому токены админа и пользователя не пересекаются.
 
+### Принципы
+
+**SSOT — единственный источник истины.** Значение живёт в одном месте и больше нигде не дублируется:
+
+| Что | Где живёт | Кто читает |
+| --- | --- | --- |
+| Пути эндпоинтов | `src/api/registries/http_api_endpoints.py` | адаптеры |
+| Типы транзакций | `src/api/registries/transaction_types.py` | проверки истории |
+| Роли пользователей | `src/api/registries/user_role_dto.py` | генераторы, фикстуры |
+| Границы значений | `tests/registries/limits.py` | генераторы, негативные тесты |
+| Тексты ошибок и HTTP-коды | `tests/registries/errors/*` | проверки ответов |
+| Схемы запросов и ответов | `src/api/domain/models/*` | порты, адаптеры, фасады |
+
+Следствие: в тестах нет литералов вроде `"deposit"` или `403` — только константы из реестров.
+Изменилось правило на бэкенде — правится одна точка, генераторы и проверки подхватывают её сами.
+
+**DDD — направление зависимостей.** Слои знают только о слоях внутри себя:
+
+```
+tests/ ──▶ application (фасады) ──▶ domain (порты + модели)
+                     ▲                    ▲
+     infrastructure ─┴────────────────────┘
+```
+
+- `domain` не знает ни про HTTP, ни про pytest — только `Protocol`-контракты и pydantic-схемы.
+- `infrastructure` реализует контракты домена и владеет `httpx`, трассировкой и валидацией тел.
+- `application` оркестрирует порты и оформляет обращения как шаги Allure.
+- `platform` — только конфигурация из окружения.
+
+**Ports & Adapters (гексагональная схема).** Порт — это `Protocol`, то есть структурная типизация:
+адаптер не наследуется явно, связь с портом объявляется в DI через
+`provide(HttpCreditAdapter, provides=CreditPort)`. Один порт можно реализовать разными
+адаптерами (HTTP-клиент и заглушка) без изменений в домене.
+
+**Facade — единая точка входа и два режима ответа.** Тесты не видят ни портов, ни адаптеров.
+Фасад даёт шаг Allure на каждое обращение и режим через `strict`:
+
+| Вызов | Возвращает | Когда использовать |
+| --- | --- | --- |
+| `strict=True` (по умолчанию) | DTO через `unwrap()`; при неуспехе — `DomainError` | позитивные сценарии |
+| `strict=False` | `ResponseWrapper` целиком: `is_success`, `error_message`, метаданные | негативные сценарии, где ошибка ожидаема |
+
+**Транспорт как граница.** Тело ответа всегда проходит через `_wrap_response` и становится
+`ResponseWrapper` с метаданными и временем выполнения. Тесты не работают с сырым HTTP-ответом —
+только с DTO либо обёрткой.
+
 ## Слой проверок
 
 Проверки вынесены в `tests/assertions/` и построены поверх pytest-subtests: каждая проверка —
@@ -127,7 +173,8 @@ tests/
 | `domain/*_assertions.py` | доменные проверки: счета, кредиты, пользователи, админ |
 
 Провалы оформляются через шаблоны из `registries/assertion_template.py` — сообщения
-единообразны, к данным прикладываются вложения Allure (ожидаемый JSON, фактический JSON, дифф).
+единообразны. Сравнение моделей дополнительно прикладывает к Allure ожидаемый JSON,
+фактический JSON и дифф полей.
 
 ## Реестры
 
@@ -143,6 +190,269 @@ tests/
 - **`registries/markers/`** — маркеры с описаниями, регистрируемые плагином
   (`marker_plugin`); при конфликте имён pytest падает на старте, а не тихо переопределяет.
 - **`registries/allure_registries/`** — лейблы `suite` / `feature` / `story`.
+
+## Как добавить новое
+
+### Новый эндпоинт — сквозной пример
+
+Добавим «получение баланса счёта». Изменений ровно шесть, каждое — в своём слое.
+
+**1. DTO** — `src/api/domain/models/accounts_schema.py`. Наследник `BaseSchema` даёт
+иммутабельность и camelCase-алиасы, поэтому поля пишутся в snake_case:
+
+```python
+class AccountBalanceResponseSchema(BaseSchema):
+    """Схема DTO для ответа с балансом счёта.
+
+    Attributes:
+        account_id: ID счёта.
+        balance: Текущий баланс.
+    """
+
+    account_id: int
+    balance: JsonDecimal
+```
+
+**2. Эндпоинт** — `src/api/registries/http_api_endpoints.py`. Путь без ведущего слэша,
+параметры в фигурных скобках (базовый URL подставляет `httpx`):
+
+```python
+BALANCE = "account/balance/{account_id}"
+```
+
+**3. Порт** — `src/api/domain/ports/accounts_port.py`. Контракт не знает про HTTP:
+
+```python
+async def get_account_balance(
+    self,
+    account_id: int,
+) -> ResponseWrapper[AccountBalanceResponseSchema]:
+    """Возвращает баланс счёта.
+
+    Args:
+        account_id: ID банковского счета.
+
+    Returns:
+        ResponseWrapper[AccountBalanceResponseSchema]: Обёртка с балансом в поле `data`.
+    """
+    ...
+```
+
+**4. Адаптер** — `src/api/infrastructure/http/adapters/accounts_adapter.py`. Схема ответа
+объявляется один раз как `ClassVar[TypeAdapter[...]]`, путь форматируется через `.format()`:
+
+```python
+_BALANCE: ClassVar[TypeAdapter[AccountBalanceResponseSchema]] = TypeAdapter(AccountBalanceResponseSchema)
+
+
+async def get_account_balance(self, account_id: int) -> ResponseWrapper[AccountBalanceResponseSchema]:
+    """Отправляет запрос на получение баланса счёта."""
+    return await self._http.get(AccountEndpoints.BALANCE.format(account_id=account_id), self._BALANCE)
+```
+
+Адаптер не наследуется от порта — связь объявляется в DI через `provides=`.
+
+**5. DI** — `src/di_container/api_provider.py`. Адаптер регистрируется в нужном компоненте:
+
+```python
+class UserProvider(HttpProvider):
+    accounts_port = provide(HttpAccountsAdapter, scope=Scope.REQUEST, provides=AccountsPort)
+```
+
+**6. Фасад** — `src/api/application/user_facade.py`. Пары `@overload` задают два режима
+возврата, `allure.step` даёт шаг в отчёте:
+
+```python
+with allure.step(f"Запрос на баланс счёта: ID={account_id}"):
+    response = await self._account_port.get_account_balance(account_id)
+    return response.unwrap() if strict else response
+```
+
+Дальше — фикстура и тест. Порядок слоёв важен: DTO → реестр → порт → адаптер → DI → фасад.
+Mypy поймает несоответствие контракта на шагах 4–6, не запуская тесты против живого бэкенда.
+
+### Новый домен — порт, адаптер и фасад целиком
+
+Если операция относится к новой предметной области:
+
+1. Создать `src/api/domain/models/<domain>_schema.py` и `src/api/domain/ports/<domain>_port.py`.
+2. Создать `src/api/infrastructure/http/adapters/<domain>_adapter.py` с конструктором
+   `def __init__(self, http: HttpBaseClient) -> None`.
+3. Завести новый компонент в `api_provider.py` — по образцу `ADMIN_COMPONENT` / `USER_COMPONENT`.
+   Компоненты нужны, чтобы фасады разных ролей не делили один `HttpBaseClient` и не
+   перезатирали друг другу Bearer-токен.
+4. Подключить провайдер в `tests/di_container/container.py` — в `build_test_container()`.
+5. Добавить фикстуру фасада в `tests/fixtures/api/`:
+
+```python
+@pytest_asyncio.fixture
+async def credit_facade(dishka_request: AsyncContainer) -> CreditFacade:
+    """Фасад кредитных операций."""
+    return await dishka_request.get(CreditFacade, component=CREDIT_COMPONENT)
+```
+
+6. Зарегистрировать проверки в `tests/di_container/verification_provider.py` и добавить
+   фикстуру-проверку в `tests/fixtures/api/core/core_fixtures.py`.
+
+### Новый транспорт
+
+`BaseTransport[RawResponseT]` (`src/api/infrastructure/transport_core/base_transport.py`) —
+абстракция от конкретного HTTP-клиента. Наследник обязан реализовать `_wrap_response`:
+
+```python
+class MyTransport(BaseTransport[MyRawResponse]):
+    async def _wrap_response[T](self, raw_response: MyRawResponse, adapter: TypeAdapter[T]) -> ResponseWrapper[T]:
+        meta = ...  # TransportMetadata: статус-код и заголовки
+        if not raw_response.is_success:
+            return ResponseWrapper(data=None, is_success=False, error_message=..., metadata=meta)
+        data = await self._validate_payload(raw_response.body, adapter)
+        return ResponseWrapper(data=data, is_success=True, metadata=meta)
+```
+
+`_validate_payload` уже есть в базе: валидирует тело через `TypeAdapter` и превращает
+`ValidationError` в `ResponseValidationError`. Замена транспорта — только замена поставщика
+в `HttpProvider`; адаптеры и фасады при этом не меняются.
+
+### Реестры: ошибки, лимиты, маркеры
+
+**Ошибка банка** — `tests/registries/errors/<domain>.py`. Элемент несёт текст сообщения
+и ожидаемый код состояния; подстановки делаются через `.format()`:
+
+```python
+class CreditErrors(BankError):
+    """Ошибки заявок на кредит и их погашения."""
+
+    AMOUNT_RANGE = ("Amount must be between {min} and {max}", HTTPStatus.BAD_REQUEST)
+```
+
+Использование — `CreditErrors.AMOUNT_RANGE.format(min=limits.min, max=limits.max)`.
+Реестр выбирается по **домену эндпоинта**, а не по статусу: `401` на админ-эндпоинте —
+это `AdminErrors`, а не `AuthErrors`.
+
+**Лимит** — `tests/registries/limits.py`. Границы объявляются один раз и используются
+и генераторами, и негативными тестами (`min - 1` / `max + 1`), чтобы тест покрывал обе
+стороны границы:
+
+```python
+CREDIT_AMOUNT: ClassVar[LimitRange[Decimal]] = LimitRange(Decimal("5000"), Decimal("15000"))
+```
+
+**Маркер** — `tests/registries/markers/common_markers.py`. Элемент — пара
+`(pytest-имя, описание)`; описание обязательно, его печатает `marker_plugin`:
+
+```python
+FAST = ("fast", "Быстрые тесты без поллинга и массовой генерации")
+```
+
+Конфликт имён падает на старте прогона, а не тихо переопределяет чужой маркер.
+
+**Allure-лейблы** — `tests/registries/allure_registries/`: `AllureSuite`, `AllureFeature`,
+`AllureStory` как `StrEnum`. Новый лейбл добавляется в соответствующий enum.
+
+### Фикстуры: подготовка состояния
+
+Фикстуры лежат в `tests/fixtures/api/` по доменам и возвращают либо данные, либо
+кортеж-состояние с типом из `tests/types.py`:
+
+| Фикстура | Что даёт | Тип возврата |
+| --- | --- | --- |
+| `authorized_user` | созданный и авторизованный пользователь + фасад | `AuthorizedUser` |
+| `authorized_account` | пользователь + созданный счёт | `AuthorizedAccount` |
+| `funded_accounts` | два пополненных счёта для переводов | `FundedAccounts` |
+| `credit_account` | пользователь с ролью `CREDIT_USER` + счёт | `AuthorizedAccount` |
+| `active_credit` | оформленный кредит с запросом и ответом | `ActiveCredit` |
+
+Правила, которых держится весь слой фикстур:
+
+- **Созданное удаляется в `finally`** через `cleanup_user` — очистка идемпотентна, `404`
+  игнорируется, поэтому повторный прогон не падает.
+- **Фасады берутся из контейнера запроса**: `await dishka_request.get(Facade, component=...)`.
+  Сессия одна (`dishka`), запрос — отдельный на каждый тест (`dishka_request`), чтобы токен
+  одного теста не протекал в другой.
+- **Данные нарушений готовятся фикстурой** как список `Violation[value, error, message]`,
+  а не литералами внутри теста.
+- **Фикстура может читать параметр теста**: `getattr(request, "param", 5)` — так
+  `payload_user_list` переиспользуется в параметризованных тестах.
+
+### Как написать тест-кейс
+
+Каркас класса — метки Allure уровня набора и маркеры через `@marks`:
+
+```python
+@allure.suite(AllureSuite.API)
+@allure.feature(AllureFeature.CREDIT)
+@marks(TestMarker.CREDIT, TestMarker.REGRESS, TestMarker.FAST)
+class TestCreditSmoke:
+    """Базовые позитивные сценарии кредитования."""
+```
+
+Каркас теста — метки уровня истории, заголовок, severity и докстринг:
+
+```python
+@allure.story(AllureStory.CREDIT_REQUEST)
+@allure.title("Жизненный цикл кредита: заявка и полное погашение")
+@allure.severity(allure.severity_level.BLOCKER)
+@pytest.mark.asyncio
+async def test_credit_lifecycle_request_and_repayment(
+    self,
+    credit_account: AuthorizedAccount,
+    credit_amount: Decimal,
+    credit_assertions: CreditAssertions,
+) -> None:
+    """Проверяет полный цикл кредита: заявка, погашение и запись в истории."""
+```
+
+Тело — три части: собрать запрос, вызвать фасад, проверить через слой assertions.
+Проверки идут не через `assert`, а через методы assertions: каждый становится подтестом
+pytest и шагом Allure, поэтому провал одной проверки не скрывает остальные.
+
+**Позитив.** Фасад вызывается со значением `strict` по умолчанию (`True`) и отдаёт DTO;
+проверка — доменным классом проверок:
+
+```python
+credit = await user_facade.create_credit(request)
+credit_assertions.credit_created(actual=credit, expected_request=request)
+```
+
+**Негатив.** Фасад вызывается со `strict=False`, чтобы ошибка банка вернулась обёрткой,
+а не исключением; проверка — через фабрику `response_assertions`:
+
+```python
+wrapper = await user_facade.create_credit(request, strict=False)
+response_assertions(wrapper).has_error(CreditErrors.ROLE_REQUIRED)
+```
+
+Тип обёртки задаётся псевдонимом из `tests/types.py` (`CreditRequestAssertions`,
+`DepositAssertions` и другие) — они уже привязаны к конкретной схеме ответа.
+
+**Несколько нарушений в одном тесте.** Тест проходит по списку `Violation` подтестами:
+
+```python
+for violation in credit_amount_violation:
+    with subtests.test(msg=f"сумма кредита={violation.value}"):
+        wrapper = await user_facade.create_credit(request, strict=False)
+        response_assertions(wrapper).has_error(violation.error, message=violation.message)
+```
+
+**Новая проверка для домена.** Метод добавляется в `tests/assertions/domain/<domain>_assertions.py`
+и использует `self.primitives` / `self.collections` / `self.models`; провал оформляется через
+шаблоны из `registries/assertion_template.py` и `self.runner.fail(...)`. Аргументы называются
+`actual` / `expected_*` — это соглашение об именах, по которому сообщения проверок читаются
+единообразно. Отдельно `models` прикладывает к отчёту Allure ожидаемый JSON, фактический JSON
+и дифф полей (`core/models.py::_attach_diff`).
+
+**Деструктивные тесты.** Тест, мутирующий глобальное состояние БД (например,
+`delete_all_users`), помечается `TestMarker.DESTRUCTIVE` и запускается только через
+`poe test-isolated`, чтобы не ломать параллельный прогон.
+
+### Чеклист перед PR
+
+- Значения вынесены в реестры: в тестах нет «магических» строк и HTTP-кодов.
+- Тесты работают только через фасады, без обращения к `HttpBaseClient`.
+- У теста есть `suite` / `feature` / `story` / `title` / `severity` и докстринг.
+- Проверки идут через слой assertions, а не через `assert`.
+- Созданные сущности удаляются в `finally`.
+- `uv run poe check`, `uv run poe test-parallel`, `uv run poe test-isolated` — зелёные.
 
 ## Покрытие
 
@@ -206,13 +516,6 @@ tests/
   и публикует его в GitHub Pages (`gh-pages`).
 
 Локально перед пушем достаточно `uv run poe check` и `uv run poe test-all`.
-
-Отчёт публикуется в GitHub Pages и обновляется каждым прогоном:
-**<https://JohnyBlacksad.github.io/test_bank_aqa/>**
-
-Корневой URL ведёт на последний прогон (мета-редирект на версионированный каталог отчёта),
-поэтому ссылку можно не менять — она всегда показывает свежий результат. История прогонов
-хранится в той же ветке `gh-pages`, `keep_reports: 20`.
 
 ## Pre-commit
 
