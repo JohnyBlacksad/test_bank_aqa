@@ -193,9 +193,9 @@ class TestCreditSmoke:
 
         history = await user_facade.account_transactions(account_id=account.id)
 
-        account_assertions.transactions_contain_types(
+        account_assertions.transactions_match_operations(
             actual=history,
-            expected_types={TransactionType.CREDIT_ISSUANCE},
+            expected=[(TransactionType.CREDIT_ISSUANCE, credit.amount)],
         )
 
     @allure.story(AllureStory.CREDIT_REPAYMENT)
@@ -223,7 +223,13 @@ class TestCreditSmoke:
 
         history = await user_facade.account_transactions(account_id=account.id)
 
-        account_assertions.transactions_contain_types(actual=history, expected_types={TransactionType.CREDIT_REPAYMENT})
+        account_assertions.transactions_match_operations(
+            actual=history,
+            expected=[
+                (TransactionType.CREDIT_ISSUANCE, credit.amount),
+                (TransactionType.CREDIT_REPAYMENT, -request.amount),
+            ],
+        )
 
     @allure.story(AllureStory.CREDIT_REPAYMENT)
     @allure.title("Погашение кредита списывает средства с счета")
