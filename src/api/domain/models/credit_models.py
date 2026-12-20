@@ -30,7 +30,8 @@ class CreateCreditResponseSchema(BaseSchema):
         credit_id: ID созданного кредита.
     """
 
-    id: int  # Расхождение с контрактом Swagger. API отдает "id"
+    # account_id: int Расхождение с контрактом Swagger. API отдает "id"
+    id: int
     amount: JsonDecimal
     term_months: int
     balance: JsonDecimal

@@ -13,6 +13,7 @@ from tests.registries.allure_registries.allure_suite_labels import AllureSuite
 from tests.registries.errors.auth import AuthErrors
 from tests.registries.markers.common_markers import TestMarker
 from tests.types import AuthAssertions
+from tests.utils.generators.user_generator import UserGenerator
 
 
 @allure.suite(AllureSuite.API)
@@ -35,6 +36,30 @@ class TestNegativeAuth:
         wrapper = await user_facade.authorization(
             AuthUserRequestSchema(
                 username=registered_user.username,
+                password=wrong_password,
+            ),
+            strict=False,
+        )
+
+        response_assertions(wrapper).has_error(AuthErrors.INVALID_CREDENTIALS)
+
+    @allure.story(AllureStory.LOGIN)
+    @allure.title("Вход под несуществующим логином отклоняется")
+    @pytest.mark.asyncio
+    async def test_login_with_unknown_username_reject(
+        self,
+        user_facade: UserFacade,
+        wrong_password: str,
+        response_assertions: AuthAssertions,
+    ) -> None:
+        """Проверяет отказ на логин, которого нет в системе.
+
+        Банк не раскрывает существование учётной записи: ответ совпадает
+        с ошибкой неверного пароля.
+        """
+        wrapper = await user_facade.authorization(
+            AuthUserRequestSchema(
+                username=UserGenerator.generate_valid_username(),
                 password=wrong_password,
             ),
             strict=False,

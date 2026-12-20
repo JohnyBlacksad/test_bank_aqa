@@ -9,6 +9,8 @@ from dishka import AsyncContainer
 
 from api.application.admin_facade import AdminFacade
 from api.domain.models.admin_schema import CreateUserRequestSchema, CreateUserResponseSchema
+from api.domain.models.auth_schema import AuthUserRequestSchema
+from api.domain.ports.auth_port import AuthPort
 from di_container.api_provider import ADMIN_COMPONENT
 from tests.registries.errors.admin import AdminErrors
 from tests.registries.limits import BankLimits
@@ -80,6 +82,36 @@ async def create_user_with_list(
     users = list(responses)
     cleanup_users.extend(user.id for user in users)
     return users
+
+
+@pytest_asyncio.fixture
+async def admin_facade_as_user(
+    dishka_request: AsyncContainer,
+    admin_facade: AdminFacade,
+    user_payload: CreateUserRequestSchema,
+    cleanup_users: list[int],
+) -> AsyncIterable[tuple[AdminFacade, CreateUserResponseSchema]]:
+    """Админ-фасад, авторизованный обычным пользователем.
+
+    Токен администратора заменяется кредами созданного пользователя, чтобы
+    проверить контроль доступа к админ-эндпоинтам. Авторизация администратора
+    восстанавливается до очистки пользователей, иначе удаление не пройдёт.
+    """
+    user = await admin_facade.create_user(request=user_payload)
+    cleanup_users.append(user.id)
+
+    auth_port: AuthPort = await dishka_request.get(AuthPort, component=ADMIN_COMPONENT)
+    await auth_port.authorization(
+        AuthUserRequestSchema(
+            username=user_payload.username,
+            password=user_payload.password,
+        ),
+    )
+
+    try:
+        yield (admin_facade, user)
+    finally:
+        await admin_facade.authorize_admin()
 
 
 @pytest.fixture

@@ -1,4 +1,4 @@
-"""Ошибки валидации данных пользователя в админ-операциях."""
+"""Ошибки администраторских операций."""
 
 from http import HTTPStatus
 
@@ -6,10 +6,14 @@ from tests.registries.errors.base import BankError
 
 
 class AdminErrors(BankError):
-    """Ошибки валидации имени пользователя и пароля.
+    """Ошибки администраторских операций.
 
-    Все ошибки возвращаются с кодом `400 BAD_REQUEST`.
+    Ошибки валидации имени пользователя и пароля возвращаются с кодом
+    `400 BAD_REQUEST`; нарушение контроля доступа — с кодом, который
+    фактически возвращает бэкенд (см. таблицу расхождений в README).
     """
+
+    ADMIN_ACCESS_REQUIRED = ("Forbidden: Admin access required", HTTPStatus.UNAUTHORIZED)
 
     USERNAME_BLANK = ("Username cannot be blank", HTTPStatus.BAD_REQUEST)
     USERNAME_MIN_LENGTH = ("Username must be at least 3 characters long", HTTPStatus.BAD_REQUEST)

@@ -1,15 +1,17 @@
-"""Негативные проверки валидации данных пользователя."""
+"""Негативные проверки админ-операций."""
 
 import allure
 import pytest
 
 from api.application.admin_facade import AdminFacade
+from api.domain.models.admin_schema import CreateUserResponseSchema
 from tests.decorators import marks
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
 from tests.registries.allure_registries.allure_story_labels import AllureStory
 from tests.registries.allure_registries.allure_suite_labels import AllureSuite
+from tests.registries.errors.admin import AdminErrors
 from tests.registries.markers.common_markers import TestMarker
-from tests.types import CreateUserAssertions, Violation
+from tests.types import CreateUserAssertions, UserListAssertions, Violation
 from tests.utils.generators.user_generator import UserGenerator
 
 
@@ -68,3 +70,24 @@ class TestNegativeAdmin:
                 )
 
                 response_assertions(wrapper).has_error(violation.error, message=violation.message)
+
+    @allure.story(AllureStory.ADMIN_ACCESS_CONTROL)
+    @allure.title("Список пользователей недоступен обычному пользователю")
+    @pytest.mark.asyncio
+    async def test_get_users_rejects_user_token(
+        self,
+        admin_facade_as_user: tuple[AdminFacade, CreateUserResponseSchema],
+        response_assertions: UserListAssertions,
+    ) -> None:
+        """Проверяет что `GET /users` под кредами юзера отклоняется.
+
+        Токен администратора заменен на токен созданного пользователя,
+        поэтому вместо списка пользователя должен вернуться отказ.
+        """
+        (
+            facade,
+            _,
+        ) = admin_facade_as_user
+        wrapper = await facade.get_users(strict=False)
+
+        response_assertions(wrapper).has_error(AdminErrors.ADMIN_ACCESS_REQUIRED)
