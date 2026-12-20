@@ -55,8 +55,8 @@ class TestAuthenticate:
     @pytest.mark.asyncio
     @pytest.mark.parametrize(
         "role",
-        [UserRole.USER, UserRole.CREDIT_USER],
-        ids=["ROLE_USER", "ROLE_CREDIT_SECRET"],
+        [UserRole.USER, UserRole.CREDIT_USER, UserRole.ADMIN],
+        ids=["ROLE_USER", "ROLE_CREDIT_SECRET", "ROLE_ADMIN"],
     )
     async def test_authorization_returns_user_role(
         self,
