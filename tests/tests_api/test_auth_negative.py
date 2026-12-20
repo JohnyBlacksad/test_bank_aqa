@@ -3,8 +3,9 @@
 import allure
 import pytest
 
+from api.application.admin_facade import AdminFacade
 from api.application.user_facade import UserFacade
-from api.domain.models.admin_schema import CreateUserResponseSchema
+from api.domain.models.admin_schema import CreateUserRequestSchema, CreateUserResponseSchema
 from api.domain.models.auth_schema import AuthUserRequestSchema
 from tests.decorators import marks
 from tests.registries.allure_registries.allure_feature_labels import AllureFeature
@@ -61,6 +62,110 @@ class TestNegativeAuth:
             AuthUserRequestSchema(
                 username=UserGenerator.generate_valid_username(),
                 password=wrong_password,
+            ),
+            strict=False,
+        )
+
+        response_assertions(wrapper).has_error(AuthErrors.INVALID_CREDENTIALS)
+
+    @allure.story(AllureStory.LOGIN)
+    @allure.title("Вход с пустым логином отклоняется")
+    @pytest.mark.asyncio
+    async def test_login_with_empty(
+        self,
+        user_facade: UserFacade,
+        wrong_password: str,
+        response_assertions: AuthAssertions,
+    ) -> None:
+        """Проверяет отказ на пустой логин.
+
+        Банк валидирует тело запроса раньше, чем сверяет учетные данные,
+        поэтому ответом является ошибка валидации, а не ошибка учетных данных.
+        """
+        wrapper = await user_facade.authorization(
+            AuthUserRequestSchema(
+                username="",
+                password=wrong_password,
+            ),
+            strict=False,
+        )
+
+        response_assertions(wrapper).has_error(AuthErrors.USERNAME_REQUIRED)
+
+    @allure.story(AllureStory.LOGIN)
+    @allure.title("Вход с пустым паролем отклоняется")
+    @pytest.mark.asyncio
+    async def test_login_with_empty_password_reject(
+        self,
+        registered_user: CreateUserResponseSchema,
+        user_facade: UserFacade,
+        response_assertions: AuthAssertions,
+    ) -> None:
+        """Проверяет отказ на пустой пароль при существующим логине."""
+        wrapper = await user_facade.authorization(
+            AuthUserRequestSchema(
+                username=registered_user.username,
+                password="",
+            ),
+            strict=False,
+        )
+
+        response_assertions(wrapper).has_error(AuthErrors.PASSWORD_REQUIRED)
+
+    @allure.story(AllureStory.LOGIN)
+    @allure.title("Вход с логином в другом регистре отклоняется")
+    @pytest.mark.asyncio
+    async def test_login_with_other_case_username_reject(
+        self,
+        admin_facade: AdminFacade,
+        user_payload: CreateUserRequestSchema,
+        user_facade: UserFacade,
+        cleanup_users: list[int],
+        response_assertions: AuthAssertions,
+    ) -> None:
+        """Проверяет, что логин различает регистр символов.
+
+        Логин переводится в верхний регистр при верном пароле.
+        Банк отвечает той же ошибкой, что и при полностью неверных данных.
+        """
+        user = await admin_facade.create_user(request=user_payload)
+        cleanup_users.append(user.id)
+
+        wrapper = await user_facade.authorization(
+            AuthUserRequestSchema(
+                username=user_payload.username.upper(),
+                password=user_payload.password,
+            ),
+            strict=False,
+        )
+
+        response_assertions(wrapper).has_error(AuthErrors.INVALID_CREDENTIALS)
+
+    @allure.story(AllureStory.LOGIN)
+    @allure.title("Вход после удаления учетной записи отклоняется")
+    @pytest.mark.asyncio
+    async def test_login_after_user_deleted_reject(
+        self,
+        admin_facade: AdminFacade,
+        user_facade: UserFacade,
+        user_payload: CreateUserRequestSchema,
+        cleanup_users: list[int],
+        response_assertions: AuthAssertions,
+    ) -> None:
+        """Проверяет, что удаленный пользователь не может войти.
+
+        Учетная запись удалеятся до попытки входа. Повторный вход отклоняется
+        той же ошибкой, что и при неизвестном логине.
+        """
+        user = await admin_facade.create_user(request=user_payload)
+        cleanup_users.append(user.id)
+
+        await admin_facade.delete_user_by_id(user_id=user.id)
+
+        wrapper = await user_facade.authorization(
+            AuthUserRequestSchema(
+                username=user_payload.username,
+                password=user_payload.password,
             ),
             strict=False,
         )
