@@ -35,6 +35,7 @@ class TestNegativeAccounts:
 
     @allure.story(AllureStory.ACCOUNT_CREATION)
     @allure.title("Создание третьего счёта отклоняется (лимит — 2)")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_third_account_rejected(
         self,
@@ -53,6 +54,7 @@ class TestNegativeAccounts:
 
     @allure.story(AllureStory.ACCOUNT_DEPOSIT)
     @allure.title("Пополнение вне лимитов отклоняется")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_deposit_out_of_limits_rejected(
         self,
@@ -82,6 +84,7 @@ class TestNegativeAccounts:
 
     @allure.story(AllureStory.ACCOUNT_TRANSFER)
     @allure.title("Перевод вне лимитов отклоняется")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_transfer_out_of_limits_rejected(
         self,
@@ -111,6 +114,7 @@ class TestNegativeAccounts:
 
     @allure.story(AllureStory.ACCOUNT_TRANSFER)
     @allure.title("Перевод сверх баланса отклоняется")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     async def test_transfer_exceeding_balance_rejected(
         self,

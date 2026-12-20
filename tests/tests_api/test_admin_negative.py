@@ -27,6 +27,7 @@ class TestNegativeAdmin:
 
     @allure.story(AllureStory.USER_CREATION)
     @allure.title("Регистрация с некорректным username отклоняется")
+    @allure.severity(allure.severity_level.MINOR)
     @pytest.mark.asyncio
     async def test_invalid_username_rejected(
         self,
@@ -50,6 +51,7 @@ class TestNegativeAdmin:
 
     @allure.story(AllureStory.USER_CREATION)
     @allure.title("Регистрация с некорректным паролем отклоняется")
+    @allure.severity(allure.severity_level.MINOR)
     @pytest.mark.asyncio
     async def test_invalid_password_rejected(
         self,
@@ -73,6 +75,7 @@ class TestNegativeAdmin:
 
     @allure.story(AllureStory.ADMIN_ACCESS_CONTROL)
     @allure.title("Список пользователей недоступен обычному пользователю")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     async def test_get_users_rejects_user_token(
         self,

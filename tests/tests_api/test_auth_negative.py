@@ -25,6 +25,7 @@ class TestNegativeAuth:
 
     @allure.story(AllureStory.LOGIN)
     @allure.title("Вход с неверным паролем отклоняется")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     async def test_login_with_invalid_password_reject(
         self,
@@ -46,6 +47,7 @@ class TestNegativeAuth:
 
     @allure.story(AllureStory.LOGIN)
     @allure.title("Вход под несуществующим логином отклоняется")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     async def test_login_with_unknown_username_reject(
         self,
@@ -70,6 +72,7 @@ class TestNegativeAuth:
 
     @allure.story(AllureStory.LOGIN)
     @allure.title("Вход с пустым логином отклоняется")
+    @allure.severity(allure.severity_level.MINOR)
     @pytest.mark.asyncio
     async def test_login_with_empty_username_reject(
         self,
@@ -94,6 +97,7 @@ class TestNegativeAuth:
 
     @allure.story(AllureStory.LOGIN)
     @allure.title("Вход с пустым паролем отклоняется")
+    @allure.severity(allure.severity_level.MINOR)
     @pytest.mark.asyncio
     async def test_login_with_empty_password_reject(
         self,
@@ -114,6 +118,7 @@ class TestNegativeAuth:
 
     @allure.story(AllureStory.LOGIN)
     @allure.title("Вход с логином в другом регистре отклоняется")
+    @allure.severity(allure.severity_level.MINOR)
     @pytest.mark.asyncio
     async def test_login_with_other_case_username_reject(
         self,
@@ -143,6 +148,7 @@ class TestNegativeAuth:
 
     @allure.story(AllureStory.LOGIN)
     @allure.title("Вход после удаления учетной записи отклоняется")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     async def test_login_after_user_deleted_reject(
         self,

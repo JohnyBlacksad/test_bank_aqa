@@ -28,6 +28,7 @@ class TestCreditSmoke:
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @allure.title("Жизненный цикл кредита: заявка и полное погашение")
+    @allure.severity(allure.severity_level.BLOCKER)
     @pytest.mark.asyncio
     async def test_credit_lifecycle_request_and_repayment(
         self,
@@ -68,6 +69,7 @@ class TestCreditSmoke:
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @allure.title("Проверка минимальной суммы кредита")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_min_credit_amount_request(
         self,
@@ -94,6 +96,7 @@ class TestCreditSmoke:
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @allure.title("Проверка максимальной суммы кредита")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_max_credit_amount_request(
         self,
@@ -120,6 +123,7 @@ class TestCreditSmoke:
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @allure.title("Проверка минимального срока кредита")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_min_credit_term_request(
         self,
@@ -146,6 +150,7 @@ class TestCreditSmoke:
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @allure.title("Проверка максимального срока кредита")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_max_credit_term_request(
         self,
@@ -172,6 +177,7 @@ class TestCreditSmoke:
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @allure.title("Сумма кредита зачисляется на баланс счета")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     async def test_credit_amount_credited_to_balance(
         self,
@@ -200,6 +206,7 @@ class TestCreditSmoke:
 
     @allure.story(AllureStory.CREDIT_REPAYMENT)
     @allure.title("Погашение кредита отражается в истории счета")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_credit_repayment_in_account_history(
         self,
@@ -233,6 +240,7 @@ class TestCreditSmoke:
 
     @allure.story(AllureStory.CREDIT_REPAYMENT)
     @allure.title("Погашение кредита списывает средства с счета")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     async def test_credit_repayment_decreases_balance(
         self,
@@ -264,6 +272,7 @@ class TestCreditSmoke:
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @allure.title("История кредитов содержит оформленный кредит с данными зявки")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_credit_history_matches_request(
         self,
@@ -286,6 +295,7 @@ class TestCreditSmoke:
 
     @allure.story(AllureStory.CREDIT_REPAYMENT)
     @allure.title("Погашение кредита при нехватке средств отклоняется")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_credit_repayment_without_funds_rejected(
         self,

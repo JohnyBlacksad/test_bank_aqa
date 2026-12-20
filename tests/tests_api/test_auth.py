@@ -25,6 +25,7 @@ class TestAuthenticate:
 
     @allure.story(AllureStory.LOGIN)
     @allure.title("Авторизация администратора")
+    @allure.severity(allure.severity_level.BLOCKER)
     @pytest.mark.asyncio
     async def test_admin_authorization_successful(
         self,
@@ -52,6 +53,7 @@ class TestAuthenticate:
 
     @allure.story(AllureStory.LOGIN)
     @allure.title("Авторизация пользователя возвращает его роль")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     @pytest.mark.parametrize(
         "role",

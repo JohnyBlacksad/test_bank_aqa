@@ -24,6 +24,7 @@ class TestAccountsSmoke:
 
     @allure.story(AllureStory.ACCOUNT_DEPOSIT)
     @allure.title("Пополнение отражается на балансе счёта")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     async def test_deposit_reflected_in_balance(
         self,
@@ -47,6 +48,7 @@ class TestAccountsSmoke:
 
     @allure.story(AllureStory.ACCOUNT_TRANSFER)
     @allure.title("Перевод перемещает средства между счетами")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     async def test_transfer_moves_funds_between_accounts(
         self,
@@ -76,6 +78,7 @@ class TestAccountsSmoke:
 
     @allure.story(AllureStory.TRANSACTION_HISTORY)
     @allure.title("История транзакций соответствует выполненной операции")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_transaction_history_matches_operation(
         self,

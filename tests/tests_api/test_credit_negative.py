@@ -29,6 +29,7 @@ class TestNegativeCredit:
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @allure.title("Кредит запрещён пользователю без ROLE_CREDIT")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     async def test_credit_forbidden_for_regular_user(
         self,
@@ -53,6 +54,7 @@ class TestNegativeCredit:
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @allure.title("Кредит вне лимита по сумме отклоняется")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_credit_amount_out_of_limits_rejected(
         self,
@@ -83,6 +85,7 @@ class TestNegativeCredit:
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @allure.title("Кредит вне лимита по сроку отклоняется")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_credit_term_out_of_limits_rejected(
         self,
@@ -113,6 +116,7 @@ class TestNegativeCredit:
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @allure.title("Второй активный кредит отклоняется")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     async def test_second_active_credit_rejected(
         self,
@@ -130,6 +134,7 @@ class TestNegativeCredit:
 
     @allure.story(AllureStory.CREDIT_REQUEST)
     @allure.title("Кредит на втором счёте отклоняется при активном первом")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     async def test_credit_on_second_account_rejected(
         self,
@@ -173,6 +178,7 @@ class TestNegativeCredit:
 
     @allure.story(AllureStory.CREDIT_REPAYMENT)
     @allure.title("Частичное погашение отклоняется")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     async def test_partial_repayment_rejected(
         self,
@@ -194,6 +200,7 @@ class TestNegativeCredit:
 
     @allure.story(AllureStory.CREDIT_REPAYMENT)
     @allure.title("Погашение после закрытия кредита отклоняется")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     async def test_repayment_after_credit_closed_rejected(
         self,

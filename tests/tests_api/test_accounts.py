@@ -31,6 +31,7 @@ class TestAccounts:
 
     @allure.story(AllureStory.ACCOUNT_CREATION)
     @allure.title("Создание банковского счёта авторизованным пользователем")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     async def test_create_account_successful(
         self,
@@ -44,6 +45,7 @@ class TestAccounts:
 
     @allure.story(AllureStory.ACCOUNT_TRANSFER)
     @allure.title("Перевод другому пользователю попадает в истории получателя")
+    @allure.severity(allure.severity_level.CRITICAL)
     @pytest.mark.asyncio
     async def test_transfer_to_other_user_appears_in_peer_history(
         self,
@@ -86,6 +88,7 @@ class TestAccounts:
 
     @allure.story(AllureStory.ACCOUNT_DEPOSIT)
     @allure.title("Проверка минимальной суммы пополнения счета")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_min_deposit_limit_account(
         self,
@@ -114,6 +117,7 @@ class TestAccounts:
 
     @allure.story(AllureStory.ACCOUNT_DEPOSIT)
     @allure.title("Проверка максимальной суммы пополнения счета")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_max_deposit_limit_account(
         self,
@@ -142,6 +146,7 @@ class TestAccounts:
 
     @allure.story(AllureStory.ACCOUNT_DEPOSIT)
     @allure.title("Множественные пополнения одного счета накапливаются")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_multiple_deposit_accumulate(
         self,
@@ -186,6 +191,7 @@ class TestAccounts:
 
     @allure.story(AllureStory.ACCOUNT_TRANSFER)
     @allure.title("Проверка минимальной суммы перевода")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_min_transfer_limit_account(
         self,
@@ -224,6 +230,7 @@ class TestAccounts:
 
     @allure.story(AllureStory.ACCOUNT_TRANSFER)
     @allure.title("Проверка максимальной суммы перевода")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_max_transfer_limit_account(
         self,
@@ -264,6 +271,7 @@ class TestAccounts:
 
     @allure.story(AllureStory.ACCOUNT_TRANSFER)
     @allure.title("Множественные переводы одного счета выполняются")
+    @allure.severity(allure.severity_level.NORMAL)
     @pytest.mark.asyncio
     async def test_multiple_transfers_accumulate(
         self,
