@@ -12,6 +12,8 @@
 ![mypy 2.4.1](https://img.shields.io/badge/mypy_2.4.1-blue)
 ![pre-commit](https://img.shields.io/badge/pre--commit-FAB040?logo=pre-commit&logoColor=white)
 
+[Allure-отчёт](https://JohnyBlacksad.github.io/test_bank_aqa/)
+
 Автотесты API банковского бэкенда: сквозные бизнес-сценарии на pytest против **живого** бэкенда,
 с внедрением зависимостей на dishka, строгой типизацией и Allure-отчётами.
 
@@ -204,6 +206,13 @@ tests/
   и публикует его в GitHub Pages (`gh-pages`).
 
 Локально перед пушем достаточно `uv run poe check` и `uv run poe test-all`.
+
+Отчёт публикуется в GitHub Pages и обновляется каждым прогоном:
+**<https://JohnyBlacksad.github.io/test_bank_aqa/>**
+
+Корневой URL ведёт на последний прогон (мета-редирект на версионированный каталог отчёта),
+поэтому ссылку можно не менять — она всегда показывает свежий результат. История прогонов
+хранится в той же ветке `gh-pages`, `keep_reports: 20`.
 
 ## Pre-commit
 
