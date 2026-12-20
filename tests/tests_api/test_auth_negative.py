@@ -71,7 +71,7 @@ class TestNegativeAuth:
     @allure.story(AllureStory.LOGIN)
     @allure.title("Вход с пустым логином отклоняется")
     @pytest.mark.asyncio
-    async def test_login_with_empty(
+    async def test_login_with_empty_username_reject(
         self,
         user_facade: UserFacade,
         wrong_password: str,
