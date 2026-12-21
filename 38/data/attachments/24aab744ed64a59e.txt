@@ -1,0 +1,226 @@
+INFO     >>> POST auth/token/login
+    trace_id: 7654f2fb16f045b9a26269b13f847030
+    params: -
+    headers: {
+      "X-Request-Id": "7654f2fb16f045b9a26269b13f847030"
+    }
+    body: {
+      "username": "admin",
+      "password": "***"
+    }
+INFO     <<< 200
+    trace_id: 7654f2fb16f045b9a26269b13f847030
+    elapsed: 454.5 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:33:34 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "token": "***",
+      "user": {
+        "username": "admin",
+        "role": "ROLE_ADMIN"
+      }
+    }
+INFO     >>> POST admin/create
+    trace_id: b20b05e0b6074331a718afc82408390a
+    params: -
+    headers: {
+      "X-Request-Id": "b20b05e0b6074331a718afc82408390a",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "ipzMHIS604",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     <<< 400
+    trace_id: b20b05e0b6074331a718afc82408390a
+    elapsed: 30.6 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:33:35 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Password must be at least 8 characters long"
+    }
+INFO     >>> POST admin/create
+    trace_id: b669dc7d7e5d47ceb7c6f9ce95f69d09
+    params: -
+    headers: {
+      "X-Request-Id": "b669dc7d7e5d47ceb7c6f9ce95f69d09",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "UCpinEF181",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     <<< 400
+    trace_id: b669dc7d7e5d47ceb7c6f9ce95f69d09
+    elapsed: 24.7 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:33:35 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Password must contain at least one uppercase letter"
+    }
+INFO     >>> POST admin/create
+    trace_id: 76326d6bb8bc486fa0db06afddefc9fa
+    params: -
+    headers: {
+      "X-Request-Id": "76326d6bb8bc486fa0db06afddefc9fa",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "asbkhuA865",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     <<< 400
+    trace_id: 76326d6bb8bc486fa0db06afddefc9fa
+    elapsed: 25.2 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:33:35 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Password must contain at least one lowercase letter"
+    }
+INFO     >>> POST admin/create
+    trace_id: 661f729f4277480d83258c9bdffe8819
+    params: -
+    headers: {
+      "X-Request-Id": "661f729f4277480d83258c9bdffe8819",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "nYMPHRL361",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     <<< 400
+    trace_id: 661f729f4277480d83258c9bdffe8819
+    elapsed: 26.9 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:33:35 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Password must contain at least one number"
+    }
+INFO     >>> POST admin/create
+    trace_id: 0fcdc26d7f0948e5977867ff2138c6b4
+    params: -
+    headers: {
+      "X-Request-Id": "0fcdc26d7f0948e5977867ff2138c6b4",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "nZewONZ604",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     <<< 400
+    trace_id: 0fcdc26d7f0948e5977867ff2138c6b4
+    elapsed: 25.8 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:33:35 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Password must contain at least one special character"
+    }
+INFO     >>> POST admin/create
+    trace_id: ca881bfe00f14df98cbe6dc798ea527a
+    params: -
+    headers: {
+      "X-Request-Id": "ca881bfe00f14df98cbe6dc798ea527a",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "YUbuyyq749",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     <<< 400
+    trace_id: ca881bfe00f14df98cbe6dc798ea527a
+    elapsed: 28.8 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:33:35 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Password can only contain Latin letters, numbers and special characters"
+    }
+INFO     >>> POST admin/create
+    trace_id: cc8c938437b04b63a64d594605e87ffb
+    params: -
+    headers: {
+      "X-Request-Id": "cc8c938437b04b63a64d594605e87ffb",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "XNNePFn497",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     <<< 400
+    trace_id: cc8c938437b04b63a64d594605e87ffb
+    elapsed: 25.7 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:33:35 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Password cannot be blank\nPassword must be at least 8 characters long"
+    }

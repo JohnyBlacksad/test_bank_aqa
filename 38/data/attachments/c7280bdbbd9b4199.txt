@@ -1,0 +1,30 @@
+INFO     >>> POST auth/token/login
+    trace_id: cbb7b89bb4b249439f35ae017ddd87cf
+    params: -
+    headers: {
+      "X-Request-Id": "cbb7b89bb4b249439f35ae017ddd87cf"
+    }
+    body: {
+      "username": "admin",
+      "password": "***"
+    }
+INFO     <<< 200
+    trace_id: cbb7b89bb4b249439f35ae017ddd87cf
+    elapsed: 475.5 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:33:37 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "token": "***",
+      "user": {
+        "username": "admin",
+        "role": "ROLE_ADMIN"
+      }
+    }
