@@ -34,6 +34,7 @@ addopts = [
     "--strict-markers",
 ]
 pythonpath=["src"]
+log_format = "%(levelname)-8s %(message)s"
 
 [tool.ruff]
 line-length = 120

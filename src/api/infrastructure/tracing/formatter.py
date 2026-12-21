@@ -8,6 +8,9 @@ type ScalarValue = str | int | float | bool | None
 type PayloadValue = ScalarValue | list[PayloadValue] | Mapping[str, PayloadValue]
 type QueryParams = Mapping[str, str | int | float | bool]
 
+JSON_INDENT = 2
+"""Отступ вложенных структур в отформатированном JSON для логов."""
+
 
 class PayloadFormatter:
     """Форматирует тела для логов, маскируя чувствительные поля.
@@ -44,17 +47,20 @@ class PayloadFormatter:
         return value
 
     def dump(self, value: PayloadValue) -> str:
-        """Сериализует значение в JSON с маскированием.
+        """Сериализует значение в отформатированный JSON с маскированием.
+
+        Структура выводится построчно с отступами, чтобы вложенные тела
+        читались в логах как блоки, а не как одна длинная строка.
 
         Args:
             value: Значение для сериализации.
 
         Returns:
-            Строка JSON, либо `-`, если значение отсутствует.
+            Отформатированный JSON, либо `-`, если значение отсутствует.
         """
         if value is None:
             return "-"
-        return json.dumps(self.mask(value), ensure_ascii=False)
+        return json.dumps(self.mask(value), ensure_ascii=False, indent=JSON_INDENT)
 
     def truncate(self, text: str) -> str:
         """Обрезает текст до лимита длины.

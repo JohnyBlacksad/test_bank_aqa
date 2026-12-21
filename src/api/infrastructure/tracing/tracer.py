@@ -9,7 +9,32 @@ from api.infrastructure.tracing.formatter import PayloadFormatter, PayloadValue,
 
 TRACE_ROOT_LOGGER = "bank"
 
+FIELD_INDENT = "    "
+"""Отступ полей внутри записи лога."""
+
 _trace_id: contextvars.ContextVar[str] = contextvars.ContextVar("trace_id", default="-")
+
+
+def _format_record(title: str, fields: Mapping[str, str]) -> str:
+    """Собирает многострочную запись лога.
+
+    Заголовок идёт первой строкой, поля — со своим отступом. Многострочные
+    значения (отформатированный JSON) выравниваются под именем поля, поэтому
+    вложенные структуры читаются как блоки.
+
+    Args:
+        title: Первая строка записи.
+        fields: Поля записи с уже отформатированными значениями.
+
+    Returns:
+        Запись лога в виде многострочного блока.
+    """
+    lines = [title]
+    for label, value in fields.items():
+        head, *continuation = value.splitlines() or ["-"]
+        lines.append(f"{FIELD_INDENT}{label}: {head}")
+        lines.extend(f"{FIELD_INDENT}{part}" for part in continuation)
+    return "\n".join(lines)
 
 
 class TraceLogger:
@@ -69,13 +94,15 @@ class TraceLogger:
             body: Тело запроса.
         """
         self._log.info(
-            ">>> %s %s trace_id=%s params=%s headers=%s body=%s",
-            method,
-            url,
-            self.current(),
-            self._formatter.dump(params),
-            self._formatter.dump(headers),
-            self._formatter.dump(body),
+            _format_record(
+                f">>> {method} {url}",
+                {
+                    "trace_id": self.current(),
+                    "params": self._formatter.dump(params),
+                    "headers": self._formatter.dump(headers),
+                    "body": self._formatter.dump(body),
+                },
+            )
         )
 
     def log_response(self, status: int, elapsed_ms: float, headers: Mapping[str, str], body: str) -> None:
@@ -88,12 +115,15 @@ class TraceLogger:
             body: Тело ответа в виде строки.
         """
         self._log.info(
-            "<<< %s trace_id=%s elapsed=%.1f ms headers=%s body=%s",
-            status,
-            self.current(),
-            elapsed_ms,
-            self._formatter.dump(headers),
-            self._formatter.format_body(body),
+            _format_record(
+                f"<<< {status}",
+                {
+                    "trace_id": self.current(),
+                    "elapsed": f"{elapsed_ms:.1f} ms",
+                    "headers": self._formatter.dump(headers),
+                    "body": self._formatter.format_body(body),
+                },
+            )
         )
 
     def log_error(self, method: str, url: str, exc: Exception) -> None:
@@ -105,9 +135,8 @@ class TraceLogger:
             exc: Исключение, зафиксированное при выполнении запроса.
         """
         self._log.error(
-            "!!! %s %s trace_id=%s failed=%s",
-            method,
-            url,
-            self.current(),
-            type(exc).__name__,
+            _format_record(
+                f"!!! {method} {url}",
+                {"trace_id": self.current(), "failed": type(exc).__name__},
+            )
         )
