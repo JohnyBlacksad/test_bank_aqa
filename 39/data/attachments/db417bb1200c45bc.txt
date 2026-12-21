@@ -1,0 +1,198 @@
+INFO     >>> POST auth/token/login
+    trace_id: 6c82b0ea443b4cc5856e416035941fb3
+    params: -
+    headers: {
+      "X-Request-Id": "6c82b0ea443b4cc5856e416035941fb3"
+    }
+    body: {
+      "username": "admin",
+      "password": "***"
+    }
+INFO     <<< 200
+    trace_id: 6c82b0ea443b4cc5856e416035941fb3
+    elapsed: 394.0 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:38:59 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "token": "***",
+      "user": {
+        "username": "admin",
+        "role": "ROLE_ADMIN"
+      }
+    }
+INFO     >>> POST admin/create
+    trace_id: bcc073271b274a7fa6a6da541768c7a5
+    params: -
+    headers: {
+      "X-Request-Id": "bcc073271b274a7fa6a6da541768c7a5",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "UU",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     <<< 400
+    trace_id: bcc073271b274a7fa6a6da541768c7a5
+    elapsed: 25.4 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:38:59 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Username must be at least 3 characters long"
+    }
+INFO     >>> POST admin/create
+    trace_id: 6134c3671fbd44c68c7c36df5e73a42d
+    params: -
+    headers: {
+      "X-Request-Id": "6134c3671fbd44c68c7c36df5e73a42d",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "XlDOVSlriiEDU906",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     <<< 400
+    trace_id: 6134c3671fbd44c68c7c36df5e73a42d
+    elapsed: 23.4 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:38:59 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Username cannot be longer than 15 characters"
+    }
+INFO     >>> POST admin/create
+    trace_id: 5eeb95eccaae4340a5c3a8c19fd96874
+    params: -
+    headers: {
+      "X-Request-Id": "5eeb95eccaae4340a5c3a8c19fd96874",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "hfnRdPq715_",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     <<< 400
+    trace_id: 5eeb95eccaae4340a5c3a8c19fd96874
+    elapsed: 22.3 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:38:59 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Username can only contain Latin letters and numbers"
+    }
+INFO     >>> POST admin/create
+    trace_id: ce9a9878346843c5943847e7751d0154
+    params: -
+    headers: {
+      "X-Request-Id": "ce9a9878346843c5943847e7751d0154",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "ZFBMmhQ527ЬЪ",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     <<< 400
+    trace_id: ce9a9878346843c5943847e7751d0154
+    elapsed: 26.0 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:38:59 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Username can only contain Latin letters and numbers"
+    }
+INFO     >>> POST admin/create
+    trace_id: fa16b8c8f347466ca5a3bb05bf2ef11e
+    params: -
+    headers: {
+      "X-Request-Id": "fa16b8c8f347466ca5a3bb05bf2ef11e",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     <<< 400
+    trace_id: fa16b8c8f347466ca5a3bb05bf2ef11e
+    elapsed: 32.6 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:38:59 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Username cannot be blank\nUsername must be at least 3 characters long"
+    }
+INFO     >>> POST admin/create
+    trace_id: 2d8d95b4f7424cbaa12c830f00709daa
+    params: -
+    headers: {
+      "X-Request-Id": "2d8d95b4f7424cbaa12c830f00709daa",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "   ",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     <<< 400
+    trace_id: 2d8d95b4f7424cbaa12c830f00709daa
+    elapsed: 19.1 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:38:59 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Username can only contain Latin letters and numbers"
+    }

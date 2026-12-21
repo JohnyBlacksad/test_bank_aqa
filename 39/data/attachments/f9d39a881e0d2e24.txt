@@ -1,0 +1,85 @@
+INFO     >>> POST auth/token/login
+    trace_id: 49f36cde529f4c81b832028676670aef
+    params: -
+    headers: {
+      "X-Request-Id": "49f36cde529f4c81b832028676670aef"
+    }
+    body: {
+      "username": "admin",
+      "password": "***"
+    }
+INFO     <<< 200
+    trace_id: 49f36cde529f4c81b832028676670aef
+    elapsed: 421.6 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:38:59 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "token": "***",
+      "user": {
+        "username": "admin",
+        "role": "ROLE_ADMIN"
+      }
+    }
+INFO     >>> POST admin/create
+    trace_id: 47359f9fa8374eb19addac3a1e20a6cf
+    params: -
+    headers: {
+      "X-Request-Id": "47359f9fa8374eb19addac3a1e20a6cf",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "nXFZMbK459",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     <<< 200
+    trace_id: 47359f9fa8374eb19addac3a1e20a6cf
+    elapsed: 412.0 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:38:59 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "id": 16,
+      "username": "nXFZMbK459",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     >>> DELETE admin/users/16
+    trace_id: f664731f208642289ace0de560bb190b
+    params: -
+    headers: {
+      "X-Request-Id": "f664731f208642289ace0de560bb190b",
+      "Authorization": "***"
+    }
+    body: -
+INFO     <<< 200
+    trace_id: f664731f208642289ace0de560bb190b
+    elapsed: 36.7 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:38:59 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "message": "User deleted successfully"
+    }

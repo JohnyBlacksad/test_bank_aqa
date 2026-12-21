@@ -1,0 +1,173 @@
+INFO     >>> POST auth/token/login
+    trace_id: eac38e80e836462ba081b843b2815bc2
+    params: -
+    headers: {
+      "X-Request-Id": "eac38e80e836462ba081b843b2815bc2"
+    }
+    body: {
+      "username": "admin",
+      "password": "***"
+    }
+INFO     <<< 200
+    trace_id: eac38e80e836462ba081b843b2815bc2
+    elapsed: 397.8 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:39:07 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "token": "***",
+      "user": {
+        "username": "admin",
+        "role": "ROLE_ADMIN"
+      }
+    }
+INFO     >>> POST admin/create
+    trace_id: 89858f5f8511465f8b6da0e079f337b9
+    params: -
+    headers: {
+      "X-Request-Id": "89858f5f8511465f8b6da0e079f337b9",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "isLOURn196",
+      "password": "***",
+      "role": "ROLE_CREDIT_SECRET"
+    }
+INFO     <<< 200
+    trace_id: 89858f5f8511465f8b6da0e079f337b9
+    elapsed: 411.3 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:39:07 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "id": 44,
+      "username": "isLOURn196",
+      "password": "***",
+      "role": "ROLE_CREDIT_SECRET"
+    }
+INFO     >>> POST auth/token/login
+    trace_id: 2677c847442f44a8bf8d15259415fc18
+    params: -
+    headers: {
+      "X-Request-Id": "2677c847442f44a8bf8d15259415fc18"
+    }
+    body: {
+      "username": "isLOURn196",
+      "password": "***"
+    }
+INFO     <<< 200
+    trace_id: 2677c847442f44a8bf8d15259415fc18
+    elapsed: 420.9 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:39:08 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "token": "***",
+      "user": {
+        "username": "isLOURn196",
+        "role": "ROLE_CREDIT_SECRET"
+      }
+    }
+INFO     >>> POST account/create
+    trace_id: 7ee24bb0a9db45f892eccda7945c395e
+    params: -
+    headers: {
+      "X-Request-Id": "7ee24bb0a9db45f892eccda7945c395e",
+      "Authorization": "***"
+    }
+    body: -
+INFO     <<< 201
+    trace_id: 7ee24bb0a9db45f892eccda7945c395e
+    elapsed: 25.2 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:39:08 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "id": 36,
+      "number": "2176435",
+      "balance": 0
+    }
+INFO     >>> POST credit/request
+    trace_id: 5c917e07834e4f709735a6bc3c736164
+    params: -
+    headers: {
+      "X-Request-Id": "5c917e07834e4f709735a6bc3c736164",
+      "Authorization": "***"
+    }
+    body: {
+      "accountId": 36,
+      "amount": 5000.0,
+      "termMonths": 60
+    }
+INFO     <<< 201
+    trace_id: 5c917e07834e4f709735a6bc3c736164
+    elapsed: 25.6 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:39:08 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "id": 36,
+      "amount": 5000,
+      "termMonths": 60,
+      "balance": 5000,
+      "creditId": 6
+    }
+INFO     >>> DELETE admin/users/44
+    trace_id: 16713d7b0c9b4713a9480c81da49176b
+    params: -
+    headers: {
+      "X-Request-Id": "16713d7b0c9b4713a9480c81da49176b",
+      "Authorization": "***"
+    }
+    body: -
+INFO     <<< 200
+    trace_id: 16713d7b0c9b4713a9480c81da49176b
+    elapsed: 27.3 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 14:39:08 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "message": "User deleted successfully"
+    }
