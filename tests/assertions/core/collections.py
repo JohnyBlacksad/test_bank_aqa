@@ -6,6 +6,7 @@ from collections.abc import (
     Sequence,
 )
 
+from tests.assertions.core.attachments import build_missing_diff
 from tests.assertions.core.runner import StepRunner
 from tests.registries.assertion_template import CollectionFailureTemplate
 
@@ -34,6 +35,11 @@ class CollectionAssertions:
         with self._runner.step(msg):
             diff = set(expected) - set(actual)
             if diff:
+                self._runner.attach_comparison(
+                    list(expected),
+                    list(actual),
+                    diff=build_missing_diff(diff),
+                )
                 self._runner.fail(
                     CollectionFailureTemplate.SUBSET_MISSING.format(
                         msg=msg,
@@ -52,6 +58,7 @@ class CollectionAssertions:
         with self._runner.step(msg):
             actual_len = len(items)
             if len(items) != expected_len:
+                self._runner.attach_comparison(expected_len, actual_len)
                 self._runner.fail(
                     CollectionFailureTemplate.WRONG_LENGTH.format(
                         msg=msg,
@@ -71,6 +78,7 @@ class CollectionAssertions:
         with self._runner.step(msg):
             failed = [item for item in items if not predicate(item)]
             if failed:
+                self._runner.attach_actual(failed)
                 self._runner.fail(
                     CollectionFailureTemplate.PREDICATE_FAILED.format(
                         msg=msg,
@@ -90,6 +98,7 @@ class CollectionAssertions:
         """
         with self._runner.step(msg):
             if item in collection:
+                self._runner.attach_actual(item)
                 self._runner.fail(
                     CollectionFailureTemplate.NOT_CONTAINS_ITEM.format(
                         msg=msg,

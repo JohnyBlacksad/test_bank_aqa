@@ -78,15 +78,27 @@ check = ["lint", "format-check", "typecheck"]
 ruff_fix = "ruff check . --fix"
 tests-collection = "pytest --collect-only -q"
 
-test = "pytest --alluredir=allure-results"
-test-smoke = "pytest -m smoke --alluredir=allure-results"
-test-regress = "pytest -m regress --alluredir=allure-results"
-test-admin = "pytest -m admin --alluredir=allure-results"
-test-auth = "pytest -m auth --alluredir=allure-results"
-test-accounts = "pytest -m accounts --alluredir=allure-results"
-test-credit = "pytest -m credit --alluredir=allure-results"
-test-parallel = 'pytest -n auto -m "not destructive" --alluredir=allure-results'
-test-isolated = 'pytest -n 0 -m destructive --alluredir=allure-results'
-test-all = ["test-parallel", "test-isolated"]
+clean-allure = "python -c \"import shutil; shutil.rmtree('allure-results', ignore_errors=True)\""
+
+pytest-run = "pytest --alluredir=allure-results"
+pytest-smoke = "pytest -m smoke --alluredir=allure-results"
+pytest-regress = "pytest -m regress --alluredir=allure-results"
+pytest-admin = "pytest -m admin --alluredir=allure-results"
+pytest-auth = "pytest -m auth --alluredir=allure-results"
+pytest-accounts = "pytest -m accounts --alluredir=allure-results"
+pytest-credit = "pytest -m credit --alluredir=allure-results"
+pytest-parallel = 'pytest -n auto -m "not destructive" --alluredir=allure-results'
+pytest-isolated = 'pytest -n 0 -m destructive --alluredir=allure-results'
+
+test = ["clean-allure", "pytest-run"]
+test-smoke = ["clean-allure", "pytest-smoke"]
+test-regress = ["clean-allure", "pytest-regress"]
+test-admin = ["clean-allure", "pytest-admin"]
+test-auth = ["clean-allure", "pytest-auth"]
+test-accounts = ["clean-allure", "pytest-accounts"]
+test-credit = ["clean-allure", "pytest-credit"]
+test-parallel = ["clean-allure", "pytest-parallel"]
+test-isolated = ["clean-allure", "pytest-isolated"]
+test-all = ["clean-allure", "pytest-parallel", "pytest-isolated"]
 
 allure = "allure serve allure-results"

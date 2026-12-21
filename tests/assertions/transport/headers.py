@@ -48,6 +48,7 @@ class HeadersAssertions(BaseAssertions):
 
         with self.runner.step(msg):
             if normalized_key not in self._headers.items:
+                self.runner.attach_actual(sorted(self._headers.items.keys()))
                 self.runner.fail(
                     HeaderFailureTemplate.KEY_MISSING.format(
                         msg=msg, key=key, available_keys=sorted(self._headers.items.keys())
@@ -70,6 +71,7 @@ class HeadersAssertions(BaseAssertions):
 
         with self.runner.step(msg):
             if normalized_key in self._headers.items:
+                self.runner.attach_actual(sorted(self._headers.items.keys()))
                 self.runner.fail(
                     HeaderFailureTemplate.KEY_PRESENT.format(
                         msg=msg, key=key, actual=self._headers.items[normalized_key]

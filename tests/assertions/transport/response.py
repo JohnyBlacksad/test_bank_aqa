@@ -122,6 +122,7 @@ class ResponseAssertions[PayloadT](BaseAssertions):
             expected_type=HttpMetadata,
         )
         if not isinstance(self._wrapper.metadata, HttpMetadata):
+            self.runner.attach_actual(type(self._wrapper.metadata).__name__)
             self.runner.fail(f"Ожидался HttpMetadata, получен {type(self._wrapper.metadata).__name__}")
 
         return HttpMetadataAssertions(

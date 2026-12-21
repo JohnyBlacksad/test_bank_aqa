@@ -52,13 +52,15 @@ class ModelFailureTemplate(StrEnum):
 
 
 class DiffMarker(StrEnum):
-    """Маркер отсутствующего поля в диффе моделей.
+    """Маркеры расхождения в диффе данных проверки.
 
     Attributes:
-        MISSING_FIELD: Поле есть только в одной из моделей.
+        MISSING_FIELD: Поле есть только в одной из сторон сравнения.
+        ROOT_VALUE: Корневой ключ диффа для значений не-словарного типа.
     """
 
     MISSING_FIELD = "[НЕТ ПОЛЯ]"
+    ROOT_VALUE = "[ЗНАЧЕНИЕ]"
 
 
 class AllureAttachmentName(StrEnum):

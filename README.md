@@ -70,13 +70,19 @@ uv run poe allure            # отчёт из allure-results
 | Команда | Что делает |
 | --- | --- |
 | `uv run poe check` | `ruff check` + `ruff format --check` + `mypy` — обязательный прогон перед пушем |
-| `uv run poe test-parallel` | `pytest -n auto -m "not destructive"` — основной прогон |
-| `uv run poe test-isolated` | `pytest -n 0 -m destructive` — изолированный прогон деструктивных тестов |
-| `uv run poe test-all` | `test-parallel` + `test-isolated` последовательно |
+| `uv run poe test-parallel` | очистка `allure-results` + `pytest -n auto -m "not destructive"` — основной прогон |
+| `uv run poe test-isolated` | очистка `allure-results` + `pytest -n 0 -m destructive` — изолированный прогон деструктивных тестов |
+| `uv run poe test-all` | очистка один раз + `test-parallel` + `test-isolated` последовательно |
 | `uv run poe test-smoke` / `test-regress` | по маркерам уровня |
 | `uv run poe test-admin` / `test-auth` / `test-accounts` / `test-credit` | по домену |
 | `uv run poe tests-collection` | `--collect-only`, проверка сбора без выполнения |
+| `uv run poe clean-allure` | удаляет каталог `allure-results`; историю прогонов не затрагивает |
 | `uv run poe allure` | `allure serve allure-results` |
+
+> **Очистка результатов.** Каждая задача `test-*` начинается с `clean-allure`, поэтому в
+> отчёте остаётся только текущий прогон. Очистка идёт один раз на всю цепочку: в `test-all`
+> второй прогон не стирает результаты первого. Каталог `allure-results` — не история прогонов:
+> та живёт в ветке `gh-pages` и подтягивается как `allure-history`, её очистка не ломает.
 
 > **Важно:** не запускай сырой `pytest -q`. Тест `test_delete_all_users` помечен
 > `destructive` и мутирует глобальное состояние БД; в общем прогоне он пойдёт параллельно
@@ -438,8 +444,20 @@ for violation in credit_amount_violation:
 и использует `self.primitives` / `self.collections` / `self.models`; провал оформляется через
 шаблоны из `registries/assertion_template.py` и `self.runner.fail(...)`. Аргументы называются
 `actual` / `expected_*` — это соглашение об именах, по которому сообщения проверок читаются
-единообразно. Отдельно `models` прикладывает к отчёту Allure ожидаемый JSON, фактический JSON
-и дифф полей (`core/models.py::_attach_diff`).
+единообразно.
+
+**Вложения в отчёт Allure.** Провал любой проверки прикладывает свои данные к отчёту:
+`core/attachments.py` пишет «Ожидаемый JSON» и «Фактический JSON», а при расхождении — ещё
+и «Дифф (ожидаемое против фактического)». Правила единообразные:
+
+- есть ожидаемое значение — `runner.attach_comparison(expected, actual)` (сравнение словарей
+  идёт по ключам, пропущенное поле помечается `[НЕТ ПОЛЯ]`);
+- ожидаемого значения нет (границы диапазона, условия, типы) — `runner.attach_actual(actual)`;
+- вложения прикладываются внутрь шага проверки, поэтому в отчёте они лежат под упавшим шагом,
+  а не на уровне теста.
+
+Модели Pydantic раскрываются через `model_dump(mode="json")`, так что в отчёт попадают
+значения в том виде, в котором их вернул API.
 
 **Деструктивные тесты.** Тест, мутирующий глобальное состояние БД (например,
 `delete_all_users`), помечается `TestMarker.DESTRUCTIVE` и запускается только через
@@ -514,6 +532,10 @@ for violation in credit_amount_violation:
 - **tests** — поднимает бэкенд как service (`clausmerderet/bank_api:latest`, порт `4111`),
   гоняет `uv run poe test-all`, затем собирает Allure-отчёт с историей прогонов
   и публикует его в GitHub Pages (`gh-pages`).
+
+Очистка `allure-results` в `test-all` безопасна для истории: история собирается из
+`gh-pages` в отдельный каталог `allure-history`, а чистый `allure-results` даёт отчёт
+только за текущий прогон.
 
 Локально перед пушем достаточно `uv run poe check` и `uv run poe test-all`.
 
