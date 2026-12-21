@@ -1,0 +1,74 @@
+name: ci
+
+on:
+  push:
+    branches: [main, JohnyBlacksadBDD]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  API__BASE_URL: http://localhost:4111/api/
+  API__TIMEOUT: "10.0"
+  API__TRANSPORT: http
+  API__BACKEND_ADMIN_USERNAME: ${{ secrets.BACKEND_ADMIN_USERNAME }}
+  API__BACKEND_ADMIN_PASSWORD: ${{ secrets.BACKEND_ADMIN_PASSWORD }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --frozen
+      - run: uv run poe check
+
+  tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    services:
+      bank_api:
+        image: clausmerderet/bank_api:latest
+        ports:
+          - 4111:4111
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --frozen
+      - run: uv run poe test-all
+
+      - name: Get Allure history
+        if: always()
+        uses: actions/checkout@v7
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: gh-pages
+          persist-credentials: false
+
+      - name: Generate Allure report
+        if: always()
+        uses: simple-elf/allure-report-action@v1.15
+        with:
+          allure_results: allure-results
+          gh_pages: gh-pages
+          allure_report: allure-report
+          allure_history: allure-history
+          keep_reports: 20
+
+      - name: Deploy Allure report to GitHub Pages
+        if: always()
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: allure-history
+          force_orphan: true
