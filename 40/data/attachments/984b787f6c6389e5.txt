@@ -1,0 +1,251 @@
+INFO     >>> POST auth/token/login
+    trace_id: c1dec4b517744857a11801621aa54379
+    params: -
+    headers: {
+      "X-Request-Id": "c1dec4b517744857a11801621aa54379"
+    }
+    body: {
+      "username": "admin",
+      "password": "***"
+    }
+INFO     <<< 200
+    trace_id: c1dec4b517744857a11801621aa54379
+    elapsed: 560.5 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 18:10:03 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "token": "***",
+      "user": {
+        "username": "admin",
+        "role": "ROLE_ADMIN"
+      }
+    }
+INFO     >>> POST admin/create
+    trace_id: 4ed9bed38b2d4c61ae1e4c983803ab67
+    params: -
+    headers: {
+      "X-Request-Id": "4ed9bed38b2d4c61ae1e4c983803ab67",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "LNIoPcM857",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     <<< 200
+    trace_id: 4ed9bed38b2d4c61ae1e4c983803ab67
+    elapsed: 604.0 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 18:10:04 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "id": 24,
+      "username": "LNIoPcM857",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     >>> POST auth/token/login
+    trace_id: f00d445931f84e8b893cd19987c6f93b
+    params: -
+    headers: {
+      "X-Request-Id": "f00d445931f84e8b893cd19987c6f93b"
+    }
+    body: {
+      "username": "LNIoPcM857",
+      "password": "***"
+    }
+INFO     <<< 200
+    trace_id: f00d445931f84e8b893cd19987c6f93b
+    elapsed: 444.2 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 18:10:04 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "token": "***",
+      "user": {
+        "username": "LNIoPcM857",
+        "role": "ROLE_USER"
+      }
+    }
+INFO     >>> POST account/create
+    trace_id: 1c7e89483c9442f688625f16a7d4a7f2
+    params: -
+    headers: {
+      "X-Request-Id": "1c7e89483c9442f688625f16a7d4a7f2",
+      "Authorization": "***"
+    }
+    body: -
+INFO     <<< 201
+    trace_id: 1c7e89483c9442f688625f16a7d4a7f2
+    elapsed: 14.0 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 18:10:04 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "id": 22,
+      "number": "9124852",
+      "balance": 0
+    }
+INFO     >>> POST account/create
+    trace_id: 39fb6fbe5c7c4fafb14e4d71d6fc6d8a
+    params: -
+    headers: {
+      "X-Request-Id": "39fb6fbe5c7c4fafb14e4d71d6fc6d8a",
+      "Authorization": "***"
+    }
+    body: -
+INFO     <<< 201
+    trace_id: 39fb6fbe5c7c4fafb14e4d71d6fc6d8a
+    elapsed: 15.6 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 18:10:04 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "id": 23,
+      "number": "3640021",
+      "balance": 0
+    }
+INFO     >>> POST account/deposit
+    trace_id: d88c2451a598487e9739b826936a798b
+    params: -
+    headers: {
+      "X-Request-Id": "d88c2451a598487e9739b826936a798b",
+      "Authorization": "***"
+    }
+    body: {
+      "accountId": 22,
+      "amount": 4180.0
+    }
+INFO     <<< 200
+    trace_id: d88c2451a598487e9739b826936a798b
+    elapsed: 15.8 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 18:10:04 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "id": 22,
+      "balance": 4180
+    }
+INFO     >>> POST account/transfer
+    trace_id: ada2afab7a8f4c3c83dc5937839f508c
+    params: -
+    headers: {
+      "X-Request-Id": "ada2afab7a8f4c3c83dc5937839f508c",
+      "Authorization": "***"
+    }
+    body: {
+      "fromAccountId": 22,
+      "toAccountId": 23,
+      "amount": 499.0
+    }
+INFO     <<< 400
+    trace_id: ada2afab7a8f4c3c83dc5937839f508c
+    elapsed: 13.7 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 18:10:04 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Amount must be between 500 and 10000"
+    }
+INFO     >>> POST account/transfer
+    trace_id: 97127a7494394bf0961cd4f09f28b8ee
+    params: -
+    headers: {
+      "X-Request-Id": "97127a7494394bf0961cd4f09f28b8ee",
+      "Authorization": "***"
+    }
+    body: {
+      "fromAccountId": 22,
+      "toAccountId": 23,
+      "amount": 10001.0
+    }
+INFO     <<< 400
+    trace_id: 97127a7494394bf0961cd4f09f28b8ee
+    elapsed: 21.1 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 18:10:04 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Amount must be between 500 and 10000"
+    }
+INFO     >>> DELETE admin/users/24
+    trace_id: eddcc846805042beae41fbeb132de3ab
+    params: -
+    headers: {
+      "X-Request-Id": "eddcc846805042beae41fbeb132de3ab",
+      "Authorization": "***"
+    }
+    body: -
+INFO     <<< 200
+    trace_id: eddcc846805042beae41fbeb132de3ab
+    elapsed: 15.8 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 18:10:04 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "message": "User deleted successfully"
+    }

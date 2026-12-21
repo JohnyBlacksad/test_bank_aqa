@@ -1,0 +1,26 @@
+INFO     >>> POST auth/token/login
+    trace_id: d316377a777244ab82155bb0b01bbca8
+    params: -
+    headers: {
+      "X-Request-Id": "d316377a777244ab82155bb0b01bbca8"
+    }
+    body: {
+      "username": "wbyoIkD206",
+      "password": "***"
+    }
+INFO     <<< 401
+    trace_id: d316377a777244ab82155bb0b01bbca8
+    elapsed: 12.8 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 18:10:06 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Invalid credentials"
+    }

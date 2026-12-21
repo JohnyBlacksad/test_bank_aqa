@@ -1,0 +1,26 @@
+INFO     >>> POST auth/token/login
+    trace_id: 2a7bc024519247c0ace77c19e9e40d7b
+    params: -
+    headers: {
+      "X-Request-Id": "2a7bc024519247c0ace77c19e9e40d7b"
+    }
+    body: {
+      "username": "",
+      "password": "***"
+    }
+INFO     <<< 400
+    trace_id: 2a7bc024519247c0ace77c19e9e40d7b
+    elapsed: 7.5 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Mon, 21 Dec 2026 18:10:06 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "The key \"username\" must be a non-empty string."
+    }
