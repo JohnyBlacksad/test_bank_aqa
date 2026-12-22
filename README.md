@@ -79,11 +79,6 @@ uv run poe allure            # отчёт из allure-results
 | `uv run poe clean-allure` | удаляет каталог `allure-results`; историю прогонов не затрагивает |
 | `uv run poe allure` | `allure serve allure-results` |
 
-> **Очистка результатов.** Каждая задача `test-*` начинается с `clean-allure`, поэтому в
-> отчёте остаётся только текущий прогон. Очистка идёт один раз на всю цепочку: в `test-all`
-> второй прогон не стирает результаты первого. Каталог `allure-results` — не история прогонов:
-> та живёт в ветке `gh-pages` и подтягивается как `allure-history`, её очистка не ломает.
-
 > **Важно:** не запускай сырой `pytest -q`. Тест `test_delete_all_users` помечен
 > `destructive` и мутирует глобальное состояние БД; в общем прогоне он пойдёт параллельно
 > с остальными и уронит их. Используй `poe test-parallel` (исключает `destructive`) и
@@ -526,7 +521,7 @@ for violation in credit_amount_violation:
 
 ## CI
 
-`.github/workflows/ci.yml`, ветки `main` и `JohnyBlacksadBDD`:
+`.github/workflows/ci.yml`, ветка `main`:
 
 - **check** — `uv sync --frozen` + `uv run poe check`;
 - **tests** — поднимает бэкенд как service (`clausmerderet/bank_api:latest`, порт `4111`),
