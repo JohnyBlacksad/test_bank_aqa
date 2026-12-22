@@ -1,0 +1,115 @@
+INFO     >>> POST auth/token/login
+    trace_id: 21a76fbc75c949d1b14a7c5816d373a1
+    params: -
+    headers: {
+      "X-Request-Id": "21a76fbc75c949d1b14a7c5816d373a1"
+    }
+    body: {
+      "username": "admin",
+      "password": "***"
+    }
+INFO     <<< 200
+    trace_id: 21a76fbc75c949d1b14a7c5816d373a1
+    elapsed: 450.4 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Tue, 22 Dec 2026 07:32:41 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "token": "***",
+      "user": {
+        "username": "admin",
+        "role": "ROLE_ADMIN"
+      }
+    }
+INFO     >>> POST admin/create
+    trace_id: 0e0cd1a92a7645109cdbe966eba00b59
+    params: -
+    headers: {
+      "X-Request-Id": "0e0cd1a92a7645109cdbe966eba00b59",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "eTDenOU365",
+      "password": "***",
+      "role": "ROLE_CREDIT_SECRET"
+    }
+INFO     <<< 200
+    trace_id: 0e0cd1a92a7645109cdbe966eba00b59
+    elapsed: 452.8 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Tue, 22 Dec 2026 07:32:41 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "id": 32,
+      "username": "eTDenOU365",
+      "password": "***",
+      "role": "ROLE_CREDIT_SECRET"
+    }
+INFO     >>> POST auth/token/login
+    trace_id: 50f3c54985b644b0b7e2e202f605cd33
+    params: -
+    headers: {
+      "X-Request-Id": "50f3c54985b644b0b7e2e202f605cd33"
+    }
+    body: {
+      "username": "eTDenOU365",
+      "password": "***"
+    }
+INFO     <<< 200
+    trace_id: 50f3c54985b644b0b7e2e202f605cd33
+    elapsed: 453.8 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Tue, 22 Dec 2026 07:32:42 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "token": "***",
+      "user": {
+        "username": "eTDenOU365",
+        "role": "ROLE_CREDIT_SECRET"
+      }
+    }
+INFO     >>> DELETE admin/users/32
+    trace_id: 935395aaf26f492681152ac87f19be9b
+    params: -
+    headers: {
+      "X-Request-Id": "935395aaf26f492681152ac87f19be9b",
+      "Authorization": "***"
+    }
+    body: -
+INFO     <<< 200
+    trace_id: 935395aaf26f492681152ac87f19be9b
+    elapsed: 19.3 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Tue, 22 Dec 2026 07:32:42 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "message": "User deleted successfully"
+    }

@@ -1,0 +1,135 @@
+INFO     >>> POST auth/token/login
+    trace_id: 22833230fe5b4fbcbf936083e1adba8e
+    params: -
+    headers: {
+      "X-Request-Id": "22833230fe5b4fbcbf936083e1adba8e"
+    }
+    body: {
+      "username": "admin",
+      "password": "***"
+    }
+INFO     <<< 200
+    trace_id: 22833230fe5b4fbcbf936083e1adba8e
+    elapsed: 457.7 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Tue, 22 Dec 2026 07:32:41 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "token": "***",
+      "user": {
+        "username": "admin",
+        "role": "ROLE_ADMIN"
+      }
+    }
+INFO     >>> POST admin/create
+    trace_id: de985da3426e4ec99aee2ff159e0a41d
+    params: -
+    headers: {
+      "X-Request-Id": "de985da3426e4ec99aee2ff159e0a41d",
+      "Authorization": "***"
+    }
+    body: {
+      "username": "CTeOTTm288",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     <<< 200
+    trace_id: de985da3426e4ec99aee2ff159e0a41d
+    elapsed: 449.2 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Tue, 22 Dec 2026 07:32:41 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "id": 33,
+      "username": "CTeOTTm288",
+      "password": "***",
+      "role": "ROLE_USER"
+    }
+INFO     >>> DELETE admin/users/33
+    trace_id: 43c6683974d24a798309b639382d3043
+    params: -
+    headers: {
+      "X-Request-Id": "43c6683974d24a798309b639382d3043",
+      "Authorization": "***"
+    }
+    body: -
+INFO     <<< 200
+    trace_id: 43c6683974d24a798309b639382d3043
+    elapsed: 15.3 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Tue, 22 Dec 2026 07:32:41 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "message": "User deleted successfully"
+    }
+INFO     >>> POST auth/token/login
+    trace_id: 155a56eddf7e4b6587724883bb198b52
+    params: -
+    headers: {
+      "X-Request-Id": "155a56eddf7e4b6587724883bb198b52"
+    }
+    body: {
+      "username": "CTeOTTm288",
+      "password": "***"
+    }
+INFO     <<< 401
+    trace_id: 155a56eddf7e4b6587724883bb198b52
+    elapsed: 14.5 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Tue, 22 Dec 2026 07:32:41 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "Invalid credentials"
+    }
+INFO     >>> DELETE admin/users/33
+    trace_id: 05740b6b44334ce09f7fc198104cb168
+    params: -
+    headers: {
+      "X-Request-Id": "05740b6b44334ce09f7fc198104cb168",
+      "Authorization": "***"
+    }
+    body: -
+INFO     <<< 404
+    trace_id: 05740b6b44334ce09f7fc198104cb168
+    elapsed: 15.7 ms
+    headers: {
+      "server": "nginx",
+      "content-type": "application/json",
+      "transfer-encoding": "chunked",
+      "connection": "keep-alive",
+      "x-powered-by": "PHP/8.4.23",
+      "cache-control": "no-cache, private",
+      "date": "Tue, 22 Dec 2026 07:32:41 GMT",
+      "x-robots-tag": "noindex"
+    }
+    body: {
+      "error": "User not found"
+    }
